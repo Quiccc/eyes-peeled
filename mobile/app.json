@@ -63,7 +63,7 @@
     },
     "android": {
       "package": "com.eyespeeled.app",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#FF8A00",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
