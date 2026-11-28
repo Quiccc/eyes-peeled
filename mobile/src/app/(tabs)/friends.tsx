@@ -119,7 +119,7 @@ export default function FriendsScreen() {
           <SegmentedControl accessibilityLabel={t('friends.viewA11y')} options={views} value={view} onChange={setView} height={40} />
           {view === 'feed' && (feed.isPending || finds > 0) && (
             <View style={styles.feedLabel}>
-              <SectionLabel>{t('friends.feedLabel')}</SectionLabel>
+              <SectionLabel style={styles.feedLabelText}>{t('friends.feedLabel')}</SectionLabel>
               {finds > 0 && (
                 <ThemedText type="smallBold" themeColor="textSecondary">
                   {t('friends.findsCount', { count: finds })}
@@ -214,7 +214,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
+    gap: Spacing.three,
     marginBottom: -Spacing.one,
+  },
+  // Long translations wrap instead of pushing the finds count off-screen.
+  feedLabelText: {
+    flexShrink: 1,
   },
   inlineLoader: {
     marginVertical: Spacing.four,

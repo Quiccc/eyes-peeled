@@ -3,6 +3,7 @@ import Purchases, { PURCHASES_ERROR_CODE, type PurchasesError, type PurchasesPac
 
 import { api, USE_MOCK_API } from '@/api/endpoints';
 import type { User } from '@/api/types';
+import { t } from '@/i18n';
 
 /**
  * One-time "Premium" purchase (no ads + the daily Premium word), sold through RevenueCat.
@@ -55,10 +56,10 @@ export type PremiumOffer = { priceString: string | null; pkg: PurchasesPackage |
 /** The lifetime package from the current offering, for showing the localized price. */
 export async function getPremiumOffer(): Promise<PremiumOffer> {
   if (SIMULATED) return { priceString: null, pkg: null };
-  if (!configured) throw new Error('Purchases are not available right now. Please try again later.');
+  if (!configured) throw new Error(t('errors.purchasesUnavailable'));
   const offerings = await Purchases.getOfferings();
   const pkg = offerings.current?.lifetime ?? offerings.current?.availablePackages[0] ?? null;
-  if (!pkg) throw new Error('Premium is not available right now. Please try again later.');
+  if (!pkg) throw new Error(t('errors.premiumUnavailable'));
   return { priceString: pkg.product.priceString, pkg };
 }
 
@@ -70,7 +71,7 @@ function isCancel(e: unknown) {
 /** Buy Premium. Resolves with the updated user, or 'cancelled' if the user backed out of the store sheet. */
 export async function buyPremium(offer: PremiumOffer): Promise<User | 'cancelled'> {
   if (!SIMULATED) {
-    if (!offer.pkg) throw new Error('Premium is not available right now. Please try again later.');
+    if (!offer.pkg) throw new Error(t('errors.premiumUnavailable'));
     try {
       await Purchases.purchasePackage(offer.pkg);
     } catch (e) {
@@ -84,7 +85,7 @@ export async function buyPremium(offer: PremiumOffer): Promise<User | 'cancelled
 /** Restore a previous purchase (required by the App Store). Resolves with the updated user. */
 export async function restorePremium(): Promise<User> {
   if (!SIMULATED) {
-    if (!configured) throw new Error('Purchases are not available right now. Please try again later.');
+    if (!configured) throw new Error(t('errors.purchasesUnavailable'));
     await Purchases.restorePurchases();
   }
   return api.syncPurchases();

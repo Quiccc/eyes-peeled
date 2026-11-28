@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useMyProfile } from '@/api/queries';
 import { EyesPeeledLogo } from '@/components/eyes-peeled-logo';
+import { FitText } from '@/components/fit-text';
 import { FlameIcon } from '@/components/hunt-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -19,16 +20,15 @@ export function TodayHeader() {
     <View style={styles.row}>
       <View style={styles.title}>
         <EyesPeeledLogo size={40} edge={3} />
-        <ThemedText
+        <FitText
           type="title"
           accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.7}
+          align="left"
+          minScale={0.55}
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          style={styles.shrink}>
+          containerStyle={styles.fill}>
           {t('today.title')}
-        </ThemedText>
+        </FitText>
       </View>
       <View
         accessible
@@ -50,15 +50,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
+  fill: {
+    flex: 1,
+  },
   title: {
     flex: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two + 4,
-  },
-  shrink: {
-    flexShrink: 1,
   },
   streak: {
     flexDirection: 'row',

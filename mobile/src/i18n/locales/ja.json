@@ -106,7 +106,9 @@
     "server": "サーバーで問題が発生しました。もう一度お試しください。",
     "sessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
     "requestFailed": "リクエストに失敗しました（{{status}}）",
-    "somethingWrong": "問題が発生しました"
+    "somethingWrong": "問題が発生しました",
+    "purchasesUnavailable": "現在、購入をご利用いただけません。しばらくしてからもう一度お試しください。",
+    "premiumUnavailable": "現在、Premium をご利用いただけません。しばらくしてからもう一度お試しください。"
   },
   "blocked": {
     "title": "ブロック中のユーザー",

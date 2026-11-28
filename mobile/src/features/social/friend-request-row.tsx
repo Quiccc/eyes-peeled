@@ -45,7 +45,7 @@ export function RequestRow({
               {name}
             </ThemedText>
             {subtitle ? (
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+              <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
                 {subtitle}
               </ThemedText>
             ) : null}

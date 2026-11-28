@@ -117,7 +117,9 @@
     "server": "Un problème est survenu de notre côté. Réessaie.",
     "sessionExpired": "Ta session a expiré. Reconnecte-toi.",
     "requestFailed": "La requête a échoué ({{status}})",
-    "somethingWrong": "Un problème est survenu"
+    "somethingWrong": "Un problème est survenu",
+    "purchasesUnavailable": "Les achats ne sont pas disponibles pour le moment. Réessaie plus tard.",
+    "premiumUnavailable": "Premium n’est pas disponible pour le moment. Réessaie plus tard."
   },
   "blocked": {
     "title": "Utilisateurs bloqués",

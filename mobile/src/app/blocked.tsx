@@ -23,6 +23,7 @@ export default function BlockedUsersScreen() {
         {(list) => (
           <FlatList
             data={list}
+            contentInsetAdjustmentBehavior="automatic"
             keyExtractor={(b) => b.user.id}
             contentContainerStyle={styles.content}
             refreshControl={<RefreshControl refreshing={blocked.isRefetching} onRefresh={() => void blocked.refetch()} />}

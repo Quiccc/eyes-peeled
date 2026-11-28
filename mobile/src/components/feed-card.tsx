@@ -1,11 +1,13 @@
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { FeedItem } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { FitRow, FitText } from '@/components/fit-text';
 import { ShareIcon } from '@/components/hunt-icons';
 import { Icon } from '@/components/icon';
 import { DifficultyPill } from '@/components/pill';
@@ -27,7 +29,7 @@ type Props = {
 
 export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
   const fmt = useFormat();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
 
   return (
@@ -65,33 +67,7 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
         contentFit="cover"
         transition={200}
       />
-      {hideAuthor ? (
-        <View style={[styles.footer, styles.footerBare]}>
-          <DifficultyPill difficulty={item.difficulty} style={styles.pill} />
-          <ThemedText style={[styles.word, styles.wordBare]} numberOfLines={1}>
-            {fmt.displayWord(item.word)}
-          </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary">
-            <ThemedText type="smallBold">{t('format.plusPoints', { count: item.points })}</ThemedText>
-            {item.rank ? ` · ${fmt.ordinal(item.rank)}` : ''}
-          </ThemedText>
-        </View>
-      ) : (
-        <View style={[styles.footer, styles.footerFeed]}>
-          <DifficultyPill difficulty={item.difficulty} style={styles.pill} />
-          <ThemedText style={[styles.word, styles.wordBare]} numberOfLines={1}>
-            {fmt.displayWord(item.word)}
-          </ThemedText>
-          <View style={styles.score}>
-            <ThemedText style={[styles.scorePoints, { color: theme.successText }]}>{t('format.plusPoints', { count: item.points })}</ThemedText>
-            {item.rank ? (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.time}>
-                {t('format.nthFinder', { rank: fmt.ordinal(item.rank) })}
-              </ThemedText>
-            ) : null}
-          </View>
-        </View>
-      )}
+      <FindFooter key={i18n.language} item={item} bare={!!hideAuthor} />
       {onShare && (
         <View style={styles.share}>
           <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('share.share')} onPress={onShare} />
@@ -105,6 +81,76 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
  * The bare card with a Share button (your own finds on your profile) while it loads. It is built from the
  * card's own parts with sample content hidden under pulsing bones, so it is exactly as tall as the real card.
  */
+
+/**
+ * Level pill, word and points in one row. When a long level name leaves the word too little room
+ * (Spanish "GUARDABOSQUES" + "MONOPATÍN"), the pill moves above the word instead of shrinking it to
+ * nothing. Keyed by language so a switch starts over in the one-row layout.
+ */
+function FindFooter({ item, bare }: { item: FeedItem; bare: boolean }) {
+  const fmt = useFormat();
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const [stacked, setStacked] = useState(false);
+  // One way only: stacking gives the word more room, which would otherwise flip it straight back.
+  const onScale = useCallback((scale: number) => {
+    if (scale < STACK_BELOW) setStacked(true);
+  }, []);
+
+  const pill = <DifficultyPill difficulty={item.difficulty} style={stacked ? undefined : styles.pill} />;
+  const word = (
+    <FitText
+      align="left"
+      minScale={0.6}
+      onScale={stacked ? undefined : onScale}
+      containerStyle={stacked ? undefined : styles.wordFit}
+      style={[styles.word, styles.wordBare]}>
+      {fmt.displayWord(item.word)}
+    </FitText>
+  );
+
+  return (
+    <View style={[styles.footer, bare ? styles.footerBare : styles.footerFeed]}>
+      {stacked ? (
+        <View style={styles.stack}>
+          {/* A long level name on a narrow screen: the pill shrinks to its column rather than pushing the score off. */}
+          <FitRow minScale={0.6}>{pill}</FitRow>
+          {word}
+        </View>
+      ) : (
+        <>
+          {pill}
+          {word}
+        </>
+      )}
+      {bare ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="smallBold">{t('format.plusPoints', { count: item.points })}</ThemedText>
+          {item.rank ? ` · ${fmt.ordinal(item.rank)}` : ''}
+        </ThemedText>
+      ) : (
+        <View style={styles.score}>
+          <ThemedText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+            style={[styles.scorePoints, { color: theme.successText }]}>
+            {t('format.plusPoints', { count: item.points })}
+          </ThemedText>
+          {item.rank ? (
+            <ThemedText type="small" themeColor="textSecondary" style={[styles.time, styles.rankText]}>
+              {t('format.nthFinder', { rank: fmt.ordinal(item.rank) })}
+            </ThemedText>
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Below this font scale the word reads as cramped, so the pill moves above it. */
+const STACK_BELOW = 0.8;
+
 export function FeedCardSkeleton() {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -169,6 +215,9 @@ const styles = StyleSheet.create({
   time: {
     lineHeight: 16,
   },
+  rankText: {
+    textAlign: 'right',
+  },
   more: {
     width: 44,
     height: 44,
@@ -197,8 +246,10 @@ const styles = StyleSheet.create({
     gap: Spacing.two + 2,
     paddingHorizontal: 14,
   },
+  // Capped so a long rank line ("4.º en encontrarla") wraps instead of squeezing the word.
   score: {
     alignItems: 'flex-end',
+    maxWidth: '40%',
   },
   scorePoints: {
     fontWeight: 900,
@@ -213,6 +264,15 @@ const styles = StyleSheet.create({
     flex: 1,
     fontWeight: 900,
     letterSpacing: 0.5,
+  },
+  wordFit: {
+    flex: 1,
+  },
+  stack: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'flex-start',
+    gap: Spacing.one,
   },
   wordBare: {
     fontSize: 20,

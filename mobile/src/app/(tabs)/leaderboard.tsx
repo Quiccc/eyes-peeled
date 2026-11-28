@@ -10,6 +10,7 @@ import type { LeaderboardEntry, LeaderboardScope } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
 import { Button } from '@/components/button';
 import { EmptyState } from '@/components/empty-state';
+import { FitText } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
 import { FreshMonthArt, RaceFriendsArt, UnpluggedTrophyArt } from '@/components/illustrations/ranks-art';
 import { QueryState } from '@/components/query-state';
@@ -32,7 +33,18 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
 
 export default function LeaderboardScreen() {
   const fmt = useFormat();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // A long title ("Papan peringkat") next to a long reset chip: put the chip under the title rather than
+  // shrinking the title to nothing. Remembered per language, and one way only (stacking frees the room
+  // that would otherwise flip it straight back).
+  const [stackedFor, setStackedFor] = useState<string | null>(null);
+  const stackedHeader = stackedFor === i18n.language;
+  const onTitleScale = useCallback(
+    (scale: number) => {
+      if (scale < 0.75) setStackedFor(i18n.language);
+    },
+    [i18n.language],
+  );
   const { user } = useAuth();
   const router = useRouter();
   const theme = useTheme();
@@ -93,10 +105,17 @@ export default function LeaderboardScreen() {
     <ThemedView style={styles.flex}>
       <SafeAreaView edges={['top']} style={styles.flex}>
         <View style={styles.header}>
-          <View style={styles.titleRow}>
-            <ThemedText type="title" accessibilityRole="header">
+          <View style={[styles.titleRow, stackedHeader && styles.titleStack]}>
+            {/* Shrinks so a long title never pushes the reset chip off-screen. */}
+            <FitText
+              type="title"
+              align="left"
+              minScale={0.7}
+              onScale={stackedHeader ? undefined : onTitleScale}
+              containerStyle={stackedHeader ? undefined : styles.title}
+              accessibilityRole="header">
               {t('leaderboard.title')}
-            </ThemedText>
+            </FitText>
             {first && (
               <View
                 accessible
@@ -218,6 +237,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: Spacing.two + 4,
+  },
+  title: {
+    flex: 1,
+  },
+  titleStack: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: Spacing.two,
   },
   resetChip: {
     flexDirection: 'row',

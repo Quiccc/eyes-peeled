@@ -169,7 +169,7 @@ function UserLink({ user, subtitle }: { user: User; subtitle: string }) {
           <ThemedText style={styles.name} numberOfLines={1}>
             {fmt.displayName(user)}
           </ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
+          <ThemedText type="small" themeColor="textSecondary" numberOfLines={2}>
             {subtitle}
           </ThemedText>
         </View>

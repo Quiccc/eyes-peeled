@@ -106,7 +106,9 @@
     "server": "Ada yang salah di pihak kami. Silakan coba lagi.",
     "sessionExpired": "Sesimu telah berakhir. Silakan masuk lagi.",
     "requestFailed": "Permintaan gagal ({{status}})",
-    "somethingWrong": "Terjadi kesalahan"
+    "somethingWrong": "Terjadi kesalahan",
+    "purchasesUnavailable": "Pembelian sedang tidak tersedia. Silakan coba lagi nanti.",
+    "premiumUnavailable": "Premium sedang tidak tersedia. Silakan coba lagi nanti."
   },
   "blocked": {
     "title": "Pengguna yang diblokir",

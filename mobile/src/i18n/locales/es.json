@@ -28,6 +28,7 @@
     "daysAgo": "hace {{count}} d"
   },
   "format": {
+    "rank_ordinal_one": "{{count}}.º",
     "rank_ordinal_other": "{{count}}.º",
     "plusPoints_one": "+{{count}} pt",
     "plusPoints_many": "+{{count}} pts",
@@ -116,7 +117,9 @@
     "server": "Algo salió mal por nuestra parte. Inténtalo de nuevo.",
     "sessionExpired": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "requestFailed": "La solicitud falló ({{status}})",
-    "somethingWrong": "Algo salió mal"
+    "somethingWrong": "Algo salió mal",
+    "purchasesUnavailable": "Las compras no están disponibles ahora. Inténtalo de nuevo más tarde.",
+    "premiumUnavailable": "Premium no está disponible ahora. Inténtalo de nuevo más tarde."
   },
   "blocked": {
     "title": "Usuarios bloqueados",

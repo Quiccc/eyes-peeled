@@ -14,6 +14,7 @@ import type { DailyWord } from '@/api/types';
 import { Chunky } from '@/components/chunky';
 import { ShareIcon } from '@/components/hunt-icons';
 import { Icon } from '@/components/icon';
+import { FitRow, FitText } from '@/components/fit-text';
 import { DifficultyPill } from '@/components/pill';
 import { HuntCameraIcon } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
@@ -308,17 +309,18 @@ function TrailStop({
           ]}>
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <View style={styles.pillRow}>
+              {/* Pill and points shrink together when a long level name ("GUARDABOSQUES") leaves them little room. */}
+              <FitRow style={styles.pillRow}>
                 <DifficultyPill difficulty={word.difficulty} maxFontSizeMultiplier={MAX_FONT_SCALE} textStyle={smallText} />
                 <ThemedText
                   type="small"
                   themeColor="textSecondary"
                   numberOfLines={1}
                   maxFontSizeMultiplier={MAX_FONT_SCALE}
-                  style={[styles.shrink, styles.points, pointsText, found && !selected && { color: theme.successText }]}>
+                  style={[styles.points, pointsText, found && !selected && { color: theme.successText }]}>
                   {meta}
                 </ThemedText>
-              </View>
+              </FitRow>
               {/* One line, shrunk to fit, so a long word never makes its card taller than its row. */}
               <ThemedText
                 numberOfLines={1}
@@ -341,7 +343,7 @@ function TrailStop({
                 <StatusLine word={word} textStyle={smallText} iconSize={Math.round(16 * s)} />
                 {/* Every state shows a second line: when it was first found, or an invitation to be first. */}
                 {(word.firstFoundAt || !found) && (
-                  <View style={styles.statusRow}>
+                  <FitRow style={styles.statusRow} minScale={0.7}>
                     <Icon
                       name={word.firstFoundAt ? 'clock' : 'trophy'}
                       size={Math.round(16 * s)}
@@ -352,10 +354,10 @@ function TrailStop({
                       themeColor="textSecondary"
                       numberOfLines={1}
                       maxFontSizeMultiplier={MAX_FONT_SCALE}
-                      style={[styles.shrink, smallText]}>
+                      style={smallText}>
                       {word.firstFoundAt ? t('trail.firstFoundAt', { time: fmt.clockTime(word.firstFoundAt) }) : t('trail.beFirst')}
                     </ThemedText>
-                  </View>
+                  </FitRow>
                 )}
               </View>
               {found ? (
@@ -448,9 +450,9 @@ function ActionTile({
         )}
       </Chunky>
       <View style={styles.caption} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <ThemedText type="subtitle" numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={{ color: c.text }}>
+        <FitText type="subtitle" minScale={0.7} maxFontSizeMultiplier={MAX_FONT_SCALE} style={{ color: c.text }}>
           {title}
-        </ThemedText>
+        </FitText>
         <ThemedText
           type="small"
           themeColor="textSecondary"
@@ -483,7 +485,7 @@ function StatusLine({
 
   if (word.status === 'found' && sub) {
     return (
-      <View style={styles.statusRow}>
+      <FitRow style={styles.statusRow} minScale={0.7}>
         <Icon name="check" size={iconSize} color={theme.successText} />
         <ThemedText
           type="smallBold"
@@ -491,7 +493,7 @@ function StatusLine({
           // No adjustsFontSizeToFit: this line mounts while the card's row is still animating open, and Android fits
           // the text to that near-zero height once and never again, leaving it a few pixels tall. It fits by design.
           maxFontSizeMultiplier={MAX_FONT_SCALE}
-          style={[styles.shrink, textStyle, { color: theme.successText }]}>
+          style={[textStyle, { color: theme.successText }]}>
           {/* One line: a combo takes the rank's place (the hunt result still shows the rank). */}
           {t('trail.foundPoints', { count: sub.points })}
           {sub.comboPoints > 0
@@ -500,27 +502,28 @@ function StatusLine({
               ? ` · ${t('format.nthFinder', { rank: fmt.ordinal(sub.rank) })}`
               : ''}
         </ThemedText>
-      </View>
+      </FitRow>
     );
   }
   if (word.status === 'pending') {
     return (
-      <ThemedText
+      <FitText
         type="smallBold"
         themeColor="textSecondary"
-        numberOfLines={1}
+        align="left"
+        minScale={0.7}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         style={textStyle}>
         {t('trail.checkingPhoto')}
-      </ThemedText>
+      </FitText>
     );
   }
   return (
-    <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={textStyle}>
+    <FitText type="small" themeColor="textSecondary" align="left" minScale={0.7} maxFontSizeMultiplier={MAX_FONT_SCALE} style={textStyle}>
       {word.foundCount === 0
         ? t('trail.nobodyYet')
         : t('trail.huntersFound', { count: word.foundCount, hunters: fmt.formatNumber(word.foundCount) })}
-    </ThemedText>
+    </FitText>
   );
 }
 
@@ -564,16 +567,23 @@ function LockedStop({
             { backgroundColor: theme.expertBg, borderColor: theme.expert, paddingVertical: pad, opacity: pressed ? 0.85 : 1 },
           ]}>
           <View style={styles.lockText}>
-            <ThemedText numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.lockTitle, { color: theme.expertText }]}>
+            <FitText align="left" minScale={0.6} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.lockTitle, { color: theme.expertText }]}>
               {t('trail.lockedTitle', { level: fmt.difficultyLabel('expert') })}
-            </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+            </FitText>
+            <FitText type="small" themeColor="textSecondary" align="left" minScale={0.6} maxFontSizeMultiplier={MAX_FONT_SCALE}>
               {t('trail.lockedSubtitle')}
-            </ThemedText>
+            </FitText>
           </View>
-          <ThemedText type="smallBold" maxFontSizeMultiplier={MAX_FONT_SCALE} style={{ color: theme.expertText }}>
+          {/* A fixed share of the card, shrinking inside it, so a long word ("Desbloquear") leaves the text its room. */}
+          <FitText
+            type="smallBold"
+            align="right"
+            minScale={0.6}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+            containerStyle={styles.unlock}
+            style={{ color: theme.expertText }}>
             {t('trail.unlock')}
-          </ThemedText>
+          </FitText>
         </Pressable>
       </View>
     </View>
@@ -775,9 +785,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.two,
   },
-  shrink: {
-    flexShrink: 1,
-  },
   points: {
     fontWeight: 800,
   },
@@ -834,6 +841,10 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     gap: 2,
+  },
+  unlock: {
+    width: '30%',
+    alignSelf: 'center',
   },
   lockTitle: {
     fontWeight: 900,

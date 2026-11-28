@@ -15,10 +15,11 @@ export type ThemedTextProps = TextProps & {
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
 
-  return <Text style={[styles.base, { color: theme[themeColor ?? 'text'] }, styles[type], style]} {...rest} />;
+  return <Text style={[textStyles.base, { color: theme[themeColor ?? 'text'] }, textStyles[type], style]} {...rest} />;
 }
 
-const styles = StyleSheet.create({
+/** The type scale's styles, for components that need a type's font size (e.g. FitText). */
+export const textStyles = StyleSheet.create({
   base: {
     fontFamily: FontFamily,
   },

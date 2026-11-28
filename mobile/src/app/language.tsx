@@ -26,7 +26,7 @@ export default function LanguageScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
         <View
           accessibilityRole="radiogroup"
           style={[styles.group, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>

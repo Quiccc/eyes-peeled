@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import type { LeaderboardEntry } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { FitText } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
 import { HuntCameraIcon } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
@@ -106,9 +107,9 @@ export function MyRankBar({
         <ThemedText style={styles.name}>{t('common.you')}</ThemedText>
         <View style={styles.goal}>
           <Icon name="arrow-up" size={13} color={theme.tabSelected} />
-          <ThemedText type="small" numberOfLines={1} style={[styles.goalText, { color: theme.tabSelected }]}>
+          <FitText type="small" align="left" minScale={0.75} containerStyle={styles.goalText} style={{ color: theme.tabSelected }}>
             {goal}
-          </ThemedText>
+          </FitText>
         </View>
       </View>
       <ThemedText type="subtitle" style={[styles.mePoints, { color: theme.scoreNumber }]}>
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   goalText: {
-    flexShrink: 1,
+    flex: 1,
   },
   mePoints: {
     fontVariant: ['tabular-nums'],

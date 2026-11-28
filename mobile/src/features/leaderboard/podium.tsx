@@ -20,7 +20,7 @@ import type { LeaderboardEntry } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { CountUp } from '@/components/celebration';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { usePressGuard } from '@/hooks/use-press-guard';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
@@ -279,12 +279,20 @@ function Glint({
   );
 }
 
+/** Bars stay podium-shaped on tablets instead of stretching into slabs (the Language screen's 480 column plus the row's padding). */
+const PODIUM_MAX_WIDTH = 480 + 2 * (Spacing.four + Radius.lg);
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
+    // Inset by the list card's corner radius too, so the outer bars stand on the card's flat top edge
+    // instead of hanging past its rounded corners.
+    paddingHorizontal: Spacing.four + Radius.lg,
+    width: '100%',
+    maxWidth: PODIUM_MAX_WIDTH,
+    alignSelf: 'center',
   },
   column: {
     flex: 1,

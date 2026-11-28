@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useDaily, useFriendRequests } from '@/api/queries';
 import { Chunky } from '@/components/chunky';
+import { FitText } from '@/components/fit-text';
 import { HuntCameraIcon, SleepyEyeIcon, TabIcon, type TabIconName } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -30,6 +31,8 @@ const SHUTTER_EDGE = 5;
 /** How far the shutter rises above the top of the bar. */
 const RISE = 27;
 const KEY_EDGE = 4;
+/** Labels grow a little with the system text size, then shrink to fit their fixed-width keys. */
+const TAB_FONT_SCALE = 1.2;
 
 /**
  * The app's tab bar: Today · Ranks · [Hunt] · Friends · Profile. The active tab is a raised orange key;
@@ -90,9 +93,14 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
             </View>
           )}
         </View>
-        <ThemedText type="smallBold" style={{ color: focused ? theme.onTint : theme.textSecondary }}>
+        <FitText
+          type="smallBold"
+          minScale={0.55}
+          maxFontSizeMultiplier={TAB_FONT_SCALE}
+          containerStyle={styles.label}
+          style={{ color: focused ? theme.onTint : theme.textSecondary }}>
           {t(`tabs.${tab.label}`)}
-        </ThemedText>
+        </FitText>
       </Chunky>
     );
   };
@@ -102,9 +110,14 @@ export function TabBar({ state, navigateToTab }: TabBarProps) {
       <View style={[styles.bar, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
         {LEFT.map(renderTab)}
         <View style={styles.slot} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <ThemedText type="smallBold" style={{ color: allFound ? theme.successText : theme.tabSelected }}>
+          <FitText
+            type="smallBold"
+            minScale={0.55}
+            maxFontSizeMultiplier={TAB_FONT_SCALE}
+            containerStyle={styles.label}
+            style={{ color: allFound ? theme.successText : theme.tabSelected }}>
             {allFound ? t('common.done') : t('leaderboard.hunt')}
-          </ThemedText>
+          </FitText>
         </View>
         {RIGHT.map(renderTab)}
       </View>
@@ -161,6 +174,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
+  },
+  label: {
+    paddingHorizontal: 3,
   },
   slot: {
     width: 72,

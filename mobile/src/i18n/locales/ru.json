@@ -121,7 +121,9 @@
     "server": "У нас что-то пошло не так. Попробуйте ещё раз.",
     "sessionExpired": "Сеанс истёк. Войдите снова.",
     "requestFailed": "Ошибка запроса ({{status}})",
-    "somethingWrong": "Что-то пошло не так"
+    "somethingWrong": "Что-то пошло не так",
+    "purchasesUnavailable": "Покупки сейчас недоступны. Попробуйте позже.",
+    "premiumUnavailable": "Premium сейчас недоступен. Попробуйте позже."
   },
   "blocked": {
     "title": "Заблокированные",

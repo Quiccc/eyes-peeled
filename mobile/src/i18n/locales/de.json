@@ -111,7 +111,9 @@
     "server": "Bei uns ist etwas schiefgelaufen. Bitte versuch es noch einmal.",
     "sessionExpired": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "requestFailed": "Anfrage fehlgeschlagen ({{status}})",
-    "somethingWrong": "Etwas ist schiefgelaufen"
+    "somethingWrong": "Etwas ist schiefgelaufen",
+    "purchasesUnavailable": "Käufe sind gerade nicht verfügbar. Bitte versuch es später noch einmal.",
+    "premiumUnavailable": "Premium ist gerade nicht verfügbar. Bitte versuch es später noch einmal."
   },
   "blocked": {
     "title": "Blockierte Nutzer",

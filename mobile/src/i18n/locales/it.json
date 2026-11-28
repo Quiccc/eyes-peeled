@@ -117,7 +117,9 @@
     "server": "Qualcosa è andato storto da parte nostra. Riprova.",
     "sessionExpired": "La sessione è scaduta. Accedi di nuovo.",
     "requestFailed": "Richiesta non riuscita ({{status}})",
-    "somethingWrong": "Qualcosa è andato storto"
+    "somethingWrong": "Qualcosa è andato storto",
+    "purchasesUnavailable": "Gli acquisti non sono disponibili al momento. Riprova più tardi.",
+    "premiumUnavailable": "Premium non è disponibile al momento. Riprova più tardi."
   },
   "blocked": {
     "title": "Utenti bloccati",

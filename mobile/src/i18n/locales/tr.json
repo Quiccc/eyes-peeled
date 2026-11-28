@@ -111,7 +111,9 @@
     "server": "Bizim tarafımızda bir sorun oluştu. Lütfen tekrar dene.",
     "sessionExpired": "Oturumunun süresi doldu. Lütfen tekrar giriş yap.",
     "requestFailed": "İstek başarısız oldu ({{status}})",
-    "somethingWrong": "Bir şeyler ters gitti"
+    "somethingWrong": "Bir şeyler ters gitti",
+    "purchasesUnavailable": "Satın alma şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.",
+    "premiumUnavailable": "Premium şu anda kullanılamıyor. Lütfen daha sonra tekrar dene."
   },
   "blocked": {
     "title": "Engellenen kullanıcılar",

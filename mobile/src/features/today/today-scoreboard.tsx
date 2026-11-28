@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Daily, Difficulty } from '@/api/types';
 import { Countdown } from '@/components/countdown';
+import { FitRow } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -43,20 +44,19 @@ export function TodayScoreboard({ daily, premium }: Props) {
   return (
     <View style={[styles.card, { backgroundColor: theme.scoreFace, borderColor: theme.scoreEdge }]}>
       <View style={styles.top}>
-        <View style={styles.points}>
+        {/* Number and label shrink together, so a long label ("очков сегодня") never squeezes the number out. */}
+        <FitRow style={styles.points} containerStyle={styles.pointsBox} minScale={0.5}>
           <ThemedText
             type="display"
             numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.6}
             maxFontSizeMultiplier={MAX_FONT_SCALE}
-            style={[styles.shrink, { color: theme.scoreNumber }]}>
+            style={{ color: theme.scoreNumber }}>
             {daily ? fmt.formatNumber(points) : '–'}
           </ThemedText>
           <ThemedText themeColor="textSecondary" numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
             {t('today.ptsToday')}
           </ThemedText>
-        </View>
+        </FitRow>
 
         <View style={styles.found}>
           <View style={styles.squares} accessible accessibilityRole="image" accessibilityLabel={summary}>
@@ -128,15 +128,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
-  points: {
+  pointsBox: {
     flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
+  },
+  points: {
     alignItems: 'baseline',
     gap: Spacing.two,
-  },
-  shrink: {
-    flexShrink: 1,
   },
   found: {
     alignItems: 'flex-end',

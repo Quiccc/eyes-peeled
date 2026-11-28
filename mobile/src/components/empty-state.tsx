@@ -93,7 +93,10 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 0,
   },
+  // Full width, not shrink-wrapped: Android can wrap a shrink-wrapped centred line onto a second line it
+  // never sized for, cutting off the last word ("Tidak ada pemain yang diblokir").
   center: {
+    alignSelf: 'stretch',
     textAlign: 'center',
   },
   // Sized by its content so a button here never soaks up spare height (e.g. inside a list's empty slot).
