@@ -1,6 +1,7 @@
 import type { Db } from './db/client';
 import type { Env } from './env';
 import type { Clock } from './lib/clock';
+import type { PushSender } from './services/push-sender';
 import type { VerificationQueue } from './services/queue';
 import type { Storage } from './services/storage';
 import type { Verifier } from './services/verifier';
@@ -14,6 +15,8 @@ export type Ctx = {
   storage: Storage;
   verifier: Verifier;
   queue: VerificationQueue;
+  /** Expo's push service; tests record what would be sent. */
+  push: PushSender;
   /** Null without ANTHROPIC_API_KEY: words are then translated by hand in the admin panel. */
   translator: WordTranslator | null;
 };

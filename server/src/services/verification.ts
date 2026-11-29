@@ -7,6 +7,7 @@ import { SUBMISSION_MESSAGES, translate } from '../i18n/messages';
 import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
 import { creditCombo } from './combos';
+import { notifyPassed } from './passed';
 import { dailyWordById } from './daily-words';
 import { pointsFor } from './scoring';
 import type { Verdict } from './verifier';
@@ -100,6 +101,10 @@ export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Pr
         .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')));
       await creditCombo(tx, sub.userId, word.date, submissionId);
     });
+    // The find is saved; a failed push check must not undo or retry it.
+    await notifyPassed(ctx, sub.userId, submissionId).catch((err: unknown) =>
+      logger.error({ err, submissionId }, 'passed-you push failed'),
+    );
   } catch (e) {
     if (!isUniqueViolation(e)) throw e;
     // Already has a valid find for this word (shouldn't happen: new uploads are blocked while pending).

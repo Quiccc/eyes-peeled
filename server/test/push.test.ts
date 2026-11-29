@@ -1,0 +1,176 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import type { Daily, NotificationPrefs } from '@shared/types';
+
+import { checkReceipts, sendDailyPush } from '../src/services/push';
+import { jpeg, startTestServer, type TestServer } from './helpers';
+
+let t: TestServer;
+beforeEach(async () => {
+  t = await startTestServer();
+});
+afterEach(() => t.close());
+
+type Player = Awaited<ReturnType<TestServer['signIn']>>;
+
+const token = (name: string) => `ExponentPushToken[${name}]`;
+
+/** Sign in and register a device named after the player. */
+async function withDevice(name: string, locale = 'en') {
+  const p = await t.signIn(name);
+  const res = await t
+    .http()
+    .put('/me/push-token')
+    .set(p.auth)
+    .set('Accept-Language', locale)
+    .send({ token: token(name), platform: 'android' });
+  expect(res.status).toBe(204);
+  return p;
+}
+
+async function befriend(a: Player, b: Player) {
+  await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+  await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+}
+
+async function find(p: Player, index = 0) {
+  const words = ((await t.http().get('/daily').set(p.auth)).body as Daily).words;
+  const res = await t.http().post(`/words/${words[index]!.id}/submissions`).set(p.auth).attach('photo', jpeg(), 'p.jpg');
+  expect(res.body.status).toBe('valid');
+  return res.body.id as string;
+}
+
+const sentTo = async (name: string, url?: string) =>
+  (await t.pushes()).filter((m) => m.to === token(name) && (url === undefined || m.data?.url === url));
+
+describe('push tokens and settings', () => {
+  it('rejects tokens that are not Expo push tokens', async () => {
+    const a = await t.signIn('alex');
+    const res = await t.http().put('/me/push-token').set(a.auth).send({ token: 'nope', platform: 'ios' });
+    expect(res.status).toBe(400);
+  });
+
+  it('moves a device to whoever signs in on it, and forgets it on sign-out', async () => {
+    const a = await withDevice('alex');
+    const b = await t.signIn('bob');
+    await t.http().put('/me/push-token').set(b.auth).send({ token: token('alex'), platform: 'android' });
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    expect((await sentTo('alex')).map((m) => m.body)).toEqual(['@alex wants to hunt with you.']);
+
+    await t.http().delete('/me/push-token').set(b.auth).send({ token: token('alex') });
+    const c = await t.signIn('cara');
+    await t.http().post('/friends/requests').set(c.auth).send({ userId: b.id });
+    expect(await sentTo('alex')).toHaveLength(1);
+  });
+
+  it('keeps settings, all on by default', async () => {
+    const a = await t.signIn('alex');
+    expect((await t.http().get('/me/notifications').set(a.auth)).body).toEqual({
+      daily: true,
+      friendRequests: true,
+      leaderboard: true,
+      reactions: true,
+    } satisfies NotificationPrefs);
+    const res = await t.http().patch('/me/notifications').set(a.auth).send({ reactions: false });
+    expect(res.body).toMatchObject({ daily: true, reactions: false });
+    expect((await t.http().get('/me/notifications').set(a.auth)).body.reactions).toBe(false);
+    expect((await t.http().patch('/me/notifications').set(a.auth).send({ spam: true })).status).toBe(400);
+  });
+});
+
+describe('friend pushes', () => {
+  it('tells the other player about a request and an accept, in their language', async () => {
+    const a = await withDevice('alex');
+    const b = await withDevice('bob', 'de');
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    const [req] = await sentTo('bob');
+    expect(req).toMatchObject({ title: 'Neue Freundschaftsanfrage', data: { url: '/friends' }, channelId: 'social' });
+
+    await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id }); // accepts
+    expect((await sentTo('alex')).map((m) => m.data?.url)).toEqual([`/user/${b.id}`]);
+  });
+
+  it('sends one request push per sender per day, and none when switched off', async () => {
+    const a = await t.signIn('alex');
+    const b = await withDevice('bob');
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    await t.http().delete(`/friends/${b.id}`).set(a.auth);
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    expect(await sentTo('bob')).toHaveLength(1);
+
+    const c = await t.signIn('cara');
+    await t.http().patch('/me/notifications').set(b.auth).send({ friendRequests: false });
+    await t.http().post('/friends/requests').set(c.auth).send({ userId: b.id });
+    expect(await sentTo('bob')).toHaveLength(1);
+  });
+});
+
+describe('game pushes', () => {
+  it('tells friends when a find moves you ahead of them, once a day', async () => {
+    const a = await withDevice('alex');
+    const b = await withDevice('bob');
+    const c = await withDevice('cara');
+    await befriend(a, b);
+    await befriend(a, c);
+    await find(b, 2); // bob: the hard word, far ahead
+    await find(c, 0); // cara: the easy word
+    await find(a, 1); // alex: the medium word passes cara, not bob
+    expect(await sentTo('cara', '/leaderboard')).toHaveLength(1);
+    expect(await sentTo('bob', '/leaderboard')).toHaveLength(0);
+
+    await find(c, 2); // cara jumps ahead again
+    await find(a, 2); // alex passes her again today: no second push
+    expect(await sentTo('cara', '/leaderboard')).toHaveLength(1);
+  });
+
+  it('tells the owner about a new reaction, but not a changed one', async () => {
+    const a = await withDevice('alex');
+    const b = await t.signIn('bob');
+    await befriend(a, b);
+    const sub = await find(a);
+    await t.http().put(`/submissions/${sub}/reaction`).set(b.auth).send({ kind: 'fire' });
+    await t.http().put(`/submissions/${sub}/reaction`).set(b.auth).send({ kind: 'wow' });
+    expect((await sentTo('alex', '/profile')).map((m) => m.title)).toEqual(['New reaction 🔥']);
+  });
+});
+
+describe('daily push and receipts', () => {
+  it('sends "new words" once per day, right after the reset', async () => {
+    await withDevice('alex');
+    const off = await withDevice('bob');
+    await t.http().patch('/me/notifications').set(off.auth).send({ daily: false });
+
+    t.setNow('2026-11-15T12:00:30Z');
+    expect(await sendDailyPush(t.ctx)).toBe(1);
+    expect(await sendDailyPush(t.ctx)).toBe(0);
+    expect((await sentTo('alex')).map((m) => m.channelId)).toEqual(['daily']);
+
+    t.setNow('2026-11-16T20:00:00Z'); // the server was down all morning: skip the day
+    expect(await sendDailyPush(t.ctx)).toBe(0);
+  });
+
+  it('forgets devices Expo says are gone', async () => {
+    const a = await withDevice('alex');
+    const b = await withDevice('bob');
+    const c = await t.signIn('cara');
+    t.setPushReply((m) =>
+      m.to === token('bob')
+        ? { status: 'error', message: 'gone', details: { error: 'DeviceNotRegistered' } }
+        : { status: 'ok', id: 'r-alex' },
+    );
+    await t.http().post('/friends/requests').set(c.auth).send({ userId: a.id });
+    await t.http().post('/friends/requests').set(c.auth).send({ userId: b.id });
+    await t.pushes();
+
+    // bob's token goes at once; alex's when its receipt says so.
+    t.setReceipts({ 'r-alex': { status: 'error', message: 'gone', details: { error: 'DeviceNotRegistered' } } });
+    t.setNow('2026-11-14T18:30:00Z');
+    await checkReceipts(t.ctx);
+
+    const d = await t.signIn('dan');
+    await t.http().post('/friends/requests').set(d.auth).send({ userId: a.id });
+    await t.http().post('/friends/requests').set(d.auth).send({ userId: b.id });
+    expect(await sentTo('alex')).toHaveLength(1);
+    expect(await sentTo('bob')).toHaveLength(1);
+  });
+});
