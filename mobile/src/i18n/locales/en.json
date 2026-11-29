@@ -413,5 +413,14 @@
     "sadTrophy": "A sad trophy whose plug has come out of the wall socket",
     "lookout": "Eyes Peeled mascot shading its eye and looking into the distance",
     "sleepyClock": "A sleepy alarm clock"
+  },
+  "reactions": {
+    "fire": "Fire",
+    "eyes": "Eyes",
+    "laugh": "Laughing",
+    "wow": "Wow",
+    "clap": "Clapping",
+    "label": "{{name}}: {{n}}",
+    "failed": "Couldn't save your reaction"
   }
 }

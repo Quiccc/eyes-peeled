@@ -162,8 +162,18 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 | DELETE | `/friends/:userId` | — | 204. Removes a friend or cancels an outgoing request. |
 | GET | `/users/search?q=` | — | `UserSearchResult[]` (prefix match on username, exclude self and blocked) |
 | GET | `/users/:id` | — | `UserProfile`. Include `today` only when the caller and that user are friends. `requestId` is set when there is a pending request in either direction. |
+| PUT | `/submissions/:id/reaction` | `{ kind: ReactionKind }` | `Reactions`. Sets or changes the caller's reaction to a friend's find. |
+| DELETE | `/submissions/:id/reaction` | — | `Reactions`. Removes the caller's reaction (fine if there is none). |
 
 Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-lived signed URLs. Friends' photos are private.
+
+### Reactions
+
+- Friends react to each other's finds with one emoji from a fixed set: `ReactionKind` is `fire` 🔥, `eyes` 👀, `laugh` 😂, `wow` 😮 or `clap` 👏. The API stores and sends the key; the app draws the emoji. There's no free text, so reactions need no moderation.
+- One reaction per player per find; sending another kind replaces it.
+- Only a friend who can see the find in their feed can react: a **valid** find from **today**, by a friend who isn't banned. Otherwise 404 `not_found`. Reacting to your own find is 400.
+- `FeedItem.reactions` is `{ counts, mine }`: how many of each kind (kinds with none are left out) and the caller's own (`null` if none). It's on the feed and on `UserProfile.today`, so players see the reactions on their own finds too.
+- Banned players' reactions don't count. Reactions between two players are deleted when they unfriend or one blocks the other, and a find's reactions are deleted when a moderator removes it.
 
 ### Profile stats
 

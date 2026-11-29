@@ -383,5 +383,14 @@
     "sadTrophy": "插头从墙上插座脱落的伤心奖杯",
     "lookout": "Eyes Peeled 吉祥物手搭凉棚眺望远方",
     "sleepyClock": "一个睡眼惺忪的闹钟"
+  },
+  "reactions": {
+    "fire": "火",
+    "eyes": "眼睛",
+    "laugh": "大笑",
+    "wow": "哇",
+    "clap": "鼓掌",
+    "label": "{{name}}: {{n}}",
+    "failed": "无法保存你的回应"
   }
 }

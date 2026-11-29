@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/client';
 import { ALL_DIFFICULTIES, others } from '@/api/mock/fixtures';
-import type { Difficulty, FriendRequest, Submission, User } from '@/api/types';
+import type { Difficulty, FriendRequest, ReactionKind, Submission, User } from '@/api/types';
 import { comboForLinks, linksAmong } from '@/lib/combo';
 
 const DAY_MS = 86_400_000;
@@ -27,6 +27,8 @@ export const state = {
   resetAt: resetEverySec ? Date.now() + resetEverySec * 1000 : (firstDay + 1) * DAY_MS + DAY_OFFSET_MS,
 
   mySubmissions: [] as Submission[],
+  /** submissionId -> the signed-in player's reaction to that friend's find */
+  myReactions: new Map<string, ReactionKind>(),
   monthPoints: 0,
   totalFinds: 0,
   /**
@@ -45,6 +47,7 @@ export function rollDay() {
     ? Date.now() + resetEverySec * 1000
     : Math.floor((Date.now() - DAY_OFFSET_MS) / DAY_MS + 1) * DAY_MS + DAY_OFFSET_MS;
   state.mySubmissions = [];
+  state.myReactions.clear();
 }
 
 /** Trail position of a mock word id (`${dayIndex}-${difficulty}`). */

@@ -9,7 +9,16 @@ import {
   WORD_POOLS,
 } from '@/api/mock/fixtures';
 import { requireMe, state } from '@/api/mock/state';
-import type { Difficulty, FeedItem, FriendStatus, LeaderboardEntry, User, UserProfile } from '@/api/types';
+import type {
+  Difficulty,
+  FeedItem,
+  FriendStatus,
+  LeaderboardEntry,
+  ReactionKind,
+  Reactions,
+  User,
+  UserProfile,
+} from '@/api/types';
 
 /** Builds API responses from the fake backend's state. */
 
@@ -54,12 +63,34 @@ export function myPendingSubmission(wordId: string) {
   return state.mySubmissions.find((s) => s.wordId === wordId && s.status === 'pending') ?? null;
 }
 
+export const REACTION_KINDS: ReactionKind[] = ['fire', 'eyes', 'laugh', 'wow', 'clap'];
+
+/** Small string hash, so made-up reactions stay the same between reloads. */
+function hash(s: string): number {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+/** Made-up reactions from other friends, plus the signed-in player's own (kept in state). */
+export function reactionsFor(submissionId: string): Reactions {
+  const h = hash(submissionId);
+  const counts: Partial<Record<ReactionKind, number>> = {};
+  for (let i = 0; i < h % 3; i++) {
+    const kind = REACTION_KINDS[(h >> (i * 3)) % REACTION_KINDS.length];
+    counts[kind] = (counts[kind] ?? 0) + 1;
+  }
+  const mine = state.myReactions.get(submissionId) ?? null;
+  if (mine) counts[mine] = (counts[mine] ?? 0) + 1;
+  return { counts, mine };
+}
+
 function feedItem(
   user: User,
   word: MockWord,
   find: Pick<FeedItem, 'submissionId' | 'points' | 'rank' | 'imageUrl' | 'createdAt'>,
 ): FeedItem {
-  return { user, word: word.word, difficulty: word.difficulty, ...find };
+  return { user, word: word.word, difficulty: word.difficulty, ...find, reactions: reactionsFor(find.submissionId) };
 }
 
 /** A fake player's finds today (about two out of three words). */

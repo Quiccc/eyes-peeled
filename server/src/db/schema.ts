@@ -17,7 +17,7 @@ import {
 
 import type { WordTranslations } from '../dto/admin';
 
-import { difficulties, reportReasons, reportStatuses, submissionMessages, submissionStatuses } from '../domain/enums';
+import { difficulties, reactionKinds, reportReasons, reportStatuses, submissionMessages, submissionStatuses } from '../domain/enums';
 
 export type { WordTranslations };
 
@@ -128,6 +128,23 @@ export const submissions = pgTable(
     index('submissions_user_received_idx').on(t.userId, t.receivedAt),
     index('submissions_sha_idx').on(t.imageSha256),
   ],
+);
+
+/** One reaction per friend per find; changing it overwrites the kind. */
+export const submissionReactions = pgTable(
+  'submission_reactions',
+  {
+    submissionId: uuid('submission_id')
+      .notNull()
+      .references(() => submissions.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: reactionKinds }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.submissionId, t.userId] }), index('submission_reactions_user_idx').on(t.userId)],
 );
 
 export const friendRequests = pgTable(
