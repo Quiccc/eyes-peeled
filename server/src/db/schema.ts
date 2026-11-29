@@ -201,6 +201,67 @@ export const reports = pgTable('reports', {
   createdAt: createdAt(),
 });
 
+/** Expo push tokens, one row per device. A device that signs into another account moves to it. */
+export const pushTokens = pgTable(
+  'push_tokens',
+  {
+    token: text('token').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    platform: text('platform', { enum: ['ios', 'android'] }).notNull(),
+    /** The app's language when the token was registered; notifications are written in it. */
+    locale: text('locale').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('push_tokens_user_idx').on(t.userId)],
+);
+
+/** Push notification settings. No row means everything is on. */
+export const notificationPrefs = pgTable('notification_prefs', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  daily: boolean('daily').notNull().default(true),
+  friendRequests: boolean('friend_requests').notNull().default(true),
+  leaderboard: boolean('leaderboard').notNull().default(true),
+  reactions: boolean('reactions').notNull().default(true),
+});
+
+/**
+ * Pushes already sent, so each is sent at most once per key (e.g. one "passed you" per friend per day).
+ * Pruned after a few days.
+ */
+export const pushLog = pgTable(
+  'push_log',
+  {
+    recipientId: uuid('recipient_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    key: text('key').notNull(),
+    sentAt: timestamp('sent_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.recipientId, t.kind, t.key] }), index('push_log_sent_idx').on(t.sentAt)],
+);
+
+/** Expo push tickets waiting for their receipt, which says whether the device still exists. */
+export const pushTickets = pgTable(
+  'push_tickets',
+  {
+    id: text('id').primaryKey(),
+    token: text('token').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('push_tickets_created_idx').on(t.createdAt)],
+);
+
+/** Background jobs that must run once per period across restarts (e.g. the daily push, by game date). */
+export const jobRuns = pgTable('job_runs', {
+  name: text('name').primaryKey(),
+  lastKey: text('last_key').notNull(),
+});
+
 export type UserRow = typeof users.$inferSelect;
 export type SubmissionRow = typeof submissions.$inferSelect;
 export type WordRow = typeof words.$inferSelect;

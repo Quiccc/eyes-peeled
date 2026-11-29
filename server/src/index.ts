@@ -8,6 +8,8 @@ import { loadEnv } from './env';
 import { systemClock } from './lib/clock';
 import { logger } from './lib/logger';
 import { seedWords } from './seed/words';
+import { runPushJobs } from './services/push';
+import { expoPushSender } from './services/push-sender';
 import { createQueue } from './services/queue';
 import { autoSchedule } from './services/schedule';
 import { localStorage } from './services/storage';
@@ -36,6 +38,7 @@ const ctx: Ctx = {
   }),
   verifier: verifierFor(env),
   queue: createQueue(2),
+  push: expoPushSender(env.EXPO_ACCESS_TOKEN),
   translator: translatorFor(env),
 };
 
@@ -66,12 +69,22 @@ if (env.AUTO_SCHEDULE) {
   autoTimer.unref();
 }
 
+// Every minute: the daily "new words" push right after the 12:00 UTC reset, push receipts, cleanup.
+let pushTimer: NodeJS.Timeout | undefined;
+if (env.PUSH_ENABLED) {
+  const runPush = () => runPushJobs(ctx).catch((err: unknown) => logger.error({ err }, 'push jobs failed'));
+  void runPush();
+  pushTimer = setInterval(runPush, 60_000);
+  pushTimer.unref();
+}
+
 let stopping = false;
 const shutdown = (signal: string) => {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, 'shutting down');
   clearInterval(autoTimer);
+  clearInterval(pushTimer);
   // Don't let a stuck connection or photo check hold `docker stop` until it SIGKILLs us;
   // pending photos are re-checked on the next start anyway.
   setTimeout(() => {

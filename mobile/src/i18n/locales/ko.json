@@ -399,5 +399,28 @@
     "notFoundTitle": "플레이어를 찾을 수 없습니다",
     "notFoundHint": "이제 @{{username}}을(를) 쓰는 사람이 없습니다. 친구에게 새 링크를 받아 주세요.",
     "goHome": "앱으로 돌아가기"
+  },
+  "notifications": {
+    "title": "알림",
+    "daily": "새 단어",
+    "dailyHint": "오늘의 단어가 UTC 12:00에 공개될 때",
+    "friendRequests": "친구 요청",
+    "friendRequestsHint": "새 요청, 그리고 내 요청이 수락될 때",
+    "leaderboard": "친구 순위",
+    "leaderboardHint": "이번 달 친구가 나를 앞지를 때",
+    "reactions": "반응",
+    "reactionsHint": "친구가 내 발견에 반응할 때",
+    "offTitle": "알림이 꺼져 있어요",
+    "offHint": "새 단어와 친구 소식을 받으려면 켜 주세요.",
+    "offHintDenied": "휴대폰 설정에서 Eyes Peeled 알림이 꺼져 있어요.",
+    "turnOn": "알림 켜기",
+    "openSettings": "설정 열기",
+    "notNow": "나중에",
+    "askTitle": "계속 찾아볼까요?",
+    "askAfterFind": "새 단어가 공개되거나 친구가 내 발견에 반응하거나 나를 앞지르면 알려 드려요.",
+    "askAfterFriend": "요청이 수락되거나 친구가 내 발견에 반응하거나 나를 앞지르면 알려 드려요.",
+    "channelDaily": "새 단어",
+    "channelSocial": "친구",
+    "loadFailed": "설정을 불러오지 못했어요"
   }
 }

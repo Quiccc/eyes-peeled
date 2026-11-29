@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 import { setAuthFailureListener } from '@/api/client';
 import { api, USE_MOCK_API } from '@/api/endpoints';
 import type { AuthProvider as Provider, User } from '@/api/types';
+import { unregisterForPush } from '@/features/notifications/push';
 import { initPurchases, resetPurchases } from '@/purchases/purchases';
 
 import {
@@ -118,6 +119,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setState({ status: 'signedIn', user: res.user });
     },
     async signOut() {
+      // Before the session ends: removing the device needs the access token.
+      await unregisterForPush();
       try {
         await api.signOut();
       } catch {

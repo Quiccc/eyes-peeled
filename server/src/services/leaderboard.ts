@@ -85,6 +85,27 @@ export async function getLeaderboard(
   };
 }
 
+/** This month's points (finds plus combo bonuses) of each of `userIds`; players without any are left out. */
+export async function monthTotals(ctx: Ctx, userIds: string[]): Promise<Map<string, number>> {
+  if (!userIds.length) return new Map();
+  const now = ctx.clock.now();
+  const ids = sql.join(
+    userIds.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  );
+  const rows = rowsOf<{ user_id: string; points: number }>(
+    await ctx.db.execute(sql`
+      SELECT user_id, SUM(points + combo_points)::int AS points
+      FROM submissions
+      WHERE status = 'valid' AND user_id IN (${ids})
+        AND received_at >= ${monthStart(now).toISOString()}::timestamptz
+        AND received_at < ${nextMonthStart(now).toISOString()}::timestamptz
+      GROUP BY user_id
+    `),
+  );
+  return new Map(rows.map((r) => [r.user_id, Number(r.points)]));
+}
+
 /** The user's own month points and global rank (rank null with 0 points). */
 export async function monthStanding(ctx: Ctx, me: UserRow, userId: string) {
   const ranked = rankedQuery(ctx, me, 'global', []);

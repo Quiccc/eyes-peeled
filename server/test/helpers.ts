@@ -11,6 +11,8 @@ import type { Ctx } from '../src/context';
 import { openDatabase } from '../src/db/client';
 import { loadEnv } from '../src/env';
 import { seedWords } from '../src/seed/words';
+import { pushesIdle } from '../src/services/push';
+import type { PushMessage, PushReceipt, PushSender, PushTicket } from '../src/services/push-sender';
 import { createQueue } from '../src/services/queue';
 import { localStorage } from '../src/services/storage';
 import { stubVerifier, type Verdict } from '../src/services/verifier';
@@ -42,6 +44,22 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
   const clock = { now: () => new Date(now) };
   let decide: (label: string) => Verdict | Promise<Verdict> = () => ({ detected: true, confidence: 0.9 });
 
+  // Pushes are recorded instead of sent. `pushReply` decides each ticket (default: ok).
+  const sentPushes: PushMessage[] = [];
+  let pushReply: (m: PushMessage) => PushTicket = () => ({ status: 'ok', id: `ticket-${sentPushes.length}` });
+  let receipts: Record<string, PushReceipt> = {};
+  const push: PushSender = {
+    async send(messages) {
+      return messages.map((m) => {
+        sentPushes.push(m);
+        return pushReply(m);
+      });
+    },
+    async receipts(ids) {
+      return Object.fromEntries(ids.filter((id) => receipts[id]).map((id) => [id, receipts[id]!]));
+    },
+  };
+
   const ctx: Ctx = {
     db: database.db,
     env,
@@ -49,6 +67,7 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     storage: localStorage({ dir, baseUrl: env.PUBLIC_BASE_URL, secret: env.FILE_URL_SECRET, now: clock.now }),
     verifier: stubVerifier((label) => decide(label)),
     queue: createQueue(2),
+    push,
     // Tests switch it on with setTranslator.
     translator: null as WordTranslator | null,
   };
@@ -83,8 +102,21 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
       }
       return { ...body, auth, id: body.user.id };
     },
+    /** Push notifications sent so far, after any in flight have finished. */
+    async pushes() {
+      await ctx.queue.idle();
+      await pushesIdle();
+      return sentPushes;
+    },
+    setPushReply(reply: (m: PushMessage) => PushTicket) {
+      pushReply = reply;
+    },
+    setReceipts(r: Record<string, PushReceipt>) {
+      receipts = r;
+    },
     async close() {
       await ctx.queue.idle();
+      await pushesIdle();
       await database.close();
       rmSync(dir, { recursive: true, force: true });
     },

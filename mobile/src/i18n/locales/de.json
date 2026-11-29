@@ -426,5 +426,28 @@
     "notFoundTitle": "Spieler nicht gefunden",
     "notFoundHint": "Niemand heißt mehr @{{username}}. Bitte deinen Freund um einen neuen Link.",
     "goHome": "Zurück zur App"
+  },
+  "notifications": {
+    "title": "Mitteilungen",
+    "daily": "Neue Wörter",
+    "dailyHint": "Wenn die Wörter des Tages um 12:00 UTC erscheinen",
+    "friendRequests": "Freundschaftsanfragen",
+    "friendRequestsHint": "Neue Anfragen, und wenn jemand deine annimmt",
+    "leaderboard": "Freundesrangliste",
+    "leaderboardHint": "Wenn dich diesen Monat ein Freund überholt",
+    "reactions": "Reaktionen",
+    "reactionsHint": "Wenn ein Freund auf deinen Fund reagiert",
+    "offTitle": "Mitteilungen sind aus",
+    "offHint": "Schalte sie ein, um von neuen Wörtern und deinen Freunden zu hören.",
+    "offHintDenied": "Sie sind in den Einstellungen deines Telefons für Eyes Peeled ausgeschaltet.",
+    "turnOn": "Mitteilungen einschalten",
+    "openSettings": "Einstellungen öffnen",
+    "notNow": "Nicht jetzt",
+    "askTitle": "Bleibst du dran?",
+    "askAfterFind": "Wir sagen dir, wenn neue Wörter da sind und wenn Freunde auf deine Funde reagieren oder dich überholen.",
+    "askAfterFriend": "Wir sagen dir, wenn sie annehmen und wenn Freunde auf deine Funde reagieren oder dich überholen.",
+    "channelDaily": "Neue Wörter",
+    "channelSocial": "Freunde",
+    "loadFailed": "Deine Einstellungen konnten nicht geladen werden"
   }
 }

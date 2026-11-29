@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import { invalidateSocial } from '@/api/queries';
+import { maybeAskForPush } from '@/features/notifications/push';
 import type { UserProfile } from '@/api/types';
 import { t } from '@/i18n';
 import { errorMessage } from '@/lib/format';
@@ -22,7 +23,11 @@ export function useSendFriendRequest() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (userId: string) => api.sendFriendRequest(userId),
-    onSuccess: () => invalidateSocial(queryClient),
+    onSuccess: () => {
+      invalidateSocial(queryClient);
+      // So they hear when it's accepted.
+      void maybeAskForPush('friend');
+    },
     onError: (e) => Alert.alert(t('friends.sendFailed'), errorMessage(e)),
   });
 }

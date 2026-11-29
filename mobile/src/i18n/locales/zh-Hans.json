@@ -399,5 +399,28 @@
     "notFoundTitle": "未找到玩家",
     "notFoundHint": "已经没有人叫 @{{username}} 了。请向你的朋友要一个新链接。",
     "goHome": "返回应用"
+  },
+  "notifications": {
+    "title": "通知",
+    "daily": "新词",
+    "dailyHint": "每日新词在 UTC 12:00 发布时",
+    "friendRequests": "好友请求",
+    "friendRequestsHint": "新的请求，以及你的请求被接受时",
+    "leaderboard": "好友榜",
+    "leaderboardHint": "本月有好友超过你时",
+    "reactions": "回应",
+    "reactionsHint": "好友回应你的发现时",
+    "offTitle": "通知已关闭",
+    "offHint": "打开通知，及时了解新词和好友动态。",
+    "offHintDenied": "手机设置中已关闭 Eyes Peeled 的通知。",
+    "turnOn": "打开通知",
+    "openSettings": "打开设置",
+    "notNow": "以后再说",
+    "askTitle": "继续寻宝吗？",
+    "askAfterFind": "新词发布、好友回应你的发现或超过你时，我们会提醒你。",
+    "askAfterFriend": "请求被接受、好友回应你的发现或超过你时，我们会提醒你。",
+    "channelDaily": "新词",
+    "channelSocial": "好友",
+    "loadFailed": "无法加载你的设置"
   }
 }
