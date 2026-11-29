@@ -11,6 +11,7 @@ import { FitRow, FitText } from '@/components/fit-text';
 import { ShareIcon } from '@/components/hunt-icons';
 import { Icon } from '@/components/icon';
 import { DifficultyPill } from '@/components/pill';
+import { ReactionBar } from '@/components/reaction-bar';
 import { Block, Bone } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, Radius, Spacing } from '@/constants/theme';
@@ -68,6 +69,12 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
         transition={200}
       />
       <FindFooter key={i18n.language} item={item} bare={!!hideAuthor} />
+      {/* The bare card is the player's own find on their profile: reactions are shown, not given. */}
+      {(!hideAuthor || hasReactions(item)) && (
+        <View style={hideAuthor ? styles.reactionsBare : styles.reactions}>
+          <ReactionBar item={item} readOnly={hideAuthor} />
+        </View>
+      )}
       {onShare && (
         <View style={styles.share}>
           <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('share.share')} onPress={onShare} />
@@ -147,6 +154,8 @@ function FindFooter({ item, bare }: { item: FeedItem; bare: boolean }) {
     </View>
   );
 }
+
+const hasReactions = (item: FeedItem) => Object.values(item.reactions.counts).some((n) => (n ?? 0) > 0);
 
 /** Below this font scale the word reads as cramped, so the pill moves above it. */
 const STACK_BELOW = 0.8;
@@ -278,6 +287,16 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 26,
     letterSpacing: 1,
+  },
+  reactions: {
+    paddingHorizontal: 14,
+    paddingBottom: Spacing.two + 4,
+    marginTop: -Spacing.one,
+  },
+  reactionsBare: {
+    paddingHorizontal: Spacing.three,
+    paddingBottom: Spacing.two + 4,
+    marginTop: -Spacing.one,
   },
   share: {
     paddingHorizontal: Spacing.two + 4,

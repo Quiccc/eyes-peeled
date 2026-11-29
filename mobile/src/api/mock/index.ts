@@ -14,12 +14,25 @@ import {
   myPendingSubmission,
   myValidSubmission,
   profileFor,
+  reactionsFor,
   todaysWords,
 } from '@/api/mock/builders';
 import { INFERENCE_MS, latency, MAX_POINTS, mockUser, others, PAGE_SIZE, uploadTime } from '@/api/mock/fixtures';
 import { DAY_OFFSET_MS, requireMe, resetMe, rollDay, settlePending, state } from '@/api/mock/state';
 import type { Submission } from '@/api/types';
 import { USERNAME_RE } from '@/lib/format';
+
+/** Like the server: only a friend's find from today can get a reaction, and not your own. */
+function reactableFind(submissionId: string) {
+  requireMe();
+  if (state.mySubmissions.some((s) => s.id === submissionId)) {
+    throw new ApiError(400, 'bad_request', "You can't react to your own find.");
+  }
+  const friendsFinds = others.filter((o) => state.friends.has(o.id) && !state.blocked.has(o.id)).flatMap(feedFor);
+  if (!friendsFinds.some((f) => f.submissionId === submissionId)) {
+    throw new ApiError(404, 'not_found', 'Submission not found.');
+  }
+}
 
 export const mockApi: Api = {
   async signIn() {
@@ -234,6 +247,18 @@ export const mockApi: Api = {
 
   async report() {
     await latency();
+  },
+  async setReaction(submissionId, kind) {
+    await latency();
+    reactableFind(submissionId);
+    state.myReactions.set(submissionId, kind);
+    return reactionsFor(submissionId);
+  },
+  async clearReaction(submissionId) {
+    await latency();
+    reactableFind(submissionId);
+    state.myReactions.delete(submissionId);
+    return reactionsFor(submissionId);
   },
   async blockUser(userId) {
     await latency();

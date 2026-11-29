@@ -438,5 +438,14 @@
     "sadTrophy": "Un trofeo triste con el enchufe fuera de la pared",
     "lookout": "La mascota de Eyes Peeled haciendo visera con la mano y mirando a lo lejos",
     "sleepyClock": "Un despertador somnoliento"
+  },
+  "reactions": {
+    "fire": "Fuego",
+    "eyes": "Ojos",
+    "laugh": "Risa",
+    "wow": "Asombro",
+    "clap": "Aplausos",
+    "label": "{{name}}: {{n}}",
+    "failed": "No se pudo guardar tu reacción"
   }
 }

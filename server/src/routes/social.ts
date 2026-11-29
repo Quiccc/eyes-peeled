@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { Ctx } from '../context';
-import { reportReasons } from '../domain/enums';
+import { reactionKinds, reportReasons } from '../domain/enums';
 import { badRequest } from '../lib/errors';
 import { me, requireAuth } from '../middleware/auth';
 import { feedToday } from '../services/feed';
@@ -18,6 +18,7 @@ import {
 } from '../services/friend-requests';
 import { fileReport } from '../services/moderation';
 import { profileOf } from '../services/profile';
+import { clearReaction, setReaction } from '../services/reactions';
 import { profileSubject } from '../services/relationships';
 import { search } from '../services/search';
 
@@ -29,6 +30,15 @@ export function socialRoutes(ctx: Ctx) {
 
   r.get('/feed/today', auth, async (req, res) => {
     res.json(await feedToday(ctx, me(req)));
+  });
+
+  r.put('/submissions/:id/reaction', auth, async (req, res) => {
+    const { kind } = z.object({ kind: z.enum(reactionKinds) }).parse(req.body);
+    res.json(await setReaction(ctx, me(req), String(req.params.id), kind));
+  });
+
+  r.delete('/submissions/:id/reaction', auth, async (req, res) => {
+    res.json(await clearReaction(ctx, me(req), String(req.params.id)));
   });
 
   r.get('/friends', auth, async (req, res) => {

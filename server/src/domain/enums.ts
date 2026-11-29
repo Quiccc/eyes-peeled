@@ -1,4 +1,4 @@
-import type { Difficulty } from '@shared/types';
+import type { Difficulty, ReactionKind } from '@shared/types';
 
 /**
  * The fixed value sets of the game. The DB schema, request validation and the admin panel all use
@@ -17,6 +17,9 @@ export const submissionStatuses = ['pending', 'valid', 'invalid', 'error', 'remo
 /** Why a photo didn't count. English text in src/i18n/messages.ts (SUBMISSION_MESSAGES). */
 export const submissionMessages = ['not_spotted', 'check_failed', 'already_found', 'duplicate_photo'] as const;
 export type SubmissionMessage = (typeof submissionMessages)[number];
+
+/** Emoji reactions on a friend's find, stored by key. */
+export const reactionKinds = ['fire', 'eyes', 'laugh', 'wow', 'clap'] as const satisfies readonly ReactionKind[];
 
 export const reportReasons = ['inappropriate', 'spam', 'cheating', 'other'] as const;
 export type ReportReason = (typeof reportReasons)[number];

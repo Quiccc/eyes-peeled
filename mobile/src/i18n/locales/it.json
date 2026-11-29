@@ -438,5 +438,14 @@
     "sadTrophy": "Un trofeo triste con la spina staccata dalla presa",
     "lookout": "La mascotte di Eyes Peeled si ripara l'occhio con la mano e guarda lontano",
     "sleepyClock": "Una sveglia assonnata"
+  },
+  "reactions": {
+    "fire": "Fuoco",
+    "eyes": "Occhi",
+    "laugh": "Risata",
+    "wow": "Wow",
+    "clap": "Applausi",
+    "label": "{{name}}: {{n}}",
+    "failed": "Impossibile salvare la tua reazione"
   }
 }

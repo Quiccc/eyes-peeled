@@ -410,5 +410,14 @@
     "sadTrophy": "Ein trauriger Pokal, dessen Stecker aus der Steckdose gerutscht ist",
     "lookout": "Das Eyes-Peeled-Maskottchen hält die Hand über das Auge und schaut in die Ferne",
     "sleepyClock": "Ein schläfriger Wecker"
+  },
+  "reactions": {
+    "fire": "Feuer",
+    "eyes": "Augen",
+    "laugh": "Lachen",
+    "wow": "Wow",
+    "clap": "Applaus",
+    "label": "{{name}}: {{n}}",
+    "failed": "Deine Reaktion konnte nicht gespeichert werden"
   }
 }

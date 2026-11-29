@@ -2,7 +2,7 @@ import { desc, eq, inArray } from 'drizzle-orm';
 
 import { revokeRefreshTokens } from '../auth/tokens';
 import type { Ctx } from '../context';
-import { dailyWords, reports, submissions, users, type UserRow } from '../db/schema';
+import { dailyWords, reports, submissionReactions, submissions, users, type UserRow } from '../db/schema';
 import type { ReportReason, ReportStatus } from '../domain/enums';
 import type { AdminReport } from '../dto/admin';
 import { notFound } from '../lib/errors';
@@ -82,6 +82,8 @@ export async function removeSubmission(ctx: Ctx, id: string): Promise<void> {
       .where(eq(submissions.id, id))
       .returning({ imageKey: submissions.imageKey, userId: submissions.userId, dailyWordId: submissions.dailyWordId });
     if (!removed) return null;
+    // The find is only marked removed, so its reactions don't cascade.
+    await tx.delete(submissionReactions).where(eq(submissionReactions.submissionId, id));
     const [day] = await tx.select({ date: dailyWords.date }).from(dailyWords).where(eq(dailyWords.id, removed.dailyWordId));
     if (day) await recomputeCombos(tx, removed.userId, day.date);
     return removed;

@@ -410,5 +410,14 @@
     "sadTrophy": "Fişi prizden çıkmış üzgün bir kupa",
     "lookout": "Elini gözüne siper edip uzaklara bakan Eyes Peeled maskotu",
     "sleepyClock": "Uykulu bir çalar saat"
+  },
+  "reactions": {
+    "fire": "Ateş",
+    "eyes": "Gözler",
+    "laugh": "Kahkaha",
+    "wow": "Vay",
+    "clap": "Alkış",
+    "label": "{{name}}: {{n}}",
+    "failed": "Tepkin kaydedilemedi"
   }
 }

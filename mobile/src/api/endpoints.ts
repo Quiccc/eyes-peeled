@@ -13,6 +13,8 @@ import type {
   FriendsList,
   Leaderboard,
   LeaderboardScope,
+  ReactionKind,
+  Reactions,
   ReportReason,
   Submission,
   User,
@@ -57,6 +59,9 @@ export type Api = {
   removeFriend(userId: string): Promise<void>;
   searchUsers(q: string): Promise<UserSearchResult[]>;
   getUserProfile(userId: string): Promise<UserProfile>;
+  /** React to a friend's find today, or change the reaction. */
+  setReaction(submissionId: string, kind: ReactionKind): Promise<Reactions>;
+  clearReaction(submissionId: string): Promise<Reactions>;
 
   // safety
   report(params: { submissionId?: string; userId?: string; reason: ReportReason }): Promise<void>;
@@ -105,6 +110,10 @@ const httpApi: Api = {
   removeFriend: (userId) => request(`/friends/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
   searchUsers: (q) => request('/users/search', { query: { q } }),
   getUserProfile: (userId) => request(`/users/${encodeURIComponent(userId)}`),
+  setReaction: (submissionId, kind) =>
+    request(`/submissions/${encodeURIComponent(submissionId)}/reaction`, { method: 'PUT', body: { kind } }),
+  clearReaction: (submissionId) =>
+    request(`/submissions/${encodeURIComponent(submissionId)}/reaction`, { method: 'DELETE' }),
 
   report: (params) => request('/reports', { method: 'POST', body: params }),
   blockUser: (userId) => request('/blocks', { method: 'POST', body: { userId } }),
