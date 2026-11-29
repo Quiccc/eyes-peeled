@@ -426,5 +426,28 @@
     "notFoundTitle": "Oyuncu bulunamadı",
     "notFoundHint": "Artık kimse @{{username}} adını kullanmıyor. Arkadaşından yeni bir bağlantı iste.",
     "goHome": "Uygulamaya dön"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "daily": "Yeni kelimeler",
+    "dailyHint": "Günün kelimeleri UTC 12.00’de çıktığında",
+    "friendRequests": "Arkadaşlık istekleri",
+    "friendRequestsHint": "Yeni istekler ve biri isteğini kabul ettiğinde",
+    "leaderboard": "Arkadaş sıralaması",
+    "leaderboardHint": "Bu ay bir arkadaşın seni geçtiğinde",
+    "reactions": "Tepkiler",
+    "reactionsHint": "Bir arkadaşın bulduğuna tepki verdiğinde",
+    "offTitle": "Bildirimler kapalı",
+    "offHint": "Yeni kelimelerden ve arkadaşlarından haberdar olmak için aç.",
+    "offHintDenied": "Telefonunun ayarlarında Eyes Peeled için kapalı.",
+    "turnOn": "Bildirimleri aç",
+    "openSettings": "Ayarları aç",
+    "notNow": "Şimdi değil",
+    "askTitle": "Avda kalmak ister misin?",
+    "askAfterFind": "Yeni kelimeler çıktığında ve arkadaşların bulduklarına tepki verdiğinde ya da seni geçtiğinde haber verelim.",
+    "askAfterFriend": "Kabul ettiklerinde ve arkadaşların bulduklarına tepki verdiğinde ya da seni geçtiğinde haber verelim.",
+    "channelDaily": "Yeni kelimeler",
+    "channelSocial": "Arkadaşlar",
+    "loadFailed": "Ayarların yüklenemedi"
   }
 }

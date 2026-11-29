@@ -15,6 +15,7 @@ import { FeedCard, FeedCardSkeleton } from '@/components/feed-card';
 import { CrashedPlaneArt } from '@/components/illustrations/friends-art';
 import {
   AppearanceIcon,
+  BellIcon,
   BlockedIcon,
   LanguageIcon,
   PrivacyIcon,
@@ -106,6 +107,12 @@ export default function ProfileScreen() {
       onPress: () => router.push('/language'),
       icon: <LanguageIcon />,
       tileColor: SETTINGS_TILE.language,
+    },
+    {
+      title: t('notifications.title'),
+      onPress: () => router.push('/notifications'),
+      icon: <BellIcon />,
+      tileColor: SETTINGS_TILE.notifications,
     },
     {
       title: t('profile.restorePurchases'),

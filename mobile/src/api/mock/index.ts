@@ -83,6 +83,23 @@ export const mockApi: Api = {
     return profileFor(requireMe(), true);
   },
 
+  // The mock has no push service: tokens are accepted and forgotten.
+  async registerPushToken() {
+    await latency();
+  },
+  async unregisterPushToken() {
+    await latency();
+  },
+  async getNotificationPrefs() {
+    await latency();
+    return { ...state.notificationPrefs };
+  },
+  async updateNotificationPrefs(patch) {
+    await latency();
+    state.notificationPrefs = { ...state.notificationPrefs, ...patch };
+    return { ...state.notificationPrefs };
+  },
+
   async syncPurchases() {
     await latency();
     // Mock: treat every sync as a successful Premium purchase / restore.
