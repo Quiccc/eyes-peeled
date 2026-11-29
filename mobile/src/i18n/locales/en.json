@@ -422,5 +422,12 @@
     "clap": "Clapping",
     "label": "{{name}}: {{n}}",
     "failed": "Couldn't save your reaction"
+  },
+  "invite": {
+    "button": "Invite",
+    "message": "Hunt with me on Eyes Peeled! Add me as a friend: {{url}}",
+    "notFoundTitle": "Player not found",
+    "notFoundHint": "No one goes by @{{username}} any more. Ask your friend for a fresh link.",
+    "goHome": "Back to the app"
   }
 }

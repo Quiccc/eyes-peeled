@@ -19,7 +19,7 @@ import {
 import { fileReport } from '../services/moderation';
 import { profileOf } from '../services/profile';
 import { clearReaction, setReaction } from '../services/reactions';
-import { profileSubject } from '../services/relationships';
+import { profileSubject, userByUsername } from '../services/relationships';
 import { search } from '../services/search';
 
 const userIdBody = z.object({ userId: z.uuid() });
@@ -68,6 +68,14 @@ export function socialRoutes(ctx: Ctx) {
   r.get('/users/search', auth, async (req, res) => {
     const { q } = z.object({ q: z.string().max(40).default('') }).parse(req.query);
     res.json(await search(ctx, me(req), q));
+  });
+
+  // Registered before /users/:id so "by-username" isn't read as an id.
+  r.get('/users/by-username/:username', auth, async (req, res) => {
+    const viewer = me(req);
+    const username = z.string().max(50).parse(req.params.username);
+    const subject = await userByUsername(ctx, viewer.id, username);
+    res.json(await profileOf(ctx, viewer, subject.id === viewer.id ? viewer : subject));
   });
 
   r.get('/users/:id', auth, async (req, res) => {

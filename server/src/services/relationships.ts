@@ -94,6 +94,17 @@ export async function visibleUser(ctx: Ctx, meId: string, rawOtherId: string): P
   return other;
 }
 
+/**
+ * The user an invite link (eyespeeled.app/add/<username>) points to, if `meId` may see them. Usernames are stored
+ * lowercase, so the link matches whatever case it was typed in.
+ */
+export async function userByUsername(ctx: Ctx, meId: string, rawUsername: string): Promise<UserRow> {
+  const username = rawUsername.trim().toLowerCase();
+  const [other] = username ? await ctx.db.select({ id: users.id }).from(users).where(eq(users.username, username)) : [];
+  if (!other) throw userNotFound();
+  return visibleUser(ctx, meId, other.id);
+}
+
 /** The user whose profile `viewer` opens: themselves, or someone they may see. */
 export async function profileSubject(ctx: Ctx, viewer: UserRow, id: string): Promise<UserRow> {
   return id === viewer.id ? viewer : visibleUser(ctx, viewer.id, id);

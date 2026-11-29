@@ -39,6 +39,15 @@ Docker Desktop (Windows/macOS) can run the same stack with no VPS and no DNS:
    - Set `EXPO_PUBLIC_API_URL=https://<API_DOMAIN>` for EAS production builds.
    - Set the RevenueCat webhook to `https://<API_DOMAIN>/webhooks/revenuecat`, with the Authorization header equal to `REVENUECAT_WEBHOOK_AUTH`.
 
+## Invite links
+
+`https://<SITE_DOMAIN>/add/<username>` opens the app on that player's profile when it's installed, and `deploy/site/add.html` (with store links) when it isn't. For the phone to hand the link to the app, fill in the two verification files in `deploy/site/.well-known/` (the values are public, so they're committed):
+
+- `apple-app-site-association`: replace `APPLE_TEAM_ID` with the Apple Developer Team ID (developer.apple.com → Membership).
+- `assetlinks.json`: replace the two placeholders with the SHA-256 certificate fingerprints from Play Console → App integrity → App signing: the **app signing key** (Play-installed builds) and the **upload key** (builds you install yourself).
+
+Check after deploying: `curl -i https://<SITE_DOMAIN>/.well-known/assetlinks.json` must answer 200 with `Content-Type: application/json` and no redirect. iOS reads the file when the app is installed or updated.
+
 ## Updating
 ```sh
 cd /opt/eyespeeled && git pull && cd deploy && docker compose up -d --build

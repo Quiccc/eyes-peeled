@@ -1,8 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
@@ -10,6 +10,7 @@ import { initAds, setAdsEnabled } from '@/ads/ads';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { AnimatedSplash } from '@/components/animated-splash';
 import { ThemeTransitionOverlay } from '@/components/theme-transition';
+import { takePendingInvite } from '@/features/social/pending-invite';
 import { loadLanguage } from '@/i18n/language';
 import { loadAppearance } from '@/lib/appearance';
 import { queryClient } from '@/lib/query-client';
@@ -58,6 +59,19 @@ function RootNavigator() {
   const signedIn = status === 'signedIn';
   const hasUsername = signedIn && !!user.username;
   const isPremium = signedIn && user.isPremium;
+  const router = useRouter();
+
+  // An invite link opened while signed out (or before picking a username) was sent to sign-in by the guards
+  // below; open it once the player is in. Only after onboarding: a signed-in launch routes the link itself.
+  const onboarding = useRef(false);
+  const inOnboarding = status === 'signedOut' || (signedIn && !hasUsername);
+  useEffect(() => {
+    if (inOnboarding) onboarding.current = true;
+    if (!hasUsername || !onboarding.current) return;
+    onboarding.current = false;
+    const username = takePendingInvite();
+    if (username) router.push({ pathname: '/add/[username]', params: { username } });
+  }, [inOnboarding, hasUsername, router]);
 
   useEffect(() => {
     setAdsEnabled(!isPremium);
@@ -85,6 +99,7 @@ function RootNavigator() {
           options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen name="user/[userId]" options={{ headerShown: false }} />
+        <Stack.Screen name="add/[username]" options={{ headerShown: false }} />
         <Stack.Screen name="blocked" options={{ title: t('blocked.title') }} />
         <Stack.Screen name="language" options={{ title: t('language.title') }} />
         <Stack.Screen name="premium" options={{ presentation: 'modal', headerShown: false }} />

@@ -248,6 +248,15 @@ export const mockApi: Api = {
   async report() {
     await latency();
   },
+  async getUserByUsername(username) {
+    await latency();
+    const self = requireMe();
+    const name = username.toLowerCase();
+    if (self.username === name) return profileFor(self, true);
+    const u = others.find((o) => o.username === name);
+    if (!u) throw new ApiError(404, 'not_found', 'User not found');
+    return profileFor(u, false);
+  },
   async setReaction(submissionId, kind) {
     await latency();
     reactableFind(submissionId);

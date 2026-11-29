@@ -2,21 +2,24 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View, type TextInput } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Share, StyleSheet, View, type TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useAuth } from '@/auth/auth-provider';
 import { invalidateSocial, MIN_SEARCH_LENGTH, useFeedToday, useFriendRequests, useFriendsList, useUserSearch } from '@/api/queries';
 import type { FriendStatus, UserSearchResult } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { EmptyState, SkeletonRows } from '@/components/empty-state';
 import { FeedCard } from '@/components/feed-card';
+import { ShareIcon } from '@/components/hunt-icons';
 import { CrashedPlaneArt, PeekingPhotoArt, SquintSearchArt } from '@/components/illustrations/friends-art';
 import { SectionLabel } from '@/components/section-label';
 import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { inviteUrl } from '@/constants/links';
 import { BottomTabInset, Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { FriendsList } from '@/features/social/friends-list';
 import { useSendFriendRequest } from '@/features/social/use-friend-mutations';
@@ -49,6 +52,13 @@ export default function FriendsScreen() {
   const friendsList = useFriendsList();
   const results = useUserSearch(q);
   const add = useSendFriendRequest();
+  const { user } = useAuth();
+
+  /** Share a link that opens the app on my profile, with Add Friend (or the store page without the app). */
+  const invite = () => {
+    if (!user?.username) return;
+    Share.share({ message: t('invite.message', { url: inviteUrl(user.username) }) }).catch(() => {});
+  };
 
   const statusAction = (userId: string, status: FriendStatus) => {
     if (status in STATUS_KEYS) {
@@ -82,9 +92,12 @@ export default function FriendsScreen() {
   const showFeed = !searching && view === 'feed';
   const header = (
     <View style={styles.headerBlock}>
-      <ThemedText type="title" accessibilityRole="header">
-        {t('friends.title')}
-      </ThemedText>
+      <View style={styles.titleRow}>
+        <ThemedText type="title" accessibilityRole="header" style={styles.title} numberOfLines={1}>
+          {t('friends.title')}
+        </ThemedText>
+        <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('invite.button')} onPress={invite} />
+      </View>
       <TextField
         ref={searchRef}
         icon="search"
@@ -168,7 +181,12 @@ export default function FriendsScreen() {
                 art={<PeekingPhotoArt />}
                 title={t('friends.feedEmptyTitle')}
                 hint={t('friends.feedEmptyHint')}
-                action={<Button title={t('friends.findHunters')} icon="person-add" onPress={() => searchRef.current?.focus()} />}
+                action={
+                  <View style={styles.emptyActions}>
+                    <Button title={t('friends.findHunters')} icon="person-add" onPress={() => searchRef.current?.focus()} />
+                    <Button title={t('invite.button')} variant="secondary" iconNode={<ShareIcon size={20} />} onPress={invite} />
+                  </View>
+                }
               />
             )
           }
@@ -212,6 +230,19 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.two,
     gap: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.four,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  title: {
+    flexShrink: 1,
+  },
+  emptyActions: {
+    alignSelf: 'stretch',
+    gap: Spacing.two,
   },
   headerBlock: {
     gap: Spacing.three,

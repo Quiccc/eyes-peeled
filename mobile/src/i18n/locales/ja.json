@@ -392,5 +392,12 @@
     "clap": "拍手",
     "label": "{{name}}: {{n}}",
     "failed": "リアクションを保存できませんでした"
+  },
+  "invite": {
+    "button": "招待",
+    "message": "Eyes Peeled で一緒に探そう！フレンドに追加してね：{{url}}",
+    "notFoundTitle": "プレイヤーが見つかりません",
+    "notFoundHint": "@{{username}} というユーザーはもういません。フレンドに新しいリンクをもらってください。",
+    "goHome": "アプリに戻る"
   }
 }
