@@ -59,6 +59,8 @@ export type Api = {
   removeFriend(userId: string): Promise<void>;
   searchUsers(q: string): Promise<UserSearchResult[]>;
   getUserProfile(userId: string): Promise<UserProfile>;
+  /** The player an invite link names. 404 if there's no such player you can see. */
+  getUserByUsername(username: string): Promise<UserProfile>;
   /** React to a friend's find today, or change the reaction. */
   setReaction(submissionId: string, kind: ReactionKind): Promise<Reactions>;
   clearReaction(submissionId: string): Promise<Reactions>;
@@ -110,6 +112,7 @@ const httpApi: Api = {
   removeFriend: (userId) => request(`/friends/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
   searchUsers: (q) => request('/users/search', { query: { q } }),
   getUserProfile: (userId) => request(`/users/${encodeURIComponent(userId)}`),
+  getUserByUsername: (username) => request(`/users/by-username/${encodeURIComponent(username)}`),
   setReaction: (submissionId, kind) =>
     request(`/submissions/${encodeURIComponent(submissionId)}/reaction`, { method: 'PUT', body: { kind } }),
   clearReaction: (submissionId) =>

@@ -447,5 +447,12 @@
     "clap": "Aplausos",
     "label": "{{name}}: {{n}}",
     "failed": "No se pudo guardar tu reacción"
+  },
+  "invite": {
+    "button": "Invitar",
+    "message": "¡Caza conmigo en Eyes Peeled! Agrégame como amigo: {{url}}",
+    "notFoundTitle": "Jugador no encontrado",
+    "notFoundHint": "Ya nadie se llama @{{username}}. Pídele a tu amigo un enlace nuevo.",
+    "goHome": "Volver a la app"
   }
 }

@@ -42,6 +42,21 @@
 	handle /app-ads.txt {
 		file_server
 	}
+	# Invite links (https://SITE_DOMAIN/add/<username>) open the app when it's installed: iOS checks
+	# apple-app-site-association, Android assetlinks.json (deploy/site/.well-known/, see deploy/README.md).
+	handle /.well-known/apple-app-site-association {
+		header Content-Type application/json
+		file_server
+	}
+	handle /.well-known/assetlinks.json {
+		header Content-Type application/json
+		file_server
+	}
+	# Without the app (or before the OS hands the link over) the invite page offers it and the stores.
+	handle /add/* {
+		rewrite * /add.html
+		file_server
+	}
 	handle {
 		redir * /privacy
 	}

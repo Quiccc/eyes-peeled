@@ -419,5 +419,12 @@
     "clap": "Alkış",
     "label": "{{name}}: {{n}}",
     "failed": "Tepkin kaydedilemedi"
+  },
+  "invite": {
+    "button": "Davet et",
+    "message": "Eyes Peeled’da benimle avlan! Beni arkadaş olarak ekle: {{url}}",
+    "notFoundTitle": "Oyuncu bulunamadı",
+    "notFoundHint": "Artık kimse @{{username}} adını kullanmıyor. Arkadaşından yeni bir bağlantı iste.",
+    "goHome": "Uygulamaya dön"
   }
 }

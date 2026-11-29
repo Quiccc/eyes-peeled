@@ -392,5 +392,12 @@
     "clap": "鼓掌",
     "label": "{{name}}: {{n}}",
     "failed": "无法保存你的回应"
+  },
+  "invite": {
+    "button": "邀请",
+    "message": "来 Eyes Peeled 和我一起寻宝吧！加我为好友：{{url}}",
+    "notFoundTitle": "未找到玩家",
+    "notFoundHint": "已经没有人叫 @{{username}} 了。请向你的朋友要一个新链接。",
+    "goHome": "返回应用"
   }
 }
