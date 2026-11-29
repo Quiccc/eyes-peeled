@@ -392,5 +392,12 @@
     "clap": "Tepuk tangan",
     "label": "{{name}}: {{n}}",
     "failed": "Reaksimu tidak bisa disimpan"
+  },
+  "invite": {
+    "button": "Undang",
+    "message": "Berburu bareng aku di Eyes Peeled! Tambahkan aku sebagai teman: {{url}}",
+    "notFoundTitle": "Pemain tidak ditemukan",
+    "notFoundHint": "Sudah tidak ada yang bernama @{{username}}. Minta tautan baru ke temanmu.",
+    "goHome": "Kembali ke aplikasi"
   }
 }

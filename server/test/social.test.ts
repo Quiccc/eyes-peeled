@@ -438,3 +438,35 @@ describe('account and moderation', () => {
     }
   });
 });
+
+describe('invite links', () => {
+  const byName = (p: Player, name: string) => t.http().get(`/users/by-username/${encodeURIComponent(name)}`).set(p.auth);
+
+  it('finds the inviter by username, in any case', async () => {
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    const res = await byName(b, 'Alex');
+    expect(res.status).toBe(200);
+    expect((res.body as UserProfile).user.id).toBe(a.id);
+    expect((res.body as UserProfile).friendStatus).toBe('none');
+    expect((await byName(b, 'nobody')).status).toBe(404);
+    expect((await byName(a, 'alex')).body.user.id).toBe(a.id);
+  });
+
+  it('hides players who blocked you or were banned, and shows ones you blocked as blocked', async () => {
+    const mod = await startTestServer({ ADMIN_TOKEN: 'admin-secret' });
+    try {
+      const a = await mod.signIn('alex');
+      const b = await mod.signIn('bob');
+      const c = await mod.signIn('cara');
+      const get = (p: Player, name: string) => mod.http().get(`/users/by-username/${name}`).set(p.auth);
+      await mod.http().post('/blocks').set(a.auth).send({ userId: b.id });
+      expect((await get(b, 'alex')).status).toBe(404);
+      expect((await get(a, 'bob')).body.friendStatus).toBe('blocked');
+      await mod.http().post(`/admin/users/${c.id}/ban`).set({ Authorization: 'Bearer admin-secret' });
+      expect((await get(a, 'cara')).status).toBe(404);
+    } finally {
+      await mod.close();
+    }
+  });
+});

@@ -162,10 +162,17 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 | DELETE | `/friends/:userId` | — | 204. Removes a friend or cancels an outgoing request. |
 | GET | `/users/search?q=` | — | `UserSearchResult[]` (prefix match on username, exclude self and blocked) |
 | GET | `/users/:id` | — | `UserProfile`. Include `today` only when the caller and that user are friends. `requestId` is set when there is a pending request in either direction. |
+| GET | `/users/by-username/:username` | — | `UserProfile` of the player an [invite link](#invite-links) names. Case-insensitive. 404 if there's no such player, they're banned, or they blocked the caller; `friendStatus: 'blocked'` if the caller blocked them. |
 | PUT | `/submissions/:id/reaction` | `{ kind: ReactionKind }` | `Reactions`. Sets or changes the caller's reaction to a friend's find. |
 | DELETE | `/submissions/:id/reaction` | — | `Reactions`. Removes the caller's reaction (fine if there is none). |
 
 Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-lived signed URLs. Friends' photos are private.
+
+### Invite links
+
+- A player shares `https://eyespeeled.app/add/<username>` from the Friends tab. With the app installed, iOS universal links and Android app links open it on that player's profile (via `GET /users/by-username/:username`), where Add Friend works as usual. Without the app, `deploy/site/add.html` offers the stores. `eyespeeled://add/<username>` works too.
+- Links opened while signed out are remembered for that launch and opened after sign-in and choosing a username.
+- Links use the username, so a link shared before a rename stops working (it shows "player not found").
 
 ### Reactions
 

@@ -24,6 +24,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.eyespeeled.app",
+      "associatedDomains": ["applinks:eyespeeled.app"],
       "usesAppleSignIn": true,
       "supportsTablet": false,
       "infoPlist": {
@@ -63,6 +64,14 @@
     },
     "android": {
       "package": "com.eyespeeled.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "eyespeeled.app", "pathPrefix": "/add" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#FF8A00",

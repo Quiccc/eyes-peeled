@@ -392,5 +392,12 @@
     "clap": "박수",
     "label": "{{name}}: {{n}}",
     "failed": "반응을 저장하지 못했습니다"
+  },
+  "invite": {
+    "button": "초대",
+    "message": "Eyes Peeled에서 같이 찾아요! 친구로 추가해 주세요: {{url}}",
+    "notFoundTitle": "플레이어를 찾을 수 없습니다",
+    "notFoundHint": "이제 @{{username}}을(를) 쓰는 사람이 없습니다. 친구에게 새 링크를 받아 주세요.",
+    "goHome": "앱으로 돌아가기"
   }
 }
