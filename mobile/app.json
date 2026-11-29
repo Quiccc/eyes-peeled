@@ -72,7 +72,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#FF8A00",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
