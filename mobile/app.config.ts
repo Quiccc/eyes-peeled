@@ -14,10 +14,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins.push(['@react-native-google-signin/google-signin', { iosUrlScheme }]);
   }
 
-  // Push notifications. The small Android icon must be white on transparent.
+  // Push notifications. The small Android icon must be white on transparent, and fill its frame (the launcher's
+  // monochrome layer is padded for adaptive icons and shows up as a dot).
   plugins.push([
     'expo-notifications',
-    { icon: './assets/images/android-icon-monochrome.png', color: '#FF8A00', defaultChannel: 'social' },
+    { icon: './assets/images/notification-icon.png', color: '#FF8A00', defaultChannel: 'social' },
   ]);
 
   // Android push goes through Firebase Cloud Messaging, which needs the app's google-services.json
