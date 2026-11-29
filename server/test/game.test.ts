@@ -25,7 +25,7 @@ describe('daily words', () => {
     const b = await t.signIn('bob');
     const da = await daily(a.auth);
     expect(da.date).toBe('2026-11-14');
-    expect(da.nextResetAt).toBe('2026-11-15T00:00:00.000Z');
+    expect(da.nextResetAt).toBe('2026-11-15T12:00:00.000Z');
     expect(da.words.map((w) => w.difficulty)).toEqual(['easy', 'medium', 'hard']);
     expect(da.words.every((w) => w.status === 'open' && w.foundCount === 0 && w.firstFoundAt === null)).toBe(true);
 
@@ -36,10 +36,10 @@ describe('daily words', () => {
     expect(db.words.slice(0, 3)).toEqual(da.words);
   });
 
-  it('rolls over at 00:00 UTC', async () => {
+  it('rolls over at 12:00 UTC', async () => {
     const a = await t.signIn('alex');
     const today = await daily(a.auth);
-    t.setNow('2026-11-15T00:00:01Z');
+    t.setNow('2026-11-15T12:00:01Z');
     const tomorrow = await daily(a.auth);
     expect(tomorrow.date).toBe('2026-11-15');
     expect(tomorrow.words.map((w) => w.id)).not.toEqual(today.words.map((w) => w.id));
@@ -58,14 +58,14 @@ describe('submissions', () => {
 
     const first = await submit(a.auth, easy.id);
     expect(first.status).toBe(200);
-    // 06:00 UTC = a quarter of the day gone: 100 * 0.75
+    // 18:00 UTC (6h after the 12:00 reset) = a quarter of the day gone: 100 * 0.75
     expect(first.body).toMatchObject({ status: 'valid', points: 75, rank: 1, wordId: easy.id });
     expect(first.body.imageUrl).toMatch(/^http:\/\/test\.local\/files\/.+\?exp=\d+&sig=/);
     // The first valid photo's receipt time; later finds don't move it.
     const firstFoundAt = (await daily(b.auth)).words[0]!.firstFoundAt;
-    expect(firstFoundAt).toBe('2026-11-14T06:00:00.000Z');
+    expect(firstFoundAt).toBe('2026-11-14T18:00:00.000Z');
 
-    t.setNow('2026-11-14T23:00:00Z');
+    t.setNow('2026-11-15T11:00:00Z');
     const second = await submit(b.auth, easy.id);
     expect(second.body).toMatchObject({ status: 'valid', points: 20, rank: 2 }); // floor at 20%
 
@@ -330,7 +330,7 @@ describe('photo URLs', () => {
     expect(Buffer.from(ok.body).equals(photo)).toBe(true);
 
     expect((await t.http().get(path.replace(/sig=[^&]+/, 'sig=forged'))).status).toBe(403);
-    t.setNow('2026-11-14T07:01:00Z');
+    t.setNow('2026-11-14T19:01:00Z');
     expect((await t.http().get(path)).status).toBe(403);
   });
 });

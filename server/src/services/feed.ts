@@ -5,7 +5,7 @@ import type { FeedItem } from '@shared/types';
 import type { Ctx } from '../context';
 import { submissions, users, type SubmissionRow, type UserRow } from '../db/schema';
 import { toFeedItem } from '../lib/present';
-import { dayStartUtc, nextDayStartUtc } from '../lib/time';
+import { dayStart, nextDayStart } from '../lib/time';
 import { dailyWordInfo } from './daily-words';
 import { blockedIds, friendIds } from './relationships';
 
@@ -28,8 +28,8 @@ function validToday(ctx: Ctx, userIds: string[]): Promise<SubmissionRow[]> {
       and(
         inArray(submissions.userId, userIds),
         eq(submissions.status, 'valid'),
-        gte(submissions.receivedAt, dayStartUtc(now)),
-        lt(submissions.receivedAt, nextDayStartUtc(now)),
+        gte(submissions.receivedAt, dayStart(now)),
+        lt(submissions.receivedAt, nextDayStart(now)),
       ),
     );
 }

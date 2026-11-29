@@ -9,12 +9,12 @@ import type { AdminWord, TranslateResult, WordTranslations } from '../dto/admin'
 import { SUPPORTED_LOCALES } from '../i18n/locale';
 import { HttpError, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
-import { todayUtc } from '../lib/time';
+import { todayGame } from '../lib/time';
 
 /** The word catalogue managed in the admin panel (Words page). */
 
 export async function listWords(ctx: Ctx): Promise<AdminWord[]> {
-  const today = todayUtc(ctx.clock);
+  const today = todayGame(ctx.clock);
   const [rows, past, future] = await Promise.all([
     ctx.db.select().from(words),
     ctx.db

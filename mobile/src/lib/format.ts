@@ -46,7 +46,7 @@ export function formatter(t: typeof globalT = globalT, locale: Locale = currentL
         return word.toUpperCase();
       }
     },
-    /** "June" for "2026-06" (leaderboard month, always UTC). */
+    /** "June" for "2026-06" (leaderboard month; months start at 12:00 UTC on the 1st). */
     monthName: (month: string) =>
       new Date(`${month}-01T00:00:00Z`).toLocaleDateString(locale, { month: 'long', timeZone: 'UTC' }),
     /** How a player is named in lists and headers: their username, bare (no "@"). */

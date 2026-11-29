@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { api } from '../api';
-import { addDays, formatDay, pct, useLoad, utcToday } from '../hooks';
+import { addDays, formatDay, pct, useLoad, gameToday } from '../hooks';
 import { LEVEL, type WordDayStats } from '../types';
 
 /** A word looks unfair when real players mostly fail it. */
@@ -11,8 +11,8 @@ const MIN_ATTEMPTS = 5;
 type Sort = 'date' | 'pass';
 
 export function Stats() {
-  const [to, setTo] = useState(utcToday);
-  const [from, setFrom] = useState(() => addDays(utcToday(), -29));
+  const [to, setTo] = useState(gameToday);
+  const [from, setFrom] = useState(() => addDays(gameToday(), -29));
   const [sort, setSort] = useState<Sort>('pass');
   const stats = useLoad(() => api.get<WordDayStats[]>(`/admin/stats?from=${from}&to=${to}`), [from, to]);
 

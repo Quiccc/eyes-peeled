@@ -249,14 +249,14 @@ describe('leaderboard and profile', () => {
     const c = await t.signIn('cara');
     // Same points (75) for both; bob got there 30 s earlier, so bob wins the tie.
     await find(b);
-    t.setNow('2026-11-14T06:00:30Z');
+    t.setNow('2026-11-14T18:00:30Z');
     await find(a);
-    t.setNow('2026-11-14T12:00:00Z');
+    t.setNow('2026-11-15T00:00:00Z');
     await find(c); // fewer points (later in the day)
 
     const g = await board(a, 'global');
     expect(g.month).toBe('2026-11');
-    expect(g.resetsAt).toBe('2026-12-01T00:00:00.000Z');
+    expect(g.resetsAt).toBe('2026-12-01T12:00:00.000Z');
     expect(g.entries.map((e) => [e.user.username, e.points, e.rank])).toEqual([
       ['bob', 75, 1],
       ['alex', 75, 2],
@@ -293,20 +293,20 @@ describe('leaderboard and profile', () => {
     expect(page2.nextCursor).toBeNull();
   });
 
-  it('counts streaks of consecutive UTC days', async () => {
+  it('counts streaks of consecutive game days', async () => {
     const a = await t.signIn('alex');
     for (const day of ['2026-11-11', '2026-11-12', '2026-11-13']) {
-      t.setNow(`${day}T10:00:00Z`);
+      t.setNow(`${day}T22:00:00Z`);
       await find(a);
     }
-    t.setNow('2026-11-14T08:00:00Z');
+    t.setNow('2026-11-14T20:00:00Z');
     let p = (await t.http().get('/me/profile').set(a.auth)).body as UserProfile;
     expect(p).toMatchObject({ streak: 3, totalFinds: 3, monthRank: 1 }); // yesterday still counts
     await find(a);
     p = (await t.http().get('/me/profile').set(a.auth)).body as UserProfile;
     expect(p.streak).toBe(4);
     expect(p.today).toHaveLength(1);
-    t.setNow('2026-11-16T08:00:00Z');
+    t.setNow('2026-11-16T20:00:00Z');
     p = (await t.http().get('/me/profile').set(a.auth)).body as UserProfile;
     expect(p.streak).toBe(0);
   });

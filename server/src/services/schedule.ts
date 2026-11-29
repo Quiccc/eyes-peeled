@@ -7,7 +7,7 @@ import { dailyWords, words } from '../db/schema';
 import { difficulties } from '../domain/enums';
 import type { MonthSchedule, ScheduleDay } from '../dto/admin';
 import { badRequest, notFound } from '../lib/errors';
-import { addDays, nextMonthStartUtc, todayUtc, utcMonth } from '../lib/time';
+import { addDays, gameDate, gameMonth, nextMonthStart, todayGame } from '../lib/time';
 import { pickWord } from './daily-words';
 
 /** The calendar of daily words, planned a month at a time in the admin panel (Schedule page). */
@@ -39,7 +39,7 @@ export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedul
   for (const r of rows) {
     byDay.get(r.date)!.words[r.difficulty] = { dailyWordId: r.dailyWordId, wordId: r.wordId, label: r.label };
   }
-  return { month, today: todayUtc(ctx.clock), days: [...byDay.values()] };
+  return { month, today: todayGame(ctx.clock), days: [...byDay.values()] };
 }
 
 /**
@@ -47,7 +47,7 @@ export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedul
  * words, avoiding repeats within 14 days. Returns how many slots were filled.
  */
 export async function fillMonth(ctx: Ctx, month: string): Promise<{ filled: number; schedule: MonthSchedule }> {
-  const today = todayUtc(ctx.clock);
+  const today = todayGame(ctx.clock);
   const before = await getSchedule(ctx, month);
   let filled = 0;
   for (const day of before.days) {
@@ -69,7 +69,7 @@ export async function fillMonth(ctx: Ctx, month: string): Promise<{ filled: numb
 
 /** Change one future day's word. Today and past days are locked: players may already have played them. */
 export async function setDay(ctx: Ctx, date: string, difficulty: Difficulty, wordId: string): Promise<void> {
-  if (date <= todayUtc(ctx.clock)) throw badRequest("Today's and past words can't be changed.");
+  if (date <= todayGame(ctx.clock)) throw badRequest("Today's and past words can't be changed.");
   const [word] = await ctx.db.select().from(words).where(eq(words.id, wordId));
   if (!word) throw notFound('Word not found.');
   if (word.difficulty !== difficulty) throw badRequest(`"${word.label}" is a ${word.difficulty} word, not ${difficulty}.`);
@@ -87,6 +87,6 @@ export async function setDay(ctx: Ctx, date: string, difficulty: Difficulty, wor
  */
 export async function autoSchedule(ctx: Ctx): Promise<number> {
   const now = ctx.clock.now();
-  if (now.getUTCDate() > 7) return 0;
-  return (await fillMonth(ctx, utcMonth(nextMonthStartUtc(now)))).filled;
+  if (Number(gameDate(now).slice(8)) > 7) return 0;
+  return (await fillMonth(ctx, gameMonth(nextMonthStart(now)))).filled;
 }

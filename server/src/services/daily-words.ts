@@ -5,7 +5,7 @@ import type { Difficulty } from '@shared/types';
 import type { Ctx } from '../context';
 import { dailyWords, words, type WordRow, type WordTranslations } from '../db/schema';
 import { byDifficulty, difficulties } from '../domain/enums';
-import { addDays, daysBetween, todayUtc } from '../lib/time';
+import { addDays, daysBetween, todayGame } from '../lib/time';
 
 type TodayWord = {
   dailyWordId: string;
@@ -59,7 +59,7 @@ export async function pickWord(ctx: Ctx, date: string, difficulty: Difficulty): 
  * missing rows gets them picked on its first request. ON CONFLICT DO NOTHING keeps concurrent first
  * requests safe.
  */
-export async function wordsForDate(ctx: Ctx, date = todayUtc(ctx.clock)): Promise<TodayWord[]> {
+export async function wordsForDate(ctx: Ctx, date = todayGame(ctx.clock)): Promise<TodayWord[]> {
   let rows = await loadDay(ctx, date);
   if (rows.length < difficulties.length) {
     const have = new Set(rows.map((r) => r.difficulty));

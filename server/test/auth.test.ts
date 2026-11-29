@@ -41,7 +41,7 @@ describe('auth', () => {
     try {
       const { auth } = await short.signIn('alex');
       expect((await short.http().get('/me').set(auth)).status).toBe(200);
-      short.setNow('2026-11-14T06:16:00Z');
+      short.setNow('2026-11-14T18:16:00Z');
       const res = await short.http().get('/me').set(auth);
       expect(res.status).toBe(401);
       expect(res.body.code).toBe('unauthorized');

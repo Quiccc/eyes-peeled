@@ -11,7 +11,7 @@ import { HttpError, notFound } from '../lib/errors';
 import { isUniqueViolation } from '../lib/sql';
 import { toSubmission } from '../lib/present';
 import { existingId } from '../lib/validation';
-import { nextDayStartUtc, utcDate } from '../lib/time';
+import { nextDayStart, gameDate } from '../lib/time';
 import { wordName } from '../lib/words';
 import { dailyWordById, wordsForDate } from './daily-words';
 import { MAX_POINTS } from './scoring';
@@ -74,7 +74,7 @@ export async function getDaily(ctx: Ctx, user: UserRow): Promise<Daily> {
     };
   });
 
-  return { date: utcDate(now), nextResetAt: nextDayStartUtc(now).toISOString(), words };
+  return { date: gameDate(now), nextResetAt: nextDayStart(now).toISOString(), words };
 }
 
 // ---- POST /words/:wordId/submissions -----------------------------------------
@@ -84,7 +84,7 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
   const receivedAt = ctx.clock.now();
   const dailyWordId = existingId(rawWordId, wordGone);
 
-  const today = await wordsForDate(ctx, utcDate(receivedAt));
+  const today = await wordsForDate(ctx, gameDate(receivedAt));
   const word = today.find((w) => w.dailyWordId === dailyWordId);
   if (!word) throw wordGone();
   if (word.difficulty === 'expert' && !user.isPremium) {
@@ -105,7 +105,7 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
     throw new HttpError(
       429,
       'rate_limited',
-      "That's {n} tries for this word today. New words arrive at midnight UTC!",
+      "That's {n} tries for this word today. New words arrive at 12:00 UTC!",
       { n: MAX_ATTEMPTS_PER_WORD },
     );
   }

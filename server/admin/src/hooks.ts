@@ -36,7 +36,11 @@ export function message(e: unknown): string {
 
 export const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 
-export const utcToday = () => new Date().toISOString().slice(0, 10);
+/** The game day starts at 12:00 UTC. Keep in step with DAY_START_HOUR_UTC in server/src/lib/time.ts. */
+const DAY_START_HOUR_UTC = 12;
+
+/** Today's game date (YYYY-MM-DD). */
+export const gameToday = () => new Date(Date.now() - DAY_START_HOUR_UTC * 3_600_000).toISOString().slice(0, 10);
 
 export const addDays = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
