@@ -5,13 +5,13 @@ import { dailyWords, submissions, words } from '../db/schema';
 import { byDifficulty } from '../domain/enums';
 import type { WordDayStats } from '../dto/admin';
 import { badRequest } from '../lib/errors';
-import { addDays, todayUtc } from '../lib/time';
+import { addDays, todayGame } from '../lib/time';
 
 const MAX_RANGE_DAYS = 120;
 
 /** Per daily word in [from, to] (validated YYYY-MM-DD). Defaults to the last 30 days. Removed photos count as valid finds. */
 export async function wordStats(ctx: Ctx, range: { from?: string; to?: string }): Promise<WordDayStats[]> {
-  const to = range.to ?? todayUtc(ctx.clock);
+  const to = range.to ?? todayGame(ctx.clock);
   const from = range.from ?? addDays(to, -29);
   if (from > to) throw badRequest('"from" must be on or before "to".');
   if (addDays(from, MAX_RANGE_DAYS) < to) throw badRequest(`Pick at most ${MAX_RANGE_DAYS} days.`);

@@ -38,7 +38,7 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
   await seedWords(database.db);
   const dir = mkdtempSync(path.join(tmpdir(), 'wordhunt-'));
 
-  let now = new Date('2026-11-14T06:00:00Z');
+  let now = new Date('2026-11-14T18:00:00Z');
   const clock = { now: () => new Date(now) };
   let decide: (label: string) => Verdict | Promise<Verdict> = () => ({ detected: true, confidence: 0.9 });
 

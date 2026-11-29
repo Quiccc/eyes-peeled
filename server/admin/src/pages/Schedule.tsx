@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 
 import { api } from '../api';
-import { addMonths, formatDay, message, useLoad, utcToday } from '../hooks';
+import { addMonths, formatDay, message, useLoad, gameToday } from '../hooks';
 import { DIFFICULTIES, LEVEL, type AdminWord, type Difficulty, type MonthSchedule } from '../types';
 
 export function Schedule() {
-  const [month, setMonth] = useState(() => utcToday().slice(0, 7));
+  const [month, setMonth] = useState(() => gameToday().slice(0, 7));
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -69,7 +69,7 @@ export function Schedule() {
         </button>
       </div>
       <p className="muted">
-        Days roll over at 00:00 UTC. Today and past days are locked. Filling never changes a planned day; it only
+        Days roll over at 12:00 UTC. Today and past days are locked. Filling never changes a planned day; it only
         picks enabled words the model knows, spreading repeats as far apart as possible.
       </p>
       {notice && <p className="notice">{notice}</p>}
@@ -80,7 +80,7 @@ export function Schedule() {
           <table className="schedule">
             <thead>
               <tr>
-                <th>Day (UTC)</th>
+                <th>Day (starts 12:00 UTC)</th>
                 {DIFFICULTIES.map((d) => (
                   <th key={d}>
                     {LEVEL[d]} <span className="muted">({d})</span>

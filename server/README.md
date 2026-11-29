@@ -58,7 +58,7 @@ src/
   auth/           Apple / Google / dev sign-in, access + refresh tokens
   domain/         fixed value sets (difficulties, statuses, report reasons) used by schema, validation and admin
   dto/admin.ts    /admin/* response types, imported by the admin panel
-  lib/            errors, validation (ids, months, dates), UTC date math, presenters, SQL helpers
+  lib/            errors, validation (ids, months, dates), game-day date math (days start at 12:00 UTC), presenters, SQL helpers
   middleware/     auth (players), admin (ADMIN_TOKEN), app version
   routes/         thin HTTP layer: parse the request, call a service, send the result
     admin/        moderation.ts and panel.ts (schedule, words, stats)

@@ -61,7 +61,7 @@ Premium purchase (see [Purchases](#purchases-premium)). The app hides ads and sh
 - 3 words a day for everyone, one per difficulty (`easy`, `medium`, `hard`), plus a 4th `expert` word for Premium users only. Order: easy → expert.
 - Do **not** include the `expert` word for users without `isPremium`. The app shows a locked teaser card in its place.
 - Players see these levels as **Rookie** (`easy`), **Scout** (`medium`), **Ranger** (`hard`) and **Premium** (`expert`). The names are display-only; the API keys stay as listed here.
-- The day rolls over at **00:00 UTC** for everyone. `nextResetAt` is the next 00:00 UTC, and the app's countdown uses it.
+- The day rolls over at **12:00 UTC** for everyone (midday in Europe, morning in the Americas, evening in Asia). Game day `D` runs from `D` 12:00 UTC to `D+1` 12:00 UTC, and `date` is `D`. `nextResetAt` is the next 12:00 UTC, and the app's countdown uses it. The hour is `DAY_START_HOUR_UTC` in `server/src/lib/time.ts`.
 - Each word is the name of a physical object. Photos are judged by an AI vision model (Claude), so any object works; words are planned a month ahead in the admin panel (`server/admin/`) from the enabled words.
 - `word` is in the request's language (see [Conventions](#conventions)). Each word has an English label, which is what Claude looks for, plus a translation per language edited in the admin panel; a missing translation shows the English label.
 - `foundCount` is the number of distinct users with a valid submission for that word today.
@@ -92,7 +92,7 @@ Server flow:
 
 ```
 maxPoints = { easy: 100, medium: 250, hard: 500, expert: 1000 }
-elapsedH  = (receivedAt - dayStartUtc) / 1h
+elapsedH  = (receivedAt - dayStart) / 1h   // dayStart = the 12:00 UTC that began the game day
 points    = max(round(maxPoints * 0.2), round(maxPoints * (1 - elapsedH / 24)))
 ```
 
@@ -100,7 +100,7 @@ You can add a bonus for being in the first N finders by `rank`. The app only dis
 
 ### Combos
 
-The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same UTC day. The order of the two finds doesn't matter. Each link pays a bonus that grows through the day:
+The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same game day. The order of the two finds doesn't matter. Each link pays a bonus that grows through the day:
 
 ```
 1st link +50, 2nd link +100, 3rd link +200   (free max 150, Premium max 350)
@@ -142,7 +142,7 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 |---|---|---|---|
 | GET | `/leaderboard` | `scope=global\|friends`, `cursor?` | `Leaderboard` `{ month, resetsAt, entries, me, nextCursor }` |
 
-- Points (finds plus their combo bonuses) add up per **calendar month (UTC)**. The board wipes at 00:00 UTC on the 1st, and `resetsAt` is that instant.
+- Points (finds plus their combo bonuses) add up per **game month**: the month of the find's game date. The board wipes at 12:00 UTC on the 1st, and `resetsAt` is that instant.
 - `friends` scope = the user plus their accepted friends. Always include the user, even at 0 points.
 - `me` is the caller's own entry, so the app can pin it when it falls outside the loaded page.
 - **Ties:** two users with the same points never share a rank. Break ties by who reached that total first (the earliest `receivedAt` of their latest valid submission this month), then by user id, so ranks are stable across pages and refreshes.
@@ -169,7 +169,7 @@ Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-live
 
 - `monthPoints` / `monthRank`: the user's entry on the global board for the current month (`monthRank: null` with 0 points).
 - `totalFinds`: all-time count of valid submissions.
-- `streak`: the number of consecutive UTC days, ending today or yesterday, with **at least one valid find**. A streak still counts during today until 00:00 UTC, so it doesn't show 0 in the morning before the user has played. Missing a whole UTC day resets it to 0.
+- `streak`: the number of consecutive game days, ending today or yesterday, with **at least one valid find**. A streak still counts during today until the next 12:00 UTC reset, so it doesn't show 0 in the morning before the user has played. Missing a whole game day resets it to 0.
 
 ## Safety (App Store guideline 1.2: user-generated content)
 

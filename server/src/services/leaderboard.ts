@@ -6,7 +6,7 @@ import type { Ctx } from '../context';
 import { users, type UserRow } from '../db/schema';
 import { toUser } from '../lib/present';
 import { rowsOf } from '../lib/sql';
-import { monthStartUtc, nextMonthStartUtc, utcMonth } from '../lib/time';
+import { monthStart, nextMonthStart, gameMonth } from '../lib/time';
 import { friendIds } from './relationships';
 
 const PAGE_SIZE = 20;
@@ -19,8 +19,8 @@ type Ranked = { user_id: string; points: number; rank: number };
  */
 function rankedQuery(ctx: Ctx, me: UserRow, scope: LeaderboardScope, memberIds: string[]) {
   const now = ctx.clock.now();
-  const from = monthStartUtc(now).toISOString();
-  const to = nextMonthStartUtc(now).toISOString();
+  const from = monthStart(now).toISOString();
+  const to = nextMonthStart(now).toISOString();
   const members = sql.join(
     memberIds.map((id) => sql`${id}::uuid`),
     sql`, `,
@@ -77,8 +77,8 @@ export async function getLeaderboard(
   };
 
   return {
-    month: utcMonth(now),
-    resetsAt: nextMonthStartUtc(now).toISOString(),
+    month: gameMonth(now),
+    resetsAt: nextMonthStart(now).toISOString(),
     entries: shown.map(entry).filter((e): e is LeaderboardEntry => e !== null),
     me: mine ? entry(mine) : null,
     nextCursor: page.length > PAGE_SIZE ? String(offset + PAGE_SIZE) : null,

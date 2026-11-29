@@ -152,9 +152,9 @@ describe('AUTO_SCHEDULE', () => {
   });
 
   it('plans next month in the first week only, and never twice', async () => {
-    t.setNow('2026-11-14T06:00:00Z');
+    t.setNow('2026-11-14T18:00:00Z');
     expect(await autoSchedule(t.ctx)).toBe(0);
-    t.setNow('2026-12-03T06:00:00Z');
+    t.setNow('2026-12-03T18:00:00Z');
     const filled = await autoSchedule(t.ctx);
     expect(filled).toBe(31 * 4);
     expect(await autoSchedule(t.ctx)).toBe(0);

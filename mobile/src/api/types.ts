@@ -96,9 +96,9 @@ export type DailyWord = {
 };
 
 export type Daily = {
-  /** UTC date, YYYY-MM-DD */
+  /** Game date, YYYY-MM-DD (game days start at 12:00 UTC) */
   date: string;
-  /** ISO 8601 instant of the next UTC reset */
+  /** ISO 8601 instant of the next reset (12:00 UTC) */
   nextResetAt: string;
   words: DailyWord[];
 };
