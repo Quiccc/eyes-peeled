@@ -4,11 +4,13 @@ import type { Difficulty, FriendRequest, Submission, User } from '@/api/types';
 import { comboForLinks, linksAmong } from '@/lib/combo';
 
 const DAY_MS = 86_400_000;
+/** The game day starts at 12:00 UTC, like the server (DAY_START_HOUR_UTC in server/src/lib/time.ts). */
+export const DAY_OFFSET_MS = 12 * 3_600_000;
 
-/** Seconds per virtual "day" (EXPO_PUBLIC_MOCK_RESET_IN_SECONDS), or 0 for real UTC days. */
+/** Seconds per virtual "day" (EXPO_PUBLIC_MOCK_RESET_IN_SECONDS), or 0 for real game days. */
 const resetEverySec = Number(process.env.EXPO_PUBLIC_MOCK_RESET_IN_SECONDS) || 0;
 
-const firstDay = Math.floor(Date.now() / DAY_MS);
+const firstDay = Math.floor((Date.now() - DAY_OFFSET_MS) / DAY_MS);
 
 /** Everything the fake backend remembers. Resets when the JS bundle reloads. */
 export const state = {
@@ -21,8 +23,8 @@ export const state = {
 
   // virtual day / reset clock
   dayIndex: firstDay,
-  dayStart: firstDay * DAY_MS,
-  resetAt: resetEverySec ? Date.now() + resetEverySec * 1000 : (firstDay + 1) * DAY_MS,
+  dayStart: firstDay * DAY_MS + DAY_OFFSET_MS,
+  resetAt: resetEverySec ? Date.now() + resetEverySec * 1000 : (firstDay + 1) * DAY_MS + DAY_OFFSET_MS,
 
   mySubmissions: [] as Submission[],
   monthPoints: 0,
@@ -39,7 +41,9 @@ export function rollDay() {
   if (Date.now() < state.resetAt) return;
   state.dayIndex += 1;
   state.dayStart = Date.now();
-  state.resetAt = resetEverySec ? Date.now() + resetEverySec * 1000 : Math.floor(Date.now() / DAY_MS + 1) * DAY_MS;
+  state.resetAt = resetEverySec
+    ? Date.now() + resetEverySec * 1000
+    : Math.floor((Date.now() - DAY_OFFSET_MS) / DAY_MS + 1) * DAY_MS + DAY_OFFSET_MS;
   state.mySubmissions = [];
 }
 

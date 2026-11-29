@@ -1,17 +1,17 @@
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 
 import type { UserProfile } from '@shared/types';
 
 import type { Ctx } from '../context';
-import { submissions, type UserRow } from '../db/schema';
+import { dailyWords, submissions, type UserRow } from '../db/schema';
 import { toUser } from '../lib/present';
-import { addDays, todayUtc } from '../lib/time';
+import { addDays, todayGame } from '../lib/time';
 import { todaysFinds } from './feed';
 import { monthStanding } from './leaderboard';
 import { relation } from './relationships';
 
 /**
- * Consecutive UTC days with at least one valid find, ending today or yesterday
+ * Consecutive game days with at least one valid find, ending today or yesterday
  * (so the streak still shows in the morning before the user has played).
  */
 export function streakFrom(days: string[], today: string): number {
@@ -35,10 +35,12 @@ export async function profileOf(ctx: Ctx, viewer: UserRow, subject: UserRow): Pr
     .where(and(eq(submissions.userId, subject.id), eq(submissions.status, 'valid')));
 
   const dayRows = await ctx.db
-    .selectDistinct({ day: sql<string>`to_char(${submissions.receivedAt} AT TIME ZONE 'UTC', 'YYYY-MM-DD')` })
+    // A find's game day is the date of the word it found.
+    .selectDistinct({ day: dailyWords.date })
     .from(submissions)
+    .innerJoin(dailyWords, eq(dailyWords.id, submissions.dailyWordId))
     .where(and(eq(submissions.userId, subject.id), eq(submissions.status, 'valid')))
-    .orderBy(desc(sql`1`))
+    .orderBy(desc(dailyWords.date))
     .limit(400);
 
   const standing = await monthStanding(ctx, viewer, subject.id);
@@ -51,7 +53,7 @@ export async function profileOf(ctx: Ctx, viewer: UserRow, subject: UserRow): Pr
     monthRank: standing.monthRank,
     streak: streakFrom(
       dayRows.map((r) => r.day),
-      todayUtc(ctx.clock),
+      todayGame(ctx.clock),
     ),
     totalFinds,
     today: isSelf || rel.status === 'friends' ? await todaysFinds(ctx, [subject.id]) : [],

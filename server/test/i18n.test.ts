@@ -34,7 +34,7 @@ describe('locale matching', () => {
 describe('translate', () => {
   it('translates known messages and fills placeholders', () => {
     expect(translate("You can't add yourself.", undefined, 'de')).toBe('Du kannst dich nicht selbst hinzufügen.');
-    expect(translate('That\'s {n} tries for this word today. New words arrive at midnight UTC!', { n: 10 }, 'en')).toMatch(
+    expect(translate('That\'s {n} tries for this word today. New words arrive at 12:00 UTC!', { n: 10 }, 'en')).toMatch(
       /^That's 10 tries/,
     );
     expect(translate(SUBMISSION_MESSAGES.not_spotted, { word: 'Stuhl' }, 'de')).toContain('„Stuhl“');

@@ -60,7 +60,7 @@ describe('monthly schedule', () => {
     await start();
     const vase = await wordId('vase', 'medium');
     await setDay('2026-11-15', 'medium', vase);
-    t.setNow('2026-11-15T08:00:00Z');
+    t.setNow('2026-11-15T20:00:00Z');
     const a = await t.signIn('alex');
     const daily = (await t.http().get('/daily').set(a.auth)).body as Daily;
     expect(daily.words.find((w) => w.difficulty === 'medium')!.word).toBe('vase');

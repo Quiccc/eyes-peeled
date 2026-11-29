@@ -1,21 +1,40 @@
 import { describe, expect, it } from 'vitest';
 
 import { byDifficulty } from '../src/domain/enums';
-import { addDays, daysBetween } from '../src/lib/time';
+import { addDays, dayStart, daysBetween, gameDate, gameMonth, monthStart, nextDayStart, nextMonthStart } from '../src/lib/time';
 import { isUuid } from '../src/lib/validation';
 import { compareVersions } from '../src/middleware/app-version';
 import { streakFrom } from '../src/services/profile';
 import { comboCredits, comboForLinks, linksAmong, MAX_POINTS, pointsFor } from '../src/services/scoring';
 
+describe('game day', () => {
+  it('starts at 12:00 UTC', () => {
+    expect(gameDate(new Date('2026-11-15T11:59:59Z'))).toBe('2026-11-14');
+    expect(gameDate(new Date('2026-11-15T12:00:00Z'))).toBe('2026-11-15');
+    expect(dayStart(new Date('2026-11-15T03:00:00Z')).toISOString()).toBe('2026-11-14T12:00:00.000Z');
+    expect(nextDayStart(new Date('2026-11-15T12:00:00Z')).toISOString()).toBe('2026-11-16T12:00:00.000Z');
+  });
+
+  it('starts the month at 12:00 UTC on the 1st', () => {
+    const before = new Date('2026-12-01T11:59:59Z');
+    expect(gameMonth(before)).toBe('2026-11');
+    expect(monthStart(before).toISOString()).toBe('2026-11-01T12:00:00.000Z');
+    expect(nextMonthStart(before).toISOString()).toBe('2026-12-01T12:00:00.000Z');
+    const after = new Date('2026-12-31T23:00:00Z');
+    expect(gameMonth(after)).toBe('2026-12');
+    expect(nextMonthStart(after).toISOString()).toBe('2027-01-01T12:00:00.000Z');
+  });
+});
+
 describe('pointsFor', () => {
-  it('gives full points at midnight UTC, falling to 20% by the end of the day', () => {
-    expect(pointsFor('hard', new Date('2026-11-15T00:00:00Z'))).toBe(MAX_POINTS.hard);
-    expect(pointsFor('hard', new Date('2026-11-15T12:00:00Z'))).toBe(MAX_POINTS.hard / 2);
-    expect(pointsFor('hard', new Date('2026-11-15T23:59:59Z'))).toBe(MAX_POINTS.hard * 0.2);
+  it('gives full points at 12:00 UTC, falling to 20% by the end of the day', () => {
+    expect(pointsFor('hard', new Date('2026-11-15T12:00:00Z'))).toBe(MAX_POINTS.hard);
+    expect(pointsFor('hard', new Date('2026-11-16T00:00:00Z'))).toBe(MAX_POINTS.hard / 2);
+    expect(pointsFor('hard', new Date('2026-11-16T11:59:59Z'))).toBe(MAX_POINTS.hard * 0.2);
   });
 
   it('pays more for harder words at the same time', () => {
-    const at = new Date('2026-11-15T06:00:00Z');
+    const at = new Date('2026-11-15T18:00:00Z');
     expect(pointsFor('easy', at)).toBeLessThan(pointsFor('medium', at));
     expect(pointsFor('hard', at)).toBeLessThan(pointsFor('expert', at));
   });

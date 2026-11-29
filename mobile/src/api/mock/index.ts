@@ -17,7 +17,7 @@ import {
   todaysWords,
 } from '@/api/mock/builders';
 import { INFERENCE_MS, latency, MAX_POINTS, mockUser, others, PAGE_SIZE, uploadTime } from '@/api/mock/fixtures';
-import { requireMe, resetMe, rollDay, settlePending, state } from '@/api/mock/state';
+import { DAY_OFFSET_MS, requireMe, resetMe, rollDay, settlePending, state } from '@/api/mock/state';
 import type { Submission } from '@/api/types';
 import { USERNAME_RE } from '@/lib/format';
 
@@ -159,10 +159,11 @@ export const mockApi: Api = {
     settlePending();
     const all = leaderboardEntries(scope);
     const start = Number(cursor ?? 0);
-    const now = new Date();
+    // Game months start at 12:00 UTC on the 1st, like game days.
+    const now = new Date(Date.now() - DAY_OFFSET_MS);
     return {
       month: now.toISOString().slice(0, 7),
-      resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString(),
+      resetsAt: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1) + DAY_OFFSET_MS).toISOString(),
       entries: all.slice(start, start + PAGE_SIZE),
       me: all.find((e) => e.user.id === self.id) ?? null,
       nextCursor: start + PAGE_SIZE < all.length ? String(start + PAGE_SIZE) : null,
