@@ -13,6 +13,8 @@ import type {
   FriendsList,
   Leaderboard,
   LeaderboardScope,
+  NotificationPrefs,
+  PushTokenRequest,
   ReactionKind,
   Reactions,
   ReportReason,
@@ -37,6 +39,12 @@ export type Api = {
   setAvatar(photo: PhotoFile): Promise<User>;
   /** Remove the uploaded profile picture (back to the Google picture or initial). */
   removeAvatar(): Promise<User>;
+
+  // push notifications
+  registerPushToken(req: PushTokenRequest): Promise<void>;
+  unregisterPushToken(token: string): Promise<void>;
+  getNotificationPrefs(): Promise<NotificationPrefs>;
+  updateNotificationPrefs(patch: Partial<NotificationPrefs>): Promise<NotificationPrefs>;
 
   // purchases
   /** Ask the server to re-check the user's RevenueCat entitlement (after a purchase/restore). Returns the updated user. */
@@ -86,6 +94,11 @@ const httpApi: Api = {
     return request('/me/avatar', { method: 'PUT', form });
   },
   removeAvatar: () => request('/me/avatar', { method: 'DELETE' }),
+
+  registerPushToken: (req) => request('/me/push-token', { method: 'PUT', body: req }),
+  unregisterPushToken: (token) => request('/me/push-token', { method: 'DELETE', body: { token } }),
+  getNotificationPrefs: () => request('/me/notifications'),
+  updateNotificationPrefs: (patch) => request('/me/notifications', { method: 'PATCH', body: patch }),
 
   syncPurchases: () => request('/me/purchases/sync', { method: 'POST' }),
 

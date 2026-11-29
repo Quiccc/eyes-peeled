@@ -10,6 +10,7 @@ import { initAds, setAdsEnabled } from '@/ads/ads';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { AnimatedSplash } from '@/components/animated-splash';
 import { ThemeTransitionOverlay } from '@/components/theme-transition';
+import { usePushNotifications } from '@/features/notifications/use-push';
 import { takePendingInvite } from '@/features/social/pending-invite';
 import { loadLanguage } from '@/i18n/language';
 import { loadAppearance } from '@/lib/appearance';
@@ -60,6 +61,7 @@ function RootNavigator() {
   const hasUsername = signedIn && !!user.username;
   const isPremium = signedIn && user.isPremium;
   const router = useRouter();
+  usePushNotifications(hasUsername);
 
   // An invite link opened while signed out (or before picking a username) was sent to sign-in by the guards
   // below; open it once the player is in. Only after onboarding: a signed-in launch routes the link itself.
@@ -102,6 +104,7 @@ function RootNavigator() {
         <Stack.Screen name="add/[username]" options={{ headerShown: false }} />
         <Stack.Screen name="blocked" options={{ title: t('blocked.title') }} />
         <Stack.Screen name="language" options={{ title: t('language.title') }} />
+        <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
         <Stack.Screen name="premium" options={{ presentation: 'modal', headerShown: false }} />
       </Stack.Protected>
     </Stack>

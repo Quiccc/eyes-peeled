@@ -238,8 +238,23 @@ The app shows `message` as-is, so write it for players, not developers. Player-f
 
 The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `version` in `mobile/app.json`) and `X-Platform: ios|android` on every request. When `MIN_APP_VERSION` is set on the server and the app's version is below it, the server answers `426 upgrade_required` (`server/src/middleware/app-version.ts`). For now the app shows the error `message`; a dedicated "Please update" screen with a store link is planned. Bump `version` in `mobile/app.json` for each store release so this check means something.
 
-## Planned
+## Push notifications
 
-Not used by the app yet. Reserved here so the first store build and the backend agree on them.
+| Method | Path | Body | Response |
+|---|---|---|---|
+| PUT | `/me/push-token` | `PushTokenRequest` `{ token, platform }` | 204. Stores this device's Expo push token. A token already stored for another account moves to the caller. The notifications are written in the request's `Accept-Language`, so the app registers again when the language changes. |
+| DELETE | `/me/push-token` | `{ token }` | 204. On sign-out (before the session ends). Account deletion removes all tokens. |
+| GET | `/me/notifications` | — | `NotificationPrefs` `{ daily, friendRequests, leaderboard, reactions }`, all `true` by default |
+| PATCH | `/me/notifications` | partial `NotificationPrefs` | `NotificationPrefs` |
 
-- **Push notifications.** `PUT /me/push-token` `{ token, platform }` → 204, to store an Expo push token. Uses: daily reset ("New words are live"), incoming friend request, a friend passed you on the friends board. `DELETE /me/push-token` on sign-out.
+The server sends through Expo's push service (FCM on Android, APNs on iOS). Each push carries `data.url`, the app route a tap opens.
+
+| Push | When | Setting | Limit | Opens |
+|---|---|---|---|---|
+| New words are live | Right after the 12:00 UTC reset (skipped if the server was down for 3 hours after it) | `daily` | once per day | `/` |
+| Friend request | Someone sends you one | `friendRequests` | one per sender per day | `/friends` |
+| Request accepted | Someone accepts yours | `friendRequests` | once per pair | `/user/:id` |
+| A friend passed you | A friend's find moves them ahead of you on the monthly friends board (points only; you need points too) | `leaderboard` | one per friend per day | `/leaderboard` |
+| New reaction | A friend reacts to your find (changing a reaction doesn't count) | `reactions` | one per find per hour | `/profile` |
+
+Banned players get none. Android channels: `daily` for the daily push, `social` for the rest. Devices Expo reports as `DeviceNotRegistered` (on the ticket, or on the receipt checked 15 minutes later) are forgotten.

@@ -7,6 +7,8 @@ import { blocks, friendRequests, friendships, users, type UserRow } from '../db/
 import { badRequest, notFound } from '../lib/errors';
 import { toUser } from '../lib/present';
 import { existingId, isUuid } from '../lib/validation';
+import { todayGame } from '../lib/time';
+import { notifyLater } from './push';
 import { blockedIds, pair, relation, unfriend, userNotFound, visibleUser } from './relationships';
 
 /** Asking, accepting, declining, unfriending, blocking and unblocking. */
@@ -71,7 +73,20 @@ export async function sendRequest(ctx: Ctx, me: UserRow, otherId: string): Promi
     await accept(ctx, me, rel.requestId);
     return;
   }
-  await ctx.db.insert(friendRequests).values({ fromId: me.id, toId: otherId }).onConflictDoNothing();
+  const [sent] = await ctx.db
+    .insert(friendRequests)
+    .values({ fromId: me.id, toId: otherId })
+    .onConflictDoNothing()
+    .returning({ id: friendRequests.id });
+  // At most one push per sender per day, so cancelling and re-sending can't spam.
+  if (sent) {
+    notifyLater(ctx, [otherId], {
+      kind: 'friend_request',
+      key: `${me.id}:${todayGame(ctx.clock)}`,
+      params: { name: `@${me.username}` },
+      url: '/friends',
+    });
+  }
 }
 
 export async function respond(ctx: Ctx, me: UserRow, requestId: string, action: 'accept' | 'decline') {
@@ -82,13 +97,20 @@ export async function respond(ctx: Ctx, me: UserRow, requestId: string, action: 
 
 async function accept(ctx: Ctx, me: UserRow, rawRequestId: string) {
   const requestId = existingId(rawRequestId, requestNotFound);
-  await ctx.db.transaction(async (tx) => {
+  const req = await ctx.db.transaction(async (tx) => {
     const [req] = await tx
       .delete(friendRequests)
       .where(and(eq(friendRequests.id, requestId), eq(friendRequests.toId, me.id)))
       .returning();
     if (!req) throw requestNotFound();
     await tx.insert(friendships).values(pair(req.fromId, req.toId)).onConflictDoNothing();
+    return req;
+  });
+  notifyLater(ctx, [req.fromId], {
+    kind: 'friend_accepted',
+    key: me.id,
+    params: { name: `@${me.username}` },
+    url: `/user/${me.id}`,
   });
 }
 

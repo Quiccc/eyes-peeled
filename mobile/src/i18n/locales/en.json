@@ -429,5 +429,28 @@
     "notFoundTitle": "Player not found",
     "notFoundHint": "No one goes by @{{username}} any more. Ask your friend for a fresh link.",
     "goHome": "Back to the app"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "daily": "New words",
+    "dailyHint": "When the day’s words go live at 12:00 UTC",
+    "friendRequests": "Friend requests",
+    "friendRequestsHint": "New requests, and when someone accepts yours",
+    "leaderboard": "Friends board",
+    "leaderboardHint": "When a friend moves ahead of you this month",
+    "reactions": "Reactions",
+    "reactionsHint": "When a friend reacts to your find",
+    "offTitle": "Notifications are off",
+    "offHint": "Turn them on to hear about new words and your friends.",
+    "offHintDenied": "They’re switched off in your phone’s settings for Eyes Peeled.",
+    "turnOn": "Turn on notifications",
+    "openSettings": "Open Settings",
+    "notNow": "Not now",
+    "askTitle": "Stay in the hunt?",
+    "askAfterFind": "Get a nudge when new words go live, and when friends react to your finds or pass you on the board.",
+    "askAfterFriend": "Get told when they accept, and when friends react to your finds or pass you on the board.",
+    "channelDaily": "New words",
+    "channelSocial": "Friends",
+    "loadFailed": "Couldn’t load your settings"
   }
 }

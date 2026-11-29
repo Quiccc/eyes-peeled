@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -20,6 +21,7 @@ import {
   ScanBand,
 } from '@/features/hunt/hunt-layout';
 import { ScoreCard } from '@/features/hunt/score-card';
+import { maybeAskForPush } from '@/features/notifications/push';
 import type { HuntPhase } from '@/features/hunt/use-hunt-session';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
@@ -49,6 +51,13 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
   const rejected = submission !== null && !valid;
   const failed = phase.kind === 'error';
   const checking = phase.kind === 'analyzing';
+
+  // A find is a good moment to offer notifications (after the celebration has played).
+  useEffect(() => {
+    if (!valid) return;
+    const timer = setTimeout(() => void maybeAskForPush('find'), 2500);
+    return () => clearTimeout(timer);
+  }, [valid]);
   const frameColor = valid ? theme.success : rejected || failed ? theme.hard : theme.border;
 
   // This word was just found, so "next" is any other word still open; none left means today is done.

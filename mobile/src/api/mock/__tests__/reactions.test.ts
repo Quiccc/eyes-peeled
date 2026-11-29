@@ -33,3 +33,11 @@ describe('mock reactions', () => {
     await expect(mockApi.setReaction('nope', 'fire')).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe('mock notification settings', () => {
+  it('starts all on and keeps changes', async () => {
+    expect(await mockApi.getNotificationPrefs()).toEqual({ daily: true, friendRequests: true, leaderboard: true, reactions: true });
+    expect((await mockApi.updateNotificationPrefs({ leaderboard: false })).leaderboard).toBe(false);
+    expect((await mockApi.getNotificationPrefs()).leaderboard).toBe(false);
+  });
+});

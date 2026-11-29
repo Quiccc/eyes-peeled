@@ -1,6 +1,6 @@
 import { ApiError } from '@/api/client';
 import { ALL_DIFFICULTIES, others } from '@/api/mock/fixtures';
-import type { Difficulty, FriendRequest, ReactionKind, Submission, User } from '@/api/types';
+import type { Difficulty, FriendRequest, NotificationPrefs, ReactionKind, Submission, User } from '@/api/types';
 import { comboForLinks, linksAmong } from '@/lib/combo';
 
 const DAY_MS = 86_400_000;
@@ -27,6 +27,7 @@ export const state = {
   resetAt: resetEverySec ? Date.now() + resetEverySec * 1000 : (firstDay + 1) * DAY_MS + DAY_OFFSET_MS,
 
   mySubmissions: [] as Submission[],
+  notificationPrefs: { daily: true, friendRequests: true, leaderboard: true, reactions: true } as NotificationPrefs,
   /** submissionId -> the signed-in player's reaction to that friend's find */
   myReactions: new Map<string, ReactionKind>(),
   monthPoints: 0,

@@ -63,3 +63,7 @@ server/eval-photos/
 
 # personal task list (kept local)
 /TODO.md
+
+# Firebase config for Android push (see mobile/app.config.ts)
+mobile/google-services.json
+mobile/GoogleService-Info.plist

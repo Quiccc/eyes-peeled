@@ -399,5 +399,28 @@
     "notFoundTitle": "Pemain tidak ditemukan",
     "notFoundHint": "Sudah tidak ada yang bernama @{{username}}. Minta tautan baru ke temanmu.",
     "goHome": "Kembali ke aplikasi"
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "daily": "Kata baru",
+    "dailyHint": "Saat kata hari ini tayang pukul 12.00 UTC",
+    "friendRequests": "Permintaan teman",
+    "friendRequestsHint": "Permintaan baru, dan saat permintaanmu diterima",
+    "leaderboard": "Peringkat teman",
+    "leaderboardHint": "Saat teman menyalipmu bulan ini",
+    "reactions": "Reaksi",
+    "reactionsHint": "Saat teman bereaksi pada temuanmu",
+    "offTitle": "Notifikasi mati",
+    "offHint": "Nyalakan untuk tahu soal kata baru dan teman-temanmu.",
+    "offHintDenied": "Notifikasi Eyes Peeled dimatikan di pengaturan ponselmu.",
+    "turnOn": "Nyalakan notifikasi",
+    "openSettings": "Buka Pengaturan",
+    "notNow": "Nanti saja",
+    "askTitle": "Tetap ikut berburu?",
+    "askAfterFind": "Kami kabari saat kata baru tayang, dan saat teman bereaksi pada temuanmu atau menyalipmu.",
+    "askAfterFriend": "Kami kabari saat permintaanmu diterima, dan saat teman bereaksi pada temuanmu atau menyalipmu.",
+    "channelDaily": "Kata baru",
+    "channelSocial": "Teman",
+    "loadFailed": "Pengaturanmu tidak bisa dimuat"
   }
 }

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 
-import type { DeleteAccountRequest, User, UserProfile } from '@shared/types';
+import type { DeleteAccountRequest, NotificationPrefs, User, UserProfile } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { badRequest } from '../lib/errors';
@@ -9,7 +9,9 @@ import { toUser } from '../lib/present';
 import { isJpeg, jpegUpload } from '../lib/upload';
 import { me, requireAuth } from '../middleware/auth';
 import { clearAvatar, deleteAccount, setAvatar, setUsername } from '../services/account';
+import { localeOf } from '../i18n/locale';
 import { profileOf } from '../services/profile';
+import { getPrefs, registerToken, removeToken, updatePrefs } from '../services/push';
 import { syncPremium } from '../services/revenuecat';
 
 /** Largest profile picture accepted. The app sends 512px square JPEGs, well under 100 KB. */
@@ -28,6 +30,31 @@ export function meRoutes(ctx: Ctx) {
   r.patch('/me', auth, async (req, res) => {
     const { username } = z.object({ username: z.string().max(50) }).parse(req.body);
     res.json(toUser(await setUsername(ctx, me(req), username), ctx.storage) satisfies User);
+  });
+
+  r.put('/me/push-token', auth, async (req, res) => {
+    const body = z.object({ token: z.string().max(300), platform: z.enum(['ios', 'android']) }).parse(req.body);
+    await registerToken(ctx, me(req), body, localeOf(res));
+    res.status(204).end();
+  });
+
+  r.delete('/me/push-token', auth, async (req, res) => {
+    const { token } = z.object({ token: z.string().max(300) }).parse(req.body ?? {});
+    await removeToken(ctx, me(req), token);
+    res.status(204).end();
+  });
+
+  r.get('/me/notifications', auth, async (req, res) => {
+    res.json((await getPrefs(ctx, me(req).id)) satisfies NotificationPrefs);
+  });
+
+  r.patch('/me/notifications', auth, async (req, res) => {
+    const patch = z
+      .object({ daily: z.boolean(), friendRequests: z.boolean(), leaderboard: z.boolean(), reactions: z.boolean() })
+      .partial()
+      .strict()
+      .parse(req.body);
+    res.json((await updatePrefs(ctx, me(req), patch)) satisfies NotificationPrefs);
   });
 
   r.delete('/me', auth, async (req, res) => {

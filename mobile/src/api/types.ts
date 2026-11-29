@@ -202,3 +202,18 @@ export type ApiErrorBody = {
   code: string;
   message: string;
 };
+
+/** PUT /me/push-token: the Expo push token of this device. */
+export type PushTokenRequest = { token: string; platform: 'ios' | 'android' };
+
+/** Which push notifications the player gets (all on by default). */
+export type NotificationPrefs = {
+  /** "New words are live" when the day resets */
+  daily: boolean;
+  /** Friend requests, and when someone accepts yours */
+  friendRequests: boolean;
+  /** A friend moved ahead of you on the friends board */
+  leaderboard: boolean;
+  /** A friend reacted to your find */
+  reactions: boolean;
+};

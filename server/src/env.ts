@@ -49,6 +49,13 @@ const schema = z.object({
     .optional()
     .transform((v) => v === 'true'),
   MIN_APP_VERSION: optional,
+  /** Expo access token, only needed when "enhanced push security" is on for the Expo project. */
+  EXPO_ACCESS_TOKEN: optional,
+  /** Send push notifications (the daily one, friend requests, reactions...). Off in tests. */
+  PUSH_ENABLED: z
+    .string()
+    .optional()
+    .transform((v) => v !== 'false'),
   /**
    * Express `trust proxy` setting, needed behind a load balancer so rate limits see the client's IP.
    * A hop count ("1"), "true", or a list of subnets. Empty = don't trust proxy headers.

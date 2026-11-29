@@ -399,5 +399,28 @@
     "notFoundTitle": "プレイヤーが見つかりません",
     "notFoundHint": "@{{username}} というユーザーはもういません。フレンドに新しいリンクをもらってください。",
     "goHome": "アプリに戻る"
+  },
+  "notifications": {
+    "title": "通知",
+    "daily": "新しいワード",
+    "dailyHint": "今日のワードが UTC 12:00 に公開されたとき",
+    "friendRequests": "フレンド申請",
+    "friendRequestsHint": "新しい申請と、あなたの申請が承認されたとき",
+    "leaderboard": "フレンドランキング",
+    "leaderboardHint": "今月フレンドに追い抜かれたとき",
+    "reactions": "リアクション",
+    "reactionsHint": "フレンドがあなたの発見にリアクションしたとき",
+    "offTitle": "通知はオフです",
+    "offHint": "オンにすると新しいワードやフレンドの動きがわかります。",
+    "offHintDenied": "端末の設定で Eyes Peeled の通知がオフになっています。",
+    "turnOn": "通知をオンにする",
+    "openSettings": "設定を開く",
+    "notNow": "今はしない",
+    "askTitle": "探し続けますか？",
+    "askAfterFind": "新しいワードの公開や、フレンドのリアクション、追い抜かれたときにお知らせします。",
+    "askAfterFriend": "承認されたときや、フレンドのリアクション、追い抜かれたときにお知らせします。",
+    "channelDaily": "新しいワード",
+    "channelSocial": "フレンド",
+    "loadFailed": "設定を読み込めませんでした"
   }
 }

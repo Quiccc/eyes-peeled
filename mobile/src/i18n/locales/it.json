@@ -454,5 +454,28 @@
     "notFoundTitle": "Giocatore non trovato",
     "notFoundHint": "Nessuno si chiama più @{{username}}. Chiedi un nuovo link al tuo amico.",
     "goHome": "Torna all’app"
+  },
+  "notifications": {
+    "title": "Notifiche",
+    "daily": "Nuove parole",
+    "dailyHint": "Quando escono le parole del giorno alle 12:00 UTC",
+    "friendRequests": "Richieste di amicizia",
+    "friendRequestsHint": "Nuove richieste e quando accettano la tua",
+    "leaderboard": "Classifica amici",
+    "leaderboardHint": "Quando un amico ti supera questo mese",
+    "reactions": "Reazioni",
+    "reactionsHint": "Quando un amico reagisce alla tua scoperta",
+    "offTitle": "Le notifiche sono disattivate",
+    "offHint": "Attivale per sapere delle nuove parole e dei tuoi amici.",
+    "offHintDenied": "Sono disattivate per Eyes Peeled nelle impostazioni del telefono.",
+    "turnOn": "Attiva le notifiche",
+    "openSettings": "Apri Impostazioni",
+    "notNow": "Non ora",
+    "askTitle": "Resti nella caccia?",
+    "askAfterFind": "Ti avvisiamo quando escono nuove parole e quando gli amici reagiscono alle tue scoperte o ti superano.",
+    "askAfterFriend": "Ti avvisiamo quando accettano e quando gli amici reagiscono alle tue scoperte o ti superano.",
+    "channelDaily": "Nuove parole",
+    "channelSocial": "Amici",
+    "loadFailed": "Impossibile caricare le impostazioni"
   }
 }

@@ -22,6 +22,7 @@ export const SETTINGS_TILE = {
   blocked: '#FDE1E0',
   signOut: '#FFF1DC',
   language: '#E8E3FB',
+  notifications: '#FFE4B8',
 } as const;
 
 function Frame({ size = 24, children }: { size?: number; children: ReactNode }) {
@@ -62,6 +63,17 @@ export function LanguageIcon() {
       <Circle cx={12} cy={12} r={9} fill={WHITE} />
       <Path d="M3 12h18" />
       <Path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z" stroke={IRIS} />
+    </Frame>
+  );
+}
+
+/** "Notifications": a white bell with an orange clapper. */
+export function BellIcon() {
+  return (
+    <Frame>
+      <Path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.8h-15z" fill={WHITE} />
+      <Path d="M10 20.5a2.2 2.2 0 0 0 4 0" />
+      <Circle cx={12} cy={4.2} r={1.2} fill={ORANGE} />
     </Frame>
   );
 }
