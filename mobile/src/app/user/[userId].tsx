@@ -19,7 +19,7 @@ import { QueryState } from '@/components/query-state';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { startBlock, startReport, startUnblock } from '@/features/safety/safety-menu';
 import { useFriendAction, useRespondFriendRequest } from '@/features/social/use-friend-mutations';
 import { usePressGuard } from '@/hooks/use-press-guard';
@@ -71,7 +71,7 @@ export default function UserProfileScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <SafeAreaView edges={['top']} style={styles.flex}>
+      <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         {/* The app's own header bar: back and the options menu. The hunter's name sits in the hero below. */}
         <View style={styles.header}>
           <HeaderButton icon="chevron-left" label={t('common.back')} size={24} onPress={() => router.back()} />
@@ -238,6 +238,12 @@ function HeaderButton({ icon, label, size, onPress }: { icon: IconName; label: s
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // A phone-width column (content plus its side padding), centred on tablets, foldables and landscape.
+  page: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.four,
+    alignSelf: 'center',
+  },
   header: {
     height: 56,
     paddingHorizontal: Spacing.two,

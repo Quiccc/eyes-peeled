@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -9,7 +9,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { DailyWord } from '@/api/types';
@@ -18,33 +18,34 @@ import { DifficultyPill } from '@/components/pill';
 import { Spinner } from '@/components/spinner';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Edge, Radius, Spacing } from '@/constants/theme';
+import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { useContentFrame } from '@/hooks/use-content-frame';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
-/** Content column width cap, so tablets and landscape get a phone-width column instead of a stretched one. */
-const MAX_WIDTH = 480;
 const TOP_BAR_HEIGHT = 48;
 
 /**
  * The photo frame's height. It comes from the screen, never from the content below it, so the photo stays
  * put while the screen moves from "checking" to the verdict (no layout shift). About 38% of the usable
  * height (300 on a 390×844 phone, 340 at most); short phones give the photo less (30%, 170 at least) so
- * the score card and the main button still fit without scrolling.
+ * the score card and the main button still fit without scrolling. Tall screens count only the capped
+ * column height, so the photo stays in proportion with the rest of the column.
  */
 function usePhotoHeight() {
-  const { height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const usable = height - insets.top - insets.bottom;
-  const share = usable < 720 ? 0.3 : 0.38;
-  return Math.round(Math.min(340, Math.max(170, usable * share)));
+  const { fillHeight } = useContentFrame();
+  const share = fillHeight < 720 ? 0.3 : 0.38;
+  return Math.round(Math.min(340, Math.max(170, fillHeight * share)));
 }
 
 /**
  * Full-screen column for every non-camera hunt state: top bar, photo frame, status, actions.
  * It scrolls only when a small screen (or large text) can't fit it all; otherwise the actions sit at the bottom.
+ * The column fills the window's height up to `MaxContentHeight` and is centred in anything taller (tablets),
+ * so the status and actions stay close under the photo instead of spreading over the whole screen.
  */
 export function HuntScreenShell({ children, after }: { children: ReactNode; after?: ReactNode }) {
+  const { fillHeight } = useContentFrame();
   return (
     <ThemedView style={styles.flex}>
       <SafeAreaView style={styles.flex} edges={['top', 'bottom', 'left', 'right']}>
@@ -52,7 +53,7 @@ export function HuntScreenShell({ children, after }: { children: ReactNode; afte
           contentContainerStyle={styles.scroll}
           alwaysBounceVertical={false}
           showsVerticalScrollIndicator={false}>
-          <View style={styles.column}>{children}</View>
+          <View style={[styles.column, { minHeight: fillHeight }]}>{children}</View>
         </ScrollView>
       </SafeAreaView>
       {after}
@@ -207,11 +208,11 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   column: {
-    flex: 1,
     width: '100%',
-    maxWidth: MAX_WIDTH,
+    maxWidth: MaxContentWidth,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,
     paddingBottom: Spacing.three,

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Edge, Radius, Spacing } from '@/constants/theme';
+import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { setLanguage, useLanguagePref, type LanguagePref } from '@/i18n/language';
 import { LANGUAGES, pickLocale } from '@/i18n/languages';
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     alignSelf: 'center',
     width: '100%',
-    maxWidth: 480,
+    maxWidth: MaxContentWidth,
   },
   group: {
     borderRadius: Radius.lg,

@@ -20,13 +20,11 @@ import {
 } from '@/components/illustrations/premium-art';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Edge, Radius, Spacing } from '@/constants/theme';
+import { Edge, MaxContentHeight, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { usePremiumPurchase } from '@/features/premium/use-premium-purchase';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
-/** Content column width cap, so tablets and landscape get a phone-width column instead of a stretched one. */
-const MAX_WIDTH = 480;
 /** The hero artwork's box: the crowned mascot and the error badge both fill it, so the title never moves. */
 const HERO = { width: 140, height: 112 };
 const ERROR_BADGE_SCALE = 1.47;
@@ -59,7 +57,9 @@ export default function PremiumScreen() {
   if (welcome) {
     return (
       <ThemedView style={styles.flex}>
-        <SafeAreaView style={styles.flex}>
+        <SafeAreaView style={[styles.flex, styles.centerY]}>
+          {/* Capped and centred on tall windows, so the buttons stay near the content on tablets. */}
+          <View style={styles.frame}>
           <ScrollView contentContainerStyle={styles.scroll} alwaysBounceVertical={false}>
             <View style={[styles.column, styles.welcome]}>
               <PremiumWelcomeArt />
@@ -86,6 +86,7 @@ export default function PremiumScreen() {
               <Button title={t('premium.goToToday')} height={56} onPress={() => router.dismissTo('/')} />
             </View>
           </View>
+        </View>
         </SafeAreaView>
       </ThemedView>
     );
@@ -96,7 +97,9 @@ export default function PremiumScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <SafeAreaView style={styles.flex}>
+      <SafeAreaView style={[styles.flex, styles.centerY]}>
+          {/* Capped and centred on tall windows, so the buttons stay near the content on tablets. */}
+          <View style={styles.frame}>
         <View style={styles.topBarWrap}>
           <View style={styles.topBar}>
             <CloseButton onPress={() => router.back()} />
@@ -172,7 +175,8 @@ export default function PremiumScreen() {
             )}
           </View>
         </View>
-      </SafeAreaView>
+      </View>
+        </SafeAreaView>
     </ThemedView>
   );
 }
@@ -209,13 +213,20 @@ function BenefitRow({ benefit }: { benefit: Benefit }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  centerY: {
+    justifyContent: 'center',
+  },
+  frame: {
+    flex: 1,
+    maxHeight: MaxContentHeight,
+  },
   scroll: {
     flexGrow: 1,
     alignItems: 'center',
   },
   column: {
     width: '100%',
-    maxWidth: MAX_WIDTH,
+    maxWidth: MaxContentWidth,
     paddingHorizontal: Spacing.four,
   },
   topBarWrap: {
@@ -223,7 +234,7 @@ const styles = StyleSheet.create({
   },
   topBar: {
     width: '100%',
-    maxWidth: MAX_WIDTH,
+    maxWidth: MaxContentWidth,
     flexDirection: 'row',
     justifyContent: 'flex-end',
     paddingHorizontal: Spacing.four,
@@ -287,7 +298,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     width: '100%',
-    maxWidth: MAX_WIDTH,
+    maxWidth: MaxContentWidth,
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.three,
     paddingBottom: Spacing.four,

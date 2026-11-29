@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = {
@@ -45,6 +45,25 @@ export function EmptyState({ icon, art, title, hint, action, boxed }: Props) {
   );
 }
 
+/**
+ * A full-screen empty or error state outside any list: centred in the space it gets, and scrolling when a
+ * short window (or large text, or a long translation) can't fit the art, text and button.
+ * Don't use it inside a list or ScrollView (the list already scrolls); use `EmptyState` there.
+ */
+export function ScreenState(props: Props) {
+  return (
+    <ScrollView
+      style={styles.screenScroll}
+      contentContainerStyle={styles.screenContent}
+      alwaysBounceVertical={false}
+      showsVerticalScrollIndicator={false}>
+      <View style={styles.screenColumn}>
+        <EmptyState {...props} />
+      </View>
+    </ScrollView>
+  );
+}
+
 /** Placeholder rows shown while a list loads for the first time. */
 export function SkeletonRows({ count = 5, height = 56 }: { count?: number; height?: number }) {
   const { t } = useTranslation();
@@ -65,6 +84,18 @@ export function SkeletonRows({ count = 5, height = 56 }: { count?: number; heigh
 }
 
 const styles = StyleSheet.create({
+  screenScroll: {
+    flex: 1,
+  },
+  screenContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  screenColumn: {
+    width: '100%',
+    maxWidth: MaxContentWidth,
+  },
   root: {
     alignItems: 'center',
     gap: Spacing.two,

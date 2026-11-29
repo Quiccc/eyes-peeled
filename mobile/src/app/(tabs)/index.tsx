@@ -9,7 +9,7 @@ import type { DailyWord } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
 import { QueryState } from '@/components/query-state';
 import { ThemedView } from '@/components/themed-view';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useStartHunt } from '@/features/hunt/use-start-hunt';
 import { useShareFind } from '@/features/share/share-find-sheet';
 import { fromDailyWord } from '@/features/share/types';
@@ -47,7 +47,7 @@ export default function TodayScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <SafeAreaView edges={['top']} style={styles.flex}>
+      <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         <ScrollView
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={daily.isRefetching} onRefresh={() => void daily.refetch()} />}>
@@ -58,6 +58,7 @@ export default function TodayScreen() {
           <View style={styles.trail}>
             <QueryState
               query={daily}
+              inScrollView
               loading={<TrailSkeleton count={premium ? 4 : 3} locked={!premium} />}
               errorTitle={t('today.loadError')}>
               {(data) => (
@@ -83,6 +84,12 @@ export default function TodayScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // A phone-width column (content plus its side padding), centred on tablets, foldables and landscape.
+  page: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.three,
+    alignSelf: 'center',
+  },
   content: {
     flexGrow: 1,
     paddingHorizontal: Spacing.three,

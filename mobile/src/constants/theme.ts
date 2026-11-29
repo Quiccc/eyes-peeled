@@ -195,3 +195,14 @@ export const Edge = {
  * so screens need no extra bottom inset for it.
  */
 export const BottomTabInset = 0;
+
+/**
+ * Screen-size rules, shared by every screen (see `useContentFrame`). Content columns are at most this
+ * wide and centred, so tablets, foldables and landscape windows get a phone-width column.
+ */
+export const MaxContentWidth = 480;
+/**
+ * Screens that fill the height (hunt, sign-in, Today's trail…) fill at most this much and centre the block
+ * in the rest. Taller than the usable height of any phone, so phones are unaffected; tablets stop stretching.
+ */
+export const MaxContentHeight = 900;

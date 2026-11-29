@@ -29,7 +29,7 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { DangerLink, SettingsGroup, type SettingsRow } from '@/components/settings-group';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Edge, Radius, Spacing } from '@/constants/theme';
+import { BottomTabInset, Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { NoFindsCard } from '@/features/profile/no-finds-card';
 import { useAvatarPicker } from '@/features/profile/use-avatar-picker';
 import { PremiumStatusCard } from '@/features/premium/premium-status-card';
@@ -42,9 +42,6 @@ import { LANGUAGES } from '@/i18n/languages';
 import { useLanguagePref } from '@/i18n/language';
 import { setAppearance, useAppearancePref, type AppearancePref } from '@/lib/appearance';
 import { useFormat } from '@/lib/format';
-
-/** Content column width cap, so tablets and landscape get a phone-width column instead of a stretched one. */
-const MAX_WIDTH = 480;
 
 const APPEARANCES = ['system', 'light', 'dark'] as const satisfies readonly AppearancePref[];
 
@@ -207,7 +204,7 @@ const styles = StyleSheet.create({
   },
   column: {
     width: '100%',
-    maxWidth: MAX_WIDTH,
+    maxWidth: MaxContentWidth,
     padding: Spacing.four,
     gap: Spacing.four,
   },

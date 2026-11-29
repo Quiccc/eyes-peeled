@@ -7,7 +7,7 @@ import { EmptyState, SkeletonRows } from '@/components/empty-state';
 import { QueryState } from '@/components/query-state';
 import { ThemedView } from '@/components/themed-view';
 import { UserRow } from '@/components/user-row';
-import { Spacing } from '@/constants/theme';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { confirmUnblock } from '@/features/safety/safety-menu';
 import { useUnblockUser } from '@/features/social/use-friend-mutations';
 
@@ -54,6 +54,9 @@ export default function BlockedUsersScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.four,
+    alignSelf: 'center',
     padding: Spacing.four,
     gap: Spacing.two,
   },

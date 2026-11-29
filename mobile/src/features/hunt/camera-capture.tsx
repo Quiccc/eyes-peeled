@@ -12,7 +12,7 @@ import { GOLD, INK } from '@/components/illustrations/art-kit';
 import { Spinner } from '@/components/spinner';
 import { HuntCameraIcon } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
-import { difficultyColors, Spacing } from '@/constants/theme';
+import { difficultyColors, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
@@ -157,7 +157,11 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
   },
+  // The camera fills the window; the controls stay phone-width and centred on wide windows (tablets, landscape).
   top: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.three,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
@@ -253,6 +257,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.8)',
   },
   tray: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.four,
+    alignSelf: 'center',
     alignItems: 'center',
     gap: 18,
     paddingTop: 18,

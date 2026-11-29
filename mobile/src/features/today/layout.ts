@@ -20,6 +20,13 @@ export const PAD_MAX = 16;
 export const OPEN_TEXT_SPARE_SHARE = 0.5;
 export const OPEN_TEXT_MAX_SCALE = 1.2;
 
+/**
+ * The trail fills the space down to the tab bar, but never more than this: on tablets and other tall windows
+ * the open card would otherwise grow into a giant card. Above the ~600px any phone gives the trail, so phones
+ * are unaffected. Large text can still push the trail past it (its minimum height always wins).
+ */
+export const TRAIL_MAX_HEIGHT = 700;
+
 /** Vertical space a row leaves around its card: 6px above and below. */
 const ROW_PAD = 12;
 /** A card's 2px top border plus its bottom edge. */

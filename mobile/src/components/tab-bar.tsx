@@ -33,6 +33,8 @@ const RISE = 27;
 const KEY_EDGE = 4;
 /** Labels grow a little with the system text size, then shrink to fit their fixed-width keys. */
 const TAB_FONT_SCALE = 1.2;
+/** The bar stays phone-sized and centred on wide windows, so its keys don't spread apart on tablets. */
+const BAR_MAX_WIDTH = 520;
 
 /**
  * The app's tab bar: Today · Ranks · [Hunt] · Friends · Profile. The active tab is a raised orange key;
@@ -157,6 +159,9 @@ const styles = StyleSheet.create({
     paddingTop: RISE,
   },
   bar: {
+    width: '100%',
+    maxWidth: BAR_MAX_WIDTH,
+    alignSelf: 'center',
     flexDirection: 'row',
     gap: 4,
     paddingTop: 6,

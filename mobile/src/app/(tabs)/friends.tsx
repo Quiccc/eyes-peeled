@@ -17,7 +17,7 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { TextField } from '@/components/text-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, Edge, Radius, Spacing } from '@/constants/theme';
+import { BottomTabInset, Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { FriendsList } from '@/features/social/friends-list';
 import { useSendFriendRequest } from '@/features/social/use-friend-mutations';
 import { useDebounced } from '@/hooks/use-debounced';
@@ -134,7 +134,7 @@ export default function FriendsScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <SafeAreaView edges={['top']} style={styles.flex}>
+      <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         <FlatList
           data={showFeed ? (feed.data ?? []) : []}
           keyExtractor={(item) => item.submissionId}
@@ -201,6 +201,12 @@ function SearchRow({ result, first, right }: { result: UserSearchResult; first: 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // A phone-width column (content plus its side padding), centred on tablets, foldables and landscape.
+  page: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.four,
+    alignSelf: 'center',
+  },
   list: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,

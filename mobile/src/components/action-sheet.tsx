@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { Edge, Radius, Spacing } from '@/constants/theme';
+import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { usePressGuard } from '@/hooks/use-press-guard';
 import { useTheme } from '@/hooks/use-theme';
 import { tap } from '@/lib/haptics';
@@ -85,10 +85,14 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     justifyContent: 'flex-end',
+    // Phone-width and centred on wide windows (tablets, foldables, landscape).
+    alignItems: 'center',
+    paddingHorizontal: Spacing.two,
     backgroundColor: 'rgba(26, 20, 16, 0.45)',
   },
   sheet: {
-    marginHorizontal: Spacing.two,
+    width: '100%',
+    maxWidth: MaxContentWidth,
     padding: Spacing.two,
     borderRadius: 28,
     borderWidth: 2,

@@ -9,7 +9,7 @@ import { api } from '@/api/endpoints';
 import type { LeaderboardEntry, LeaderboardScope } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
 import { Button } from '@/components/button';
-import { EmptyState } from '@/components/empty-state';
+import { ScreenState } from '@/components/empty-state';
 import { FitText } from '@/components/fit-text';
 import { Icon } from '@/components/icon';
 import { FreshMonthArt, RaceFriendsArt, UnpluggedTrophyArt } from '@/components/illustrations/ranks-art';
@@ -18,7 +18,7 @@ import { SegmentedControl } from '@/components/segmented-control';
 import { HuntCameraIcon } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Edge, Radius, Spacing } from '@/constants/theme';
+import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { Podium } from '@/features/leaderboard/podium';
 import { MyRankBar, RANK_ROW_HEIGHT, RankRow, UnrankedBar } from '@/features/leaderboard/rank-row';
 import { useTheme } from '@/hooks/use-theme';
@@ -103,7 +103,7 @@ export default function LeaderboardScreen() {
 
   return (
     <ThemedView style={styles.flex}>
-      <SafeAreaView edges={['top']} style={styles.flex}>
+      <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         <View style={styles.header}>
           <View style={[styles.titleRow, stackedHeader && styles.titleStack]}>
             {/* Shrinks so a long title never pushes the reset chip off-screen. */}
@@ -145,14 +145,14 @@ export default function LeaderboardScreen() {
           {() =>
             empty ? (
               scope === 'friends' ? (
-                <EmptyState
+                <ScreenState
                   art={<RaceFriendsArt />}
                   title={t('leaderboard.friendsEmptyTitle')}
                   hint={t('leaderboard.friendsEmptyHint')}
                   action={<Button title={t('leaderboard.findFriends')} icon="person-add" onPress={() => router.navigate('/friends')} />}
                 />
               ) : (
-                <EmptyState
+                <ScreenState
                   art={<FreshMonthArt />}
                   title={t('leaderboard.freshTitle')}
                   hint={t('leaderboard.freshHint')}
@@ -226,6 +226,12 @@ function LeaderboardSkeleton() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  // A phone-width column (content plus its side padding), centred on tablets, foldables and landscape.
+  page: {
+    width: '100%',
+    maxWidth: MaxContentWidth + 2 * Spacing.four,
+    alignSelf: 'center',
+  },
   header: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.two,

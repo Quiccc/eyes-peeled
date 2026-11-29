@@ -30,6 +30,7 @@ import {
   OPEN_TEXT_SPARE_SHARE,
   PAD_MAX,
   PAD_MIN,
+  TRAIL_MAX_HEIGHT,
   useTrailMetrics,
 } from '@/features/today/layout';
 import { usePressGuard } from '@/hooks/use-press-guard';
@@ -121,7 +122,7 @@ export function Trail({ words, locked, selectedId, onSelect, openingId, onHunt, 
     // The rows live in an absolute layer, so the trail's height comes only from the screen (or minHeight on short
     // screens), never from its own rows. Otherwise, inside the ScrollView, rows sized to the trail could grow the
     // trail, which would be measured bigger and grow the rows again: a ratchet that never shrinks back.
-    <View style={[styles.trail, { minHeight }]} onLayout={(e) => setTrailH(e.nativeEvent.layout.height)}>
+    <View style={[styles.trail, { minHeight, maxHeight: Math.max(minHeight, TRAIL_MAX_HEIGHT) }]} onLayout={(e) => setTrailH(e.nativeEvent.layout.height)}>
       <View style={StyleSheet.absoluteFill}>
       {trailH > 0 && words.map((word, i) => (
         <TrailStop
@@ -655,7 +656,7 @@ export function TrailSkeleton({ count, locked }: { count: number; locked: boolea
   if (locked) rows.push(metrics.locked + 2 * PAD_MIN);
 
   return (
-    <View style={styles.trail} accessibilityLabel={t('common.loading')}>
+    <View style={[styles.trail, { maxHeight: TRAIL_MAX_HEIGHT }]} accessibilityLabel={t('common.loading')}>
       {/* Like the trail: the first (open) row takes the spare height, the rest stay compact. */}
       {rows.map((h, i) => (
         <View key={i} style={[styles.row, { flexBasis: h, flexGrow: i === 0 ? 1 : 0 }]}>

@@ -26,9 +26,13 @@ function ShareFindSheet({ find, onClose }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth } = useWindowDimensions();
-  // Shrink the preview on narrow phones; the capture is unaffected (it renders the card at its own size).
-  const scale = Math.min(1, (screenWidth - Spacing.three * 4 - SHEET_BORDER * 2) / SHARE_CARD_WIDTH);
+  const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
+  // Shrink the preview to fit narrow or short windows (small phones, landscape, split-screen), so the buttons
+  // under it stay on screen. The capture is unaffected (it renders the card at its own size).
+  const widthFit = (screenWidth - Spacing.three * 4 - SHEET_BORDER * 2) / SHARE_CARD_WIDTH;
+  const heightFit =
+    (screenHeight - insets.top - insets.bottom - Spacing.three * 2 - sheetChrome(fontScale)) / SHARE_CARD_HEIGHT;
+  const scale = Math.max(MIN_PREVIEW_SCALE, Math.min(1, widthFit, heightFit));
   const sheetWidth = SHARE_CARD_WIDTH * scale + Spacing.three * 2 + SHEET_BORDER * 2;
   const cardRef = useRef<ComponentRef<typeof View>>(null);
   const [loadedUri, setLoadedUri] = useState<string | null>(null);
@@ -114,6 +118,20 @@ export function useShareFind() {
 }
 
 const SHEET_BORDER = 2;
+const SHEET_GAP = 14;
+/** Below this the preview is too small to be worth showing; the sheet would rather overflow a tiny window. */
+const MIN_PREVIEW_SCALE = 0.4;
+
+/**
+ * The sheet's height without the card: its padding and borders, the title (one subtitle line) and the two
+ * buttons (52px faces plus edge, growing with the system text size), with the gaps between them.
+ */
+function sheetChrome(fontScale: number) {
+  const fs = Math.min(Math.max(fontScale, 1), 2);
+  const title = Math.ceil(26 * fs);
+  const button = Math.ceil(52 * Math.max(1, fs * 0.85)) + Edge.button;
+  return Spacing.three * 2 + SHEET_BORDER + Edge.card + SHEET_GAP * 2 + title + button * 2 + Spacing.two;
+}
 
 const styles = StyleSheet.create({
   root: {
@@ -130,7 +148,7 @@ const styles = StyleSheet.create({
     borderWidth: SHEET_BORDER,
     borderBottomWidth: Edge.card,
     padding: Spacing.three,
-    gap: 14,
+    gap: SHEET_GAP,
   },
   title: {
     textAlign: 'center',
