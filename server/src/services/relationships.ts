@@ -6,6 +6,7 @@ import type { Ctx } from '../context';
 import { blocks, friendRequests, friendships, users, type UserRow } from '../db/schema';
 import { notFound } from '../lib/errors';
 import { existingId } from '../lib/validation';
+import { clearReactionsBetween } from './reactions';
 
 /** Who is friends with, has asked, or has blocked whom. The building blocks of everything social. */
 
@@ -98,9 +99,10 @@ export async function profileSubject(ctx: Ctx, viewer: UserRow, id: string): Pro
   return id === viewer.id ? viewer : visibleUser(ctx, viewer.id, id);
 }
 
-/** End a friendship and drop pending requests between the two, in either direction. */
+/** End a friendship and drop pending requests and reactions between the two, in either direction. */
 export async function unfriend(ctx: Ctx, a: string, b: string) {
   const p = pair(a, b);
+  await clearReactionsBetween(ctx, a, b);
   await ctx.db.delete(friendships).where(and(eq(friendships.userA, p.userA), eq(friendships.userB, p.userB)));
   await ctx.db.delete(friendRequests).where(requestBetween(a, b));
 }

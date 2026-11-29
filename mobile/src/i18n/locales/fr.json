@@ -438,5 +438,14 @@
     "sadTrophy": "Un trophée triste dont la prise est sortie du mur",
     "lookout": "La mascotte d'Eyes Peeled, la main en visière, regarde au loin",
     "sleepyClock": "Un réveil endormi"
+  },
+  "reactions": {
+    "fire": "Feu",
+    "eyes": "Yeux",
+    "laugh": "Rire",
+    "wow": "Waouh",
+    "clap": "Applaudissements",
+    "label": "{{name}}: {{n}}",
+    "failed": "Impossible d'enregistrer ta réaction"
   }
 }

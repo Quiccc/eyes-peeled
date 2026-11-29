@@ -56,6 +56,6 @@ export async function profileOf(ctx: Ctx, viewer: UserRow, subject: UserRow): Pr
       todayGame(ctx.clock),
     ),
     totalFinds,
-    today: isSelf || rel.status === 'friends' ? await todaysFinds(ctx, [subject.id]) : [],
+    today: isSelf || rel.status === 'friends' ? await todaysFinds(ctx, viewer.id, [subject.id]) : [],
   };
 }

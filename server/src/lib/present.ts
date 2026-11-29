@@ -1,4 +1,4 @@
-import type { Difficulty, FeedItem, Submission, User } from '@shared/types';
+import type { Difficulty, FeedItem, Reactions, Submission, User } from '@shared/types';
 
 import type { SubmissionRow, UserRow, WordTranslations } from '../db/schema';
 import { SUBMISSION_MESSAGES, translate } from '../i18n/messages';
@@ -48,6 +48,7 @@ export function toFeedItem(
   user: UserRow,
   word: WordRef & { difficulty: Difficulty },
   storage: Storage,
+  reactions: Reactions,
 ): FeedItem {
   return {
     submissionId: s.id,
@@ -59,5 +60,6 @@ export function toFeedItem(
     // Feed items are valid finds; only duplicates (always invalid) have no stored photo.
     imageUrl: storage.signedUrl(s.imageKey!),
     createdAt: s.receivedAt.toISOString(),
+    reactions,
   };
 }

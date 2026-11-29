@@ -383,5 +383,14 @@
     "sadTrophy": "플러그가 콘센트에서 빠진 슬픈 트로피",
     "lookout": "손으로 눈을 가리고 먼 곳을 바라보는 Eyes Peeled 마스코트",
     "sleepyClock": "졸린 알람 시계"
+  },
+  "reactions": {
+    "fire": "불꽃",
+    "eyes": "눈",
+    "laugh": "웃음",
+    "wow": "와우",
+    "clap": "박수",
+    "label": "{{name}}: {{n}}",
+    "failed": "반응을 저장하지 못했습니다"
   }
 }

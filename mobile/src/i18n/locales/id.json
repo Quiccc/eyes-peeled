@@ -383,5 +383,14 @@
     "sadTrophy": "Piala sedih yang stekernya lepas dari stopkontak",
     "lookout": "Maskot Eyes Peeled menaungi matanya dan memandang ke kejauhan",
     "sleepyClock": "Jam weker yang mengantuk"
+  },
+  "reactions": {
+    "fire": "Api",
+    "eyes": "Mata",
+    "laugh": "Tertawa",
+    "wow": "Wow",
+    "clap": "Tepuk tangan",
+    "label": "{{name}}: {{n}}",
+    "failed": "Reaksimu tidak bisa disimpan"
   }
 }

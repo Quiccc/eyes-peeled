@@ -383,5 +383,14 @@
     "sadTrophy": "コンセントからプラグが抜けた悲しげなトロフィー",
     "lookout": "手をかざして遠くを見つめる Eyes Peeled のマスコット",
     "sleepyClock": "眠そうな目覚まし時計"
+  },
+  "reactions": {
+    "fire": "ファイヤー",
+    "eyes": "目",
+    "laugh": "笑い",
+    "wow": "びっくり",
+    "clap": "拍手",
+    "label": "{{name}}: {{n}}",
+    "failed": "リアクションを保存できませんでした"
   }
 }

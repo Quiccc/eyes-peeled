@@ -437,5 +437,14 @@
     "sadTrophy": "Um troféu triste com o plugue fora da tomada",
     "lookout": "O mascote do Eyes Peeled protegendo o olho com a mão e olhando ao longe",
     "sleepyClock": "Um despertador sonolento"
+  },
+  "reactions": {
+    "fire": "Fogo",
+    "eyes": "Olhos",
+    "laugh": "Risada",
+    "wow": "Uau",
+    "clap": "Aplausos",
+    "label": "{{name}}: {{n}}",
+    "failed": "Não foi possível salvar sua reação"
   }
 }

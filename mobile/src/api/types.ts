@@ -122,6 +122,15 @@ export type Leaderboard = {
   nextCursor: string | null;
 };
 
+/** The emoji a friend can react to a find with. The app maps each key to its emoji. */
+export type ReactionKind = 'fire' | 'eyes' | 'laugh' | 'wow' | 'clap';
+
+/** Reactions on one find: how many of each kind, and the caller's own (null if none). */
+export type Reactions = {
+  counts: Partial<Record<ReactionKind, number>>;
+  mine: ReactionKind | null;
+};
+
 export type FeedItem = {
   submissionId: string;
   user: User;
@@ -131,6 +140,7 @@ export type FeedItem = {
   rank: number | null;
   imageUrl: string;
   createdAt: string;
+  reactions: Reactions;
 };
 
 export type FriendStatus = 'none' | 'friends' | 'outgoing' | 'incoming' | 'blocked';
