@@ -33,7 +33,9 @@ export function meRoutes(ctx: Ctx) {
   });
 
   r.put('/me/push-token', auth, async (req, res) => {
-    const body = z.object({ token: z.string().max(300), platform: z.enum(['ios', 'android']) }).parse(req.body);
+    const body = z
+      .object({ token: z.string().max(300), platform: z.enum(['ios', 'android']), timeZone: z.string().max(64).optional() })
+      .parse(req.body);
     await registerToken(ctx, me(req), body, localeOf(res));
     res.status(204).end();
   });
@@ -50,7 +52,14 @@ export function meRoutes(ctx: Ctx) {
 
   r.patch('/me/notifications', auth, async (req, res) => {
     const patch = z
-      .object({ daily: z.boolean(), friendRequests: z.boolean(), leaderboard: z.boolean(), reactions: z.boolean() })
+      .object({
+        daily: z.boolean(),
+        friendRequests: z.boolean(),
+        leaderboard: z.boolean(),
+        reactions: z.boolean(),
+        streak: z.boolean(),
+        friendActivity: z.boolean(),
+      })
       .partial()
       .strict()
       .parse(req.body);

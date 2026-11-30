@@ -203,8 +203,8 @@ export type ApiErrorBody = {
   message: string;
 };
 
-/** PUT /me/push-token: the Expo push token of this device. */
-export type PushTokenRequest = { token: string; platform: 'ios' | 'android' };
+/** PUT /me/push-token: the Expo push token of this device, and its IANA time zone (e.g. `Europe/Istanbul`). */
+export type PushTokenRequest = { token: string; platform: 'ios' | 'android'; timeZone?: string };
 
 /** Which push notifications the player gets (all on by default). */
 export type NotificationPrefs = {
@@ -212,8 +212,12 @@ export type NotificationPrefs = {
   daily: boolean;
   /** Friend requests, and when someone accepts yours */
   friendRequests: boolean;
-  /** A friend moved ahead of you on the friends board */
+  /** A friend moved ahead of you on the friends board, and your friends-board result when a month ends */
   leaderboard: boolean;
   /** A friend reacted to your find */
   reactions: boolean;
+  /** Your streak ends soon and you haven't found anything today */
+  streak: boolean;
+  /** A friend found all of today's words */
+  friendActivity: boolean;
 };

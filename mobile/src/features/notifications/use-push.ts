@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import { type Href, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { invalidateSocial } from '@/api/queries';
@@ -27,7 +28,14 @@ export function usePushNotifications(ready: boolean) {
   const pending = useRef<string | null>(null);
 
   useEffect(() => {
-    if (ready) void registerForPush();
+    if (!ready) return;
+    void registerForPush();
+    // Permission can also be granted outside the app (Android's own prompt, the phone's settings): register again
+    // whenever the app comes back, so such a device doesn't wait for the next launch. It's one small request.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void registerForPush();
+    });
+    return () => sub.remove();
   }, [ready, i18n.language]);
 
   useEffect(() => {

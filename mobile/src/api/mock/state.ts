@@ -27,7 +27,14 @@ export const state = {
   resetAt: resetEverySec ? Date.now() + resetEverySec * 1000 : (firstDay + 1) * DAY_MS + DAY_OFFSET_MS,
 
   mySubmissions: [] as Submission[],
-  notificationPrefs: { daily: true, friendRequests: true, leaderboard: true, reactions: true } as NotificationPrefs,
+  notificationPrefs: {
+    daily: true,
+    friendRequests: true,
+    leaderboard: true,
+    reactions: true,
+    streak: true,
+    friendActivity: true,
+  } as NotificationPrefs,
   /** submissionId -> the signed-in player's reaction to that friend's find */
   myReactions: new Map<string, ReactionKind>(),
   monthPoints: 0,
