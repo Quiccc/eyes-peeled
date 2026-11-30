@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Daily, NotificationPrefs } from '@shared/types';
 
 import { checkReceipts, sendDailyPush } from '../src/services/push';
+import { sendMonthlyResults, sendStreakReminders, streakReminderAt } from '../src/services/push-jobs';
 import { jpeg, startTestServer, type TestServer } from './helpers';
 
 let t: TestServer;
@@ -16,14 +17,14 @@ type Player = Awaited<ReturnType<TestServer['signIn']>>;
 const token = (name: string) => `ExponentPushToken[${name}]`;
 
 /** Sign in and register a device named after the player. */
-async function withDevice(name: string, locale = 'en') {
+async function withDevice(name: string, locale = 'en', timeZone?: string) {
   const p = await t.signIn(name);
   const res = await t
     .http()
     .put('/me/push-token')
     .set(p.auth)
     .set('Accept-Language', locale)
-    .send({ token: token(name), platform: 'android' });
+    .send({ token: token(name), platform: 'android', timeZone });
   expect(res.status).toBe(204);
   return p;
 }
@@ -70,6 +71,8 @@ describe('push tokens and settings', () => {
       friendRequests: true,
       leaderboard: true,
       reactions: true,
+      streak: true,
+      friendActivity: true,
     } satisfies NotificationPrefs);
     const res = await t.http().patch('/me/notifications').set(a.auth).send({ reactions: false });
     expect(res.body).toMatchObject({ daily: true, reactions: false });
@@ -123,6 +126,21 @@ describe('game pushes', () => {
     expect(await sentTo('cara', '/leaderboard')).toHaveLength(1);
   });
 
+  it('tells friends when you find all of today’s words, once', async () => {
+    const a = await t.signIn('alex');
+    const b = await withDevice('bob');
+    const c = await withDevice('cara');
+    await befriend(a, b);
+    await befriend(a, c);
+    await t.http().patch('/me/notifications').set(c.auth).send({ friendActivity: false });
+    await find(a, 0);
+    await find(a, 1);
+    expect(await sentTo('bob', `/user/${a.id}`)).toHaveLength(0);
+    await find(a, 2);
+    expect((await sentTo('bob', `/user/${a.id}`)).map((m) => m.title)).toEqual(['@alex finished today’s hunt 🎯']);
+    expect(await sentTo('cara', `/user/${a.id}`)).toHaveLength(0);
+  });
+
   it('tells the owner about a new reaction, but not a changed one', async () => {
     const a = await withDevice('alex');
     const b = await t.signIn('bob');
@@ -172,5 +190,75 @@ describe('daily push and receipts', () => {
     await t.http().post('/friends/requests').set(d.auth).send({ userId: b.id });
     expect(await sentTo('alex')).toHaveLength(1);
     expect(await sentTo('bob')).toHaveLength(1);
+  });
+});
+
+describe('streak reminders', () => {
+  const dayEnd = new Date('2026-11-16T12:00:00Z');
+
+  it('come 3 hours before the reset, or at 21:00 local when that is night', () => {
+    expect(streakReminderAt(dayEnd, null).toISOString()).toBe('2026-11-16T09:00:00.000Z');
+    expect(streakReminderAt(dayEnd, 'Asia/Tokyo').toISOString()).toBe('2026-11-16T09:00:00.000Z'); // 18:00
+    expect(streakReminderAt(dayEnd, 'America/New_York').toISOString()).toBe('2026-11-16T02:00:00.000Z'); // 21:00
+    expect(streakReminderAt(dayEnd, 'Pacific/Honolulu').toISOString()).toBe('2026-11-16T07:00:00.000Z'); // 21:00
+    expect(streakReminderAt(dayEnd, 'Asia/Kolkata').toISOString()).toBe('2026-11-16T09:00:00.000Z'); // 14:30
+  });
+
+  it('go to players with a streak of 2+ days and nothing found today, once', async () => {
+    const a = await withDevice('alex', 'en', 'Europe/Istanbul');
+    const b = await withDevice('bob', 'en', 'America/New_York');
+    const c = await withDevice('cara'); // only played yesterday
+    const d = await withDevice('dan'); // already played today
+    t.setNow('2026-11-13T18:00:00Z');
+    await find(a);
+    await find(b);
+    await find(d);
+    t.setNow('2026-11-14T18:00:00Z');
+    for (const p of [a, b, c, d]) await find(p);
+    t.setNow('2026-11-15T18:00:00Z');
+    await find(d);
+
+    t.setNow('2026-11-16T01:59:00Z');
+    expect(await sendStreakReminders(t.ctx)).toBe(0);
+    t.setNow('2026-11-16T02:00:00Z'); // 21:00 in New York
+    expect(await sendStreakReminders(t.ctx)).toBe(1);
+    t.setNow('2026-11-16T09:00:00Z'); // 12:00 in Istanbul, 3 hours before the reset
+    expect(await sendStreakReminders(t.ctx)).toBe(1);
+    expect(await sendStreakReminders(t.ctx)).toBe(0);
+
+    expect((await sentTo('alex', '/')).map((m) => m.title)).toEqual(['Keep your 2-day streak 🔥']);
+    expect(await sentTo('bob', '/')).toHaveLength(1);
+    expect(await sentTo('cara', '/')).toHaveLength(0);
+    expect(await sentTo('dan', '/')).toHaveLength(0);
+  });
+});
+
+describe('monthly results', () => {
+  it('tell each player with friends and points where they finished, once', async () => {
+    const a = await withDevice('alex');
+    const b = await withDevice('bob', 'de');
+    const c = await withDevice('cara'); // a friend without points
+    const d = await withDevice('dan'); // points but no friends
+    await befriend(a, b);
+    await befriend(a, c);
+    await find(a, 2);
+    await find(b, 0);
+    await find(d, 0);
+
+    t.setNow('2026-12-01T12:30:00Z'); // too soon after the reset
+    expect(await sendMonthlyResults(t.ctx)).toBe(0);
+    t.setNow('2026-12-01T13:00:00Z');
+    expect(await sendMonthlyResults(t.ctx)).toBe(2);
+    t.setNow('2026-12-01T13:05:00Z');
+    expect(await sendMonthlyResults(t.ctx)).toBe(0);
+
+    expect((await sentTo('alex', '/leaderboard')).map((m) => m.body)).toEqual([
+      'You finished #1 of 3 among your friends. Can you defend your crown?',
+    ]);
+    expect((await sentTo('bob', '/leaderboard')).map((m) => m.body)).toEqual([
+      'Platz 2 von 2 unter deinen Freunden. Ein neuer Monat hat begonnen!',
+    ]);
+    expect(await sentTo('cara', '/leaderboard')).toHaveLength(0);
+    expect(await sentTo('dan', '/leaderboard')).toHaveLength(0);
   });
 });

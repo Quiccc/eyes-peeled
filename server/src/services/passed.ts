@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 
 import type { Ctx } from '../context';
-import { submissions, users } from '../db/schema';
+import { dailyWords, submissions, users } from '../db/schema';
 import { todayGame } from '../lib/time';
 import { monthTotals } from './leaderboard';
 import { notifyLater } from './push';
@@ -37,4 +37,38 @@ export async function notifyPassed(ctx: Ctx, passerId: string, submissionId: str
     params: { name: `@${passer.username}` },
     url: '/leaderboard',
   });
+}
+
+/**
+ * After a valid find: if it was the player's last open word of today (the premium word doesn't count, so
+ * everyone can finish), tell their friends. Once per player per day.
+ */
+export async function notifyAllFound(ctx: Ctx, userId: string, date: string): Promise<void> {
+  if (date !== todayGame(ctx.clock)) return;
+  const [words, found, [player]] = await Promise.all([
+    ctx.db
+      .select({ id: dailyWords.id })
+      .from(dailyWords)
+      .where(and(eq(dailyWords.date, date), ne(dailyWords.difficulty, 'expert'))),
+    ctx.db
+      .select({ id: dailyWords.id })
+      .from(submissions)
+      .innerJoin(dailyWords, eq(dailyWords.id, submissions.dailyWordId))
+      .where(
+        and(
+          eq(submissions.userId, userId),
+          eq(submissions.status, 'valid'),
+          eq(dailyWords.date, date),
+          ne(dailyWords.difficulty, 'expert'),
+        ),
+      ),
+    ctx.db.select({ username: users.username }).from(users).where(eq(users.id, userId)),
+  ]);
+  if (!words.length || found.length < words.length || !player?.username) return;
+  const [friends, blocked] = await Promise.all([friendIds(ctx, userId), blockedIds(ctx, userId)]);
+  notifyLater(
+    ctx,
+    friends.filter((id) => !blocked.has(id)),
+    { kind: 'friend_done', key: `${userId}:${date}`, params: { name: `@${player.username}` }, url: `/user/${userId}` },
+  );
 }

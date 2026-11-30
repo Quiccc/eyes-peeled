@@ -212,6 +212,8 @@ export const pushTokens = pgTable(
     platform: text('platform', { enum: ['ios', 'android'] }).notNull(),
     /** The app's language when the token was registered; notifications are written in it. */
     locale: text('locale').notNull(),
+    /** The device's IANA time zone, so reminders don't arrive at night. Null from app versions that don't send it. */
+    timeZone: text('time_zone'),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('push_tokens_user_idx').on(t.userId)],
@@ -226,6 +228,8 @@ export const notificationPrefs = pgTable('notification_prefs', {
   friendRequests: boolean('friend_requests').notNull().default(true),
   leaderboard: boolean('leaderboard').notNull().default(true),
   reactions: boolean('reactions').notNull().default(true),
+  streak: boolean('streak').notNull().default(true),
+  friendActivity: boolean('friend_activity').notNull().default(true),
 });
 
 /**
