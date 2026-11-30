@@ -184,7 +184,6 @@
     "loadError": "Tidak dapat memuat papan peringkat",
     "friendsEmptyTitle": "Berlomba dengan temanmu",
     "friendsEmptyHint": "Tambahkan teman untuk melihat posisimu dibanding mereka setiap bulan.",
-    "findFriends": "Cari teman",
     "freshTitle": "Bulan baru!",
     "freshHint": "Belum ada yang mencetak poin. Temukan kata dan rebut posisi teratas.",
     "startHunting": "Mulai berburu",
@@ -218,6 +217,9 @@
     "blockFailed": "Gagal memblokir",
     "unblockFailed": "Tidak dapat membuka blokir",
     "reportPhoto": "Laporkan foto",
+    "reportWrongResult": "Laporkan hasil yang salah",
+    "wrongResultTitle": "Laporkan hasil yang salah?",
+    "wrongResultBody": "Kami akan memeriksa foto ini dengan kata itu secara manual. Poinmu tidak berubah kecuali kami memperbaikinya.",
     "reportUser": "Laporkan pengguna",
     "unblockUser": "Buka blokir pengguna",
     "blockUser": "Blokir pengguna"
@@ -275,6 +277,7 @@
     "notQuite": "Belum tepat",
     "notSpotted": "Kami tidak menemukan \"{{word}}\" di foto ini. Dekatkan kamera dan pastikan fotonya fokus.",
     "adFirst": "Iklan singkat diputar dulu",
+    "wrongResult": "Hasil salah? Laporkan",
     "giveUp": "Menyerah dulu"
   },
   "tabs": {
@@ -332,8 +335,6 @@
     "updateFailed": "Tidak dapat memperbarui fotomu",
     "removeFailed": "Tidak dapat menghapus fotomu",
     "chooseFromLibrary": "Pilih dari galeri",
-    "title": "Foto profil",
-    "change": "Ganti foto",
     "remove": "Hapus foto"
   },
   "trail": {

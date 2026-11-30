@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Alert } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import { invalidateSocial } from '@/api/queries';
+import { dialog } from '@/components/dialog';
 import { maybeAskForPush } from '@/features/notifications/push';
 import type { UserProfile } from '@/api/types';
 import { t } from '@/i18n';
@@ -14,7 +14,7 @@ export function useRespondFriendRequest() {
   return useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'accept' | 'decline' }) => api.respondFriendRequest(id, action),
     onSuccess: () => invalidateSocial(queryClient),
-    onError: (e) => Alert.alert(t('errors.somethingWrong'), errorMessage(e)),
+    onError: (e) => dialog.alert(t('errors.somethingWrong'), errorMessage(e)),
   });
 }
 
@@ -28,7 +28,7 @@ export function useSendFriendRequest() {
       // So they hear when it's accepted.
       void maybeAskForPush('friend');
     },
-    onError: (e) => Alert.alert(t('friends.sendFailed'), errorMessage(e)),
+    onError: (e) => dialog.alert(t('friends.sendFailed'), errorMessage(e)),
   });
 }
 
@@ -38,7 +38,7 @@ export function useRemoveFriend() {
   return useMutation({
     mutationFn: (userId: string) => api.removeFriend(userId),
     onSuccess: () => invalidateSocial(queryClient),
-    onError: (e) => Alert.alert(t('errors.somethingWrong'), errorMessage(e)),
+    onError: (e) => dialog.alert(t('errors.somethingWrong'), errorMessage(e)),
   });
 }
 
@@ -48,7 +48,7 @@ export function useUnblockUser() {
   return useMutation({
     mutationFn: (userId: string) => api.unblockUser(userId),
     onSuccess: () => invalidateSocial(queryClient),
-    onError: (e) => Alert.alert(t('safety.unblockFailed'), errorMessage(e)),
+    onError: (e) => dialog.alert(t('safety.unblockFailed'), errorMessage(e)),
   });
 }
 
@@ -68,6 +68,6 @@ export function useFriendAction() {
       }
     },
     onSuccess: () => invalidateSocial(queryClient),
-    onError: (e) => Alert.alert(t('errors.somethingWrong'), errorMessage(e)),
+    onError: (e) => dialog.alert(t('errors.somethingWrong'), errorMessage(e)),
   });
 }

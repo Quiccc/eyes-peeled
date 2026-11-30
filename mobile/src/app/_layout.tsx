@@ -9,6 +9,7 @@ import { useColorScheme } from 'react-native';
 import { initAds, setAdsEnabled } from '@/ads/ads';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { AnimatedSplash } from '@/components/animated-splash';
+import { DialogHost } from '@/components/dialog';
 import { ThemeTransitionOverlay } from '@/components/theme-transition';
 import { usePushNotifications } from '@/features/notifications/use-push';
 import { takePendingInvite } from '@/features/social/pending-invite';
@@ -31,6 +32,7 @@ export default function RootLayout() {
           <RootNavigator />
           <ThemeTransitionOverlay />
           <LaunchSplash />
+          <DialogHost />
         </ThemeProvider>
       </AuthProvider>
     </QueryClientProvider>

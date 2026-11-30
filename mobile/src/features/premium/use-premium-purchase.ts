@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Alert } from 'react-native';
 
 import type { User } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
+import { dialog } from '@/components/dialog';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { t } from '@/i18n';
 import { queryKeys } from '@/lib/query-client';
@@ -21,7 +21,7 @@ export function usePremiumPurchase({ onPremium }: { onPremium: () => void }) {
     updateUser(updated);
     await queryClient.invalidateQueries({ queryKey: queryKeys.daily });
     if (updated.isPremium) onPremium();
-    else Alert.alert(t('premium.nothingToRestoreTitle'), t('premium.nothingToRestoreBody'));
+    else dialog.alert(t('premium.nothingToRestoreTitle'), t('premium.nothingToRestoreBody'));
   };
 
   const buy = (offer: PremiumOffer) =>

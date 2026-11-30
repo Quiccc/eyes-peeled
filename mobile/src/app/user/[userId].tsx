@@ -1,14 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { invalidateSocial, useUserProfile } from '@/api/queries';
 import type { FeedItem, UserProfile } from '@/api/types';
-import { ActionSheet, type ActionSheetItem } from '@/components/action-sheet';
+import type { ActionSheetItem } from '@/components/action-sheet';
 import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FindTile } from '@/components/find-tile';
 import { Icon, type IconName } from '@/components/icon';
@@ -33,7 +33,6 @@ export default function UserProfileScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const profile = useUserProfile(userId);
-  const [menuOpen, setMenuOpen] = useState(false);
   const p = profile.data;
 
   const refresh = () => invalidateSocial(queryClient);
@@ -46,10 +45,10 @@ export default function UserProfileScreen() {
     }
     items.push(
       p.friendStatus === 'blocked'
-        ? { label: t('safety.unblockName', { name }), icon: 'no-ads', onPress: () => startUnblock(p.user, refresh) }
+        ? { label: t('safety.unblockName', { name }), icon: 'unblock', onPress: () => startUnblock(p.user, refresh) }
         : {
             label: t('safety.blockName', { name }),
-            icon: 'no-ads',
+            icon: 'block',
             destructive: true,
             onPress: () =>
               startBlock(p.user, () => {
@@ -64,7 +63,7 @@ export default function UserProfileScreen() {
 
   const action = useFriendAction();
   const confirmRemove = (p: UserProfile) =>
-    Alert.alert(t('user.removeTitle', { name: fmt.displayName(p.user) }), undefined, [
+    dialog.alert(t('user.removeTitle', { name: fmt.displayName(p.user) }), undefined, [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('user.remove'), style: 'destructive', onPress: () => action.mutate(p) },
     ]);
@@ -76,7 +75,7 @@ export default function UserProfileScreen() {
         <View style={styles.header}>
           <HeaderButton icon="chevron-left" label={t('common.back')} size={24} onPress={() => router.back()} />
           {p ? (
-            <HeaderButton icon="more" label={t('user.moreOptions')} size={22} onPress={() => setMenuOpen(true)} />
+            <HeaderButton icon="more" label={t('user.moreOptions')} size={22} onPress={() => p && dialog.menu({ title: fmt.displayName(p.user), items: menuItems(p) })} />
           ) : (
             <View style={styles.headerButton} />
           )}
@@ -121,15 +120,6 @@ export default function UserProfileScreen() {
             </ScrollView>
           )}
         </QueryState>
-
-        {p && (
-          <ActionSheet
-            visible={menuOpen}
-            title={t('safety.optionsFor', { name: fmt.displayName(p.user) })}
-            items={menuItems(p)}
-            onClose={() => setMenuOpen(false)}
-          />
-        )}
       </SafeAreaView>
     </ThemedView>
   );

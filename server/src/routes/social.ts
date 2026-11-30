@@ -88,6 +88,7 @@ export function socialRoutes(ctx: Ctx) {
       .object({ submissionId: z.uuid().optional(), userId: z.uuid().optional(), reason: z.enum(reportReasons) })
       .parse(req.body);
     if (!body.submissionId && !body.userId) throw badRequest('Say what you are reporting.');
+    if (body.reason === 'wrong_result' && !body.submissionId) throw badRequest('Say which photo got the wrong result.');
     await fileReport(ctx, me(req), body);
     res.status(204).end();
   });

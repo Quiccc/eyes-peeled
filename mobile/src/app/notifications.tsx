@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, AppState, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, AppState, Linking, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import type { NotificationPrefs } from '@/api/types';
 import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { QueryState } from '@/components/query-state';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -43,7 +44,7 @@ export default function NotificationsScreen() {
     onSuccess: (next) => queryClient.setQueryData(queryKeys.notificationPrefs, next),
     onError: (e, _patch, before) => {
       if (before) queryClient.setQueryData(queryKeys.notificationPrefs, before);
-      Alert.alert(t('errors.somethingWrong'), errorMessage(e));
+      dialog.alert(t('errors.somethingWrong'), errorMessage(e));
     },
   });
 

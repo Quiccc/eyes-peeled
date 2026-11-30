@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import {
 } from '@/features/hunt/hunt-layout';
 import { ScoreCard } from '@/features/hunt/score-card';
 import { maybeAskForPush } from '@/features/notifications/push';
+import { reportWrongResult } from '@/features/safety/safety-menu';
 import type { HuntPhase } from '@/features/hunt/use-hunt-session';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
@@ -51,6 +52,8 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
   const rejected = submission !== null && !valid;
   const failed = phase.kind === 'error';
   const checking = phase.kind === 'analyzing';
+  // Which rejected photo was reported, so the link goes away for it (and comes back for the next try).
+  const [reportedId, setReportedId] = useState<string | null>(null);
 
   // A find is a good moment to offer notifications (after the celebration has played).
   useEffect(() => {
@@ -127,18 +130,15 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
                   iconAfter
                   onPress={() => onNext(next)}
                 />
-                <View style={styles.row}>
-                  {previewUri ? (
-                    <Button
-                      title={t('share.share')}
-                      variant="secondary"
-                      iconNode={<ShareIcon />}
-                      style={styles.shareInRow}
-                      onPress={() => onShare(submission, previewUri)}
-                    />
-                  ) : null}
-                  <Button title={t('common.done')} variant="ghost" style={styles.doneInRow} onPress={onClose} />
-                </View>
+                {previewUri ? (
+                  <Button
+                    title={t('share.share')}
+                    variant="secondary"
+                    iconNode={<ShareIcon />}
+                    onPress={() => onShare(submission, previewUri)}
+                  />
+                ) : null}
+                <Button title={t('common.done')} variant="ghost" onPress={onClose} />
               </>
             ) : (
               <>
@@ -177,6 +177,14 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
               </ThemedText>
             )}
             <Button title={t('hunt.giveUp')} variant="ghost" onPress={onClose} />
+            {rejected && submission && reportedId !== submission.id && (
+              <Button
+                title={t('hunt.wrongResult')}
+                variant="ghost"
+                size="small"
+                onPress={() => reportWrongResult(submission.id, () => setReportedId(submission.id))}
+              />
+            )}
           </HuntActions>
         </>
       )}
@@ -185,16 +193,6 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  shareInRow: {
-    flex: 1.4,
-  },
-  doneInRow: {
-    flex: 1,
-  },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

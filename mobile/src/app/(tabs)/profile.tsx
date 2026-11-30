@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { showAdPrivacyOptions, useAdPrivacyOptionsRequired } from '@/ads/ads';
@@ -10,6 +10,7 @@ import { useMyProfile } from '@/api/queries';
 import { useAuth } from '@/auth/auth-provider';
 import { SignInCancelled } from '@/auth/social-sign-in';
 import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
 import { FeedCard, FeedCardSkeleton } from '@/components/feed-card';
 import { CrashedPlaneArt } from '@/components/illustrations/friends-art';
@@ -35,6 +36,7 @@ import { NoFindsCard } from '@/features/profile/no-finds-card';
 import { useAvatarPicker } from '@/features/profile/use-avatar-picker';
 import { PremiumStatusCard } from '@/features/premium/premium-status-card';
 import { usePremiumPurchase } from '@/features/premium/use-premium-purchase';
+import { reportWrongResult } from '@/features/safety/safety-menu';
 import { useShareFind } from '@/features/share/share-find-sheet';
 import { fromFeedItem } from '@/features/share/types';
 import { useAsyncAction } from '@/hooks/use-async-action';
@@ -68,7 +70,7 @@ export default function ProfileScreen() {
   }));
   const { share, sheet: shareSheet } = useShareFind();
   const premium = usePremiumPurchase({
-    onPremium: () => Alert.alert(t('premium.restoredTitle'), t('premium.restoredBody')),
+    onPremium: () => dialog.alert(t('premium.restoredTitle'), t('premium.restoredBody')),
   });
   const deletion = useAsyncAction<'delete'>();
   const avatar = useAvatarPicker();
@@ -76,7 +78,7 @@ export default function ProfileScreen() {
   const privacyOptionsRequired = useAdPrivacyOptionsRequired();
 
   const confirmDelete = () =>
-    Alert.alert(
+    dialog.alert(
       t('profile.deleteTitle'),
       t('profile.deleteBody'),
       [
@@ -155,7 +157,24 @@ export default function ProfileScreen() {
               {finds && finds.length > 0 ? (
                 <View style={[styles.finds, fill]}>
                   {finds.map((item) => (
-                    <FeedCard key={item.submissionId} item={item} hideAuthor onShare={() => share(fromFeedItem(item))} />
+                    <FeedCard
+                      key={item.submissionId}
+                      item={item}
+                      hideAuthor
+                      onShare={() => share(fromFeedItem(item))}
+                      onMore={() =>
+                        dialog.menu({
+                          title: fmt.displayWord(item.word),
+                          items: [
+                            {
+                              label: t('safety.reportWrongResult'),
+                              icon: 'flag',
+                              onPress: () => reportWrongResult(item.submissionId),
+                            },
+                          ],
+                        })
+                      }
+                    />
                   ))}
                 </View>
               ) : finds ? (

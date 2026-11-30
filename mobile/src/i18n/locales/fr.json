@@ -203,7 +203,6 @@
     "loadError": "Impossible de charger le classement",
     "friendsEmptyTitle": "Défie tes amis",
     "friendsEmptyHint": "Ajoute des amis pour voir où tu te situes face à eux chaque mois.",
-    "findFriends": "Trouver des amis",
     "freshTitle": "Un nouveau mois !",
     "freshHint": "Personne n'a encore marqué. Trouve un mot et prends la première place.",
     "startHunting": "Commencer la chasse",
@@ -245,6 +244,9 @@
     "blockFailed": "Échec du blocage",
     "unblockFailed": "Impossible de débloquer",
     "reportPhoto": "Signaler la photo",
+    "reportWrongResult": "Signaler un résultat erroné",
+    "wrongResultTitle": "Signaler un résultat erroné ?",
+    "wrongResultBody": "Nous vérifierons cette photo avec le mot à la main. Tes points ne changent que si nous corrigeons.",
     "reportUser": "Signaler l'utilisateur",
     "unblockUser": "Débloquer l'utilisateur",
     "blockUser": "Bloquer l'utilisateur"
@@ -304,6 +306,7 @@
     "notQuite": "Pas tout à fait",
     "notSpotted": "Nous n’avons pas repéré « {{word}} » sur cette photo. Rapproche-toi et vérifie que c’est net.",
     "adFirst": "Une courte pub passe d'abord",
+    "wrongResult": "Résultat erroné ? Signale-le",
     "giveUp": "Abandonner pour le moment"
   },
   "tabs": {
@@ -373,8 +376,6 @@
     "updateFailed": "Impossible de mettre à jour ta photo",
     "removeFailed": "Impossible de retirer ta photo",
     "chooseFromLibrary": "Choisir dans la galerie",
-    "title": "Photo de profil",
-    "change": "Changer la photo",
     "remove": "Retirer la photo"
   },
   "trail": {

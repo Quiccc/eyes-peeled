@@ -1,11 +1,12 @@
 import * as Sharing from 'expo-sharing';
 import { useRef, useState, type ComponentRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 
 import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { ShareIcon } from '@/components/hunt-icons';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, Spacing } from '@/constants/theme';
@@ -45,7 +46,7 @@ function ShareFindSheet({ find, onClose }: Props) {
     let uri: string | null = null;
     try {
       if (!(await Sharing.isAvailableAsync())) {
-        Alert.alert(t('share.unavailableTitle'), t('share.unavailableBody'));
+        dialog.alert(t('share.unavailableTitle'), t('share.unavailableBody'));
         return;
       }
       // PNG keeps the card's rounded corners transparent.
@@ -55,7 +56,7 @@ function ShareFindSheet({ find, onClose }: Props) {
       await Sharing.shareAsync(fileUri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: t('share.shareYourFind') });
       onClose();
     } catch (e) {
-      Alert.alert(t('share.failed'), fmt.errorMessage(e));
+      dialog.alert(t('share.failed'), fmt.errorMessage(e));
     } finally {
       if (uri) releaseCapture(uri);
       setSharing(false);

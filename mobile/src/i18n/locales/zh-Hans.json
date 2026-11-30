@@ -184,7 +184,6 @@
     "loadError": "无法加载排行榜",
     "friendsEmptyTitle": "和好友比一比",
     "friendsEmptyHint": "添加好友，每月看看你和他们的排名。",
-    "findFriends": "查找好友",
     "freshTitle": "新的一个月！",
     "freshHint": "还没有人得分。找到一个词，拿下第一名。",
     "startHunting": "开始寻宝",
@@ -218,6 +217,9 @@
     "blockFailed": "屏蔽失败",
     "unblockFailed": "无法解除屏蔽",
     "reportPhoto": "举报照片",
+    "reportWrongResult": "报告判定错误",
+    "wrongResultTitle": "报告判定错误？",
+    "wrongResultBody": "我们会人工核对这张照片和词语。除非我们更正，你的积分不会变化。",
     "reportUser": "举报用户",
     "unblockUser": "解除屏蔽用户",
     "blockUser": "屏蔽用户"
@@ -275,6 +277,7 @@
     "notQuite": "差一点",
     "notSpotted": "这张照片里没有发现「{{word}}」。请靠近一些，并确保对焦清晰。",
     "adFirst": "会先播放一段短广告",
+    "wrongResult": "判定有误？报告一下",
     "giveUp": "暂时放弃"
   },
   "tabs": {
@@ -332,8 +335,6 @@
     "updateFailed": "无法更新你的头像",
     "removeFailed": "无法移除你的头像",
     "chooseFromLibrary": "从相册选择",
-    "title": "头像",
-    "change": "更换头像",
     "remove": "移除头像"
   },
   "trail": {

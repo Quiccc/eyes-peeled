@@ -203,7 +203,6 @@
     "loadError": "Impossibile caricare la classifica",
     "friendsEmptyTitle": "Sfida i tuoi amici",
     "friendsEmptyHint": "Aggiungi amici per vedere come te la cavi contro di loro ogni mese.",
-    "findFriends": "Trova amici",
     "freshTitle": "Un mese nuovo!",
     "freshHint": "Nessuno ha ancora fatto punti. Trova una parola e prenditi il primo posto.",
     "startHunting": "Inizia a cacciare",
@@ -245,6 +244,9 @@
     "blockFailed": "Blocco non riuscito",
     "unblockFailed": "Impossibile sbloccare",
     "reportPhoto": "Segnala foto",
+    "reportWrongResult": "Segnala risultato errato",
+    "wrongResultTitle": "Segnalare un risultato errato?",
+    "wrongResultBody": "Controlleremo questa foto con la parola a mano. I tuoi punti non cambiano a meno che non lo correggiamo.",
     "reportUser": "Segnala utente",
     "unblockUser": "Sblocca utente",
     "blockUser": "Blocca utente"
@@ -304,6 +306,7 @@
     "notQuite": "Non proprio",
     "notSpotted": "Non abbiamo trovato \"{{word}}\" in questa foto. Avvicinati e assicurati che sia a fuoco.",
     "adFirst": "Prima parte una breve pubblicità",
+    "wrongResult": "Risultato errato? Segnalalo",
     "giveUp": "Lascia perdere per ora"
   },
   "tabs": {
@@ -373,8 +376,6 @@
     "updateFailed": "Impossibile aggiornare la tua foto",
     "removeFailed": "Impossibile rimuovere la tua foto",
     "chooseFromLibrary": "Scegli dalla libreria",
-    "title": "Foto profilo",
-    "change": "Cambia foto",
     "remove": "Rimuovi foto"
   },
   "trail": {

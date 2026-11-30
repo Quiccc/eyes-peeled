@@ -1,13 +1,13 @@
-import { Alert } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import type { ReportReason, User } from '@/api/types';
+import { dialog } from '@/components/dialog';
 import { t } from '@/i18n';
 import { displayName, errorMessage } from '@/lib/format';
 
 /** Ask before unblocking; `onConfirm` does the unblock (e.g. a useUnblockUser() mutation). */
 export function confirmUnblock(user: User, onConfirm: () => void) {
-  Alert.alert(t('safety.unblockTitle', { name: displayName(user) }), t('safety.unblockBody'), [
+  dialog.alert(t('safety.unblockTitle', { name: displayName(user) }), t('safety.unblockBody'), [
     { text: t('common.cancel'), style: 'cancel' },
     { text: t('blocked.unblock'), onPress: onConfirm },
   ]);
@@ -18,20 +18,42 @@ export function startReport(user: User, submissionId?: string) {
   const report = (reason: ReportReason) =>
     api
       .report({ submissionId, userId: user.id, reason })
-      .then(() => Alert.alert(t('safety.reportThanksTitle'), t('safety.reportThanksBody')))
-      .catch((e) => Alert.alert(t('safety.reportFailed'), errorMessage(e)));
+      .then(() => dialog.alert(t('safety.reportThanksTitle'), t('safety.reportThanksBody')))
+      .catch((e) => dialog.alert(t('safety.reportFailed'), errorMessage(e)));
 
-  // Android alerts show at most 3 buttons — keep each menu to 3.
-  Alert.alert(t('safety.reportWhy'), undefined, [
-    { text: t('safety.reasonInappropriate'), onPress: () => report('inappropriate') },
-    { text: t('safety.reasonCheating'), onPress: () => report('cheating') },
+  dialog.menu({
+    title: t('safety.reportWhy'),
+    items: [
+      { label: t('safety.reasonInappropriate'), icon: 'eye-off', onPress: () => report('inappropriate') },
+      { label: t('safety.reasonCheating'), icon: 'warning', onPress: () => report('cheating') },
+    ],
+  });
+}
+
+/**
+ * The player says the photo checker got their own photo wrong (accepted or rejected). It goes to the
+ * admin reports queue; nothing changes in the game until someone looks. `onReported` runs once it's sent.
+ */
+export function reportWrongResult(submissionId: string, onReported?: () => void) {
+  dialog.alert(t('safety.wrongResultTitle'), t('safety.wrongResultBody'), [
     { text: t('common.cancel'), style: 'cancel' },
+    {
+      text: t('safety.report'),
+      onPress: () =>
+        api
+          .report({ submissionId, reason: 'wrong_result' })
+          .then(() => {
+            onReported?.();
+            dialog.alert(t('safety.reportThanksTitle'), t('safety.reportThanksBody'));
+          })
+          .catch((e) => dialog.alert(t('safety.reportFailed'), errorMessage(e))),
+    },
   ]);
 }
 
 /** Ask before blocking, then block; `onBlocked` lets the caller refresh lists. */
 export function startBlock(user: User, onBlocked?: () => void) {
-  Alert.alert(t('safety.blockTitle', { name: displayName(user) }), t('safety.blockBody'), [
+  dialog.alert(t('safety.blockTitle', { name: displayName(user) }), t('safety.blockBody'), [
     { text: t('common.cancel'), style: 'cancel' },
     {
       text: t('safety.block'),
@@ -40,7 +62,7 @@ export function startBlock(user: User, onBlocked?: () => void) {
         api
           .blockUser(user.id)
           .then(() => onBlocked?.())
-          .catch((e) => Alert.alert(t('safety.blockFailed'), errorMessage(e))),
+          .catch((e) => dialog.alert(t('safety.blockFailed'), errorMessage(e))),
     },
   ]);
 }
@@ -51,7 +73,7 @@ export function startUnblock(user: User, onUnblocked?: () => void) {
     api
       .unblockUser(user.id)
       .then(() => onUnblocked?.())
-      .catch((e) => Alert.alert(t('safety.unblockFailed'), errorMessage(e))),
+      .catch((e) => dialog.alert(t('safety.unblockFailed'), errorMessage(e))),
   );
 }
 
@@ -73,11 +95,18 @@ export function openSafetyMenu({
   onBlocked?: () => void;
   onUnblocked?: () => void;
 }) {
-  Alert.alert(displayName(user), undefined, [
-    { text: submissionId ? t('safety.reportPhoto') : t('safety.reportUser'), onPress: () => startReport(user, submissionId) },
-    blocked
-      ? { text: t('safety.unblockUser'), onPress: () => startUnblock(user, onUnblocked) }
-      : { text: t('safety.blockUser'), style: 'destructive', onPress: () => startBlock(user, onBlocked) },
-    { text: t('common.cancel'), style: 'cancel' },
-  ]);
+  dialog.menu({
+    title: displayName(user),
+    items: [
+      {
+        label: submissionId ? t('safety.reportPhoto') : t('safety.reportUser'),
+        icon: 'flag',
+        destructive: true,
+        onPress: () => startReport(user, submissionId),
+      },
+      blocked
+        ? { label: t('safety.unblockUser'), icon: 'unblock', onPress: () => startUnblock(user, onUnblocked) }
+        : { label: t('safety.blockUser'), icon: 'block', destructive: true, onPress: () => startBlock(user, onBlocked) },
+    ],
+  });
 }

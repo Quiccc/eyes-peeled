@@ -17,7 +17,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { CountUp } from '@/components/celebration';
 import { LinkIcon } from '@/components/hunt-icons';
 import { ThemedText } from '@/components/themed-text';
-import { Edge, Radius } from '@/constants/theme';
+import { Radius } from '@/constants/theme';
+import { useContentFrame } from '@/hooks/use-content-frame';
 import { useTheme } from '@/hooks/use-theme';
 import { success } from '@/lib/haptics';
 import { useFormat } from '@/lib/format';
@@ -43,13 +44,6 @@ const T = {
 };
 
 const rm = ReduceMotion.System;
-const pop = new Keyframe({
-  0: { opacity: 0, transform: [{ translateY: 24 }, { scale: 0.94 }] },
-  100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: Easing.bezier(0.2, 0.9, 0.3, 1.25) },
-})
-  .delay(T.card)
-  .duration(450)
-  .reduceMotion(rm);
 const up = (delay: number) =>
   new Keyframe({
     0: { opacity: 0, transform: [{ translateY: 8 }] },
@@ -58,20 +52,6 @@ const up = (delay: number) =>
     .delay(delay)
     .duration(350)
     .reduceMotion(rm);
-const fromRight = new Keyframe({
-  0: { opacity: 0, transform: [{ translateX: 24 }] },
-  100: { opacity: 1, transform: [{ translateX: 0 }], easing: Easing.bezier(0.2, 0.9, 0.3, 1.3) },
-})
-  .delay(T.rank)
-  .duration(450)
-  .reduceMotion(rm);
-const draw = new Keyframe({
-  0: { transform: [{ scaleX: 0 }] },
-  100: { transform: [{ scaleX: 1 }], easing: Easing.out(Easing.quad) },
-})
-  .delay(T.line)
-  .duration(350)
-  .reduceMotion(rm);
 const stamp = new Keyframe({
   0: { opacity: 0, transform: [{ scale: 1.4 }, { rotate: '-10deg' }] },
   100: { opacity: 1, transform: [{ scale: 1 }, { rotate: '0deg' }], easing: Easing.bezier(0.3, 1.4, 0.5, 1) },
@@ -136,13 +116,23 @@ type Props = {
   footer?: ReactNode;
 };
 
-/** "Nice find!": points counting up, rank, combo bonus and total, choreographed as one short sequence. */
+/**
+ * "Nice find!", laid out like the miss screen: a big green title, the points counting up under it, the
+ * rank as a line of text, and the combo chip with the new total. Choreographed as one short sequence.
+ */
 export function ScoreCard({ title, points, comboPoints, rank, footer }: Props) {
   const fmt = useFormat();
   const { t } = useTranslation();
   const theme = useTheme();
   const reduced = useReducedMotion();
   const bump = useSharedValue(1);
+  // Short screens (small phones, landscape, split-screen) get a smaller number, as the photo frame does,
+  // so the main button stays in view without scrolling.
+  // Very short windows (split-screen) shrink the title too.
+  const { fillHeight } = useContentFrame();
+  const compact = fillHeight < 720;
+  const tight = fillHeight < 600;
+  const pointsStyle = [styles.points, compact && styles.pointsCompact, tight && styles.pointsTight];
 
   useEffect(() => {
     success();
@@ -159,73 +149,64 @@ export function ScoreCard({ title, points, comboPoints, rank, footer }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Animated.View
-        entering={pop}
-        style={[styles.card, { backgroundColor: theme.scoreFace, borderColor: theme.scoreEdge }]}>
-        <View style={styles.top}>
-          <View style={styles.pointsCol}>
-            <Animated.View entering={up(T.title)}>
-              <ThemedText type="subtitle" maxFontSizeMultiplier={1.3}>
-                {title}
-              </ThemedText>
-            </Animated.View>
-            <View style={styles.pointsRow}>
-              <Animated.View style={[styles.counter, bumpStyle]}>
-                {/* The final number holds the width, so "pts" never slides while the count runs. */}
-                <ThemedText style={[styles.points, styles.hidden]} maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
-                  +{points}
-                </ThemedText>
-                <CountUp
-                  value={points}
-                  prefix="+"
-                  delay={T.count}
-                  duration={T.countFor}
-                  maxFontSizeMultiplier={1.2}
-                  style={[styles.points, styles.counting, { color: theme.successText }]}
-                />
-              </Animated.View>
-              <ThemedText type="subtitle" style={{ color: theme.successText }} maxFontSizeMultiplier={1.3}>
-                {t('format.ptsUnit', { count: points })}
-              </ThemedText>
-            </View>
-          </View>
-          {rank ? (
-            <Animated.View entering={fromRight} style={styles.rank}>
-              <ThemedText type="subtitle" style={[styles.tabular, { color: theme.scoreNumber }]} maxFontSizeMultiplier={1.3}>
-                {fmt.ordinal(rank)}
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                {t('score.toFindToday')}
-              </ThemedText>
-            </Animated.View>
-          ) : null}
-        </View>
-
-        {hasCombo ? (
-          <>
-            <Animated.View entering={draw} style={[styles.line, { backgroundColor: theme.scoreDivider }]} />
-            <View style={styles.bottom}>
-              <Animated.View
-                entering={stamp}
-                accessible
-                accessibilityLabel={t('score.comboA11y', { count: comboPoints })}
-                style={[styles.chip, { backgroundColor: theme.tint, borderColor: theme.tintEdge }]}>
-                <LinkIcon size={16} />
-                <ThemedText type="smallBold" style={{ color: theme.onTint }} maxFontSizeMultiplier={1.3}>
-                  {t('score.combo', { points: comboPoints })}
-                </ThemedText>
-                <Shine delay={T.chipShine} duration={500} band={0.6} />
-              </Animated.View>
-              <Animated.View entering={up(T.total)} style={styles.totalWrap}>
-                <ThemedText style={[styles.total, styles.tabular]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                  {t('score.total', { count: points + comboPoints })}
-                </ThemedText>
-              </Animated.View>
-            </View>
-          </>
-        ) : null}
-        <Shine delay={T.cardShine} duration={800} />
+      <Animated.View entering={up(T.card)}>
+        <ThemedText
+          type={tight ? 'subtitle' : 'title'}
+          style={[styles.center, { color: theme.successText }]}
+          maxFontSizeMultiplier={1.3}>
+          {title}
+        </ThemedText>
       </Animated.View>
+
+      <Animated.View entering={up(T.title)} style={styles.pointsRow}>
+        <Animated.View style={bumpStyle}>
+          {/* The final number holds the width, so "pts" never slides while the count runs. */}
+          <ThemedText style={[pointsStyle, styles.hidden]} maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
+            +{points}
+          </ThemedText>
+          <CountUp
+            value={points}
+            prefix="+"
+            delay={T.count}
+            duration={T.countFor}
+            maxFontSizeMultiplier={1.2}
+            style={[pointsStyle, styles.counting, { color: theme.successText }]}
+          />
+        </Animated.View>
+        <ThemedText type="subtitle" style={{ color: theme.successText }} maxFontSizeMultiplier={1.3}>
+          {t('format.ptsUnit', { count: points })}
+        </ThemedText>
+      </Animated.View>
+
+      {rank ? (
+        <Animated.View entering={up(T.rank)}>
+          <ThemedText themeColor="textSecondary" style={styles.center} maxFontSizeMultiplier={1.3}>
+            <ThemedText style={[styles.rankNumber, { color: theme.scoreNumber }]}>{fmt.ordinal(rank)}</ThemedText>{' '}
+            {t('score.toFindToday')}
+          </ThemedText>
+        </Animated.View>
+      ) : null}
+
+      {hasCombo ? (
+        <View style={styles.combo}>
+          <Animated.View
+            entering={stamp}
+            accessible
+            accessibilityLabel={t('score.comboA11y', { count: comboPoints })}
+            style={[styles.chip, { backgroundColor: theme.tint, borderColor: theme.tintEdge }]}>
+            <LinkIcon size={16} />
+            <ThemedText type="smallBold" style={{ color: theme.onTint }} maxFontSizeMultiplier={1.3}>
+              {t('score.combo', { points: comboPoints })}
+            </ThemedText>
+            <Shine delay={T.chipShine} duration={500} band={0.6} />
+          </Animated.View>
+          <Animated.View entering={up(T.total)}>
+            <ThemedText style={[styles.total, styles.tabular]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+              {t('score.total', { count: points + comboPoints })}
+            </ThemedText>
+          </Animated.View>
+        </View>
+      ) : null}
       {footer ? <Animated.View entering={up(T.extra)}>{footer}</Animated.View> : null}
     </View>
   );
@@ -237,24 +218,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  card: {
-    alignSelf: 'stretch',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    borderRadius: Radius.lg,
-    borderWidth: 2,
-    borderBottomWidth: Edge.card,
-    gap: 10,
-    overflow: 'hidden',
-  },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  pointsCol: {
-    flexShrink: 1,
+  center: {
+    textAlign: 'center',
   },
   pointsRow: {
     flexDirection: 'row',
@@ -262,14 +227,19 @@ const styles = StyleSheet.create({
     // Room for the 8% bump so the number never touches "pts".
     gap: 8,
   },
-  counter: {
-    transformOrigin: 'left bottom',
-  },
   points: {
-    fontSize: 48,
-    lineHeight: 52,
+    fontSize: 56,
+    lineHeight: 62,
     fontWeight: 900,
     fontVariant: ['tabular-nums'],
+  },
+  pointsCompact: {
+    fontSize: 44,
+    lineHeight: 48,
+  },
+  pointsTight: {
+    fontSize: 36,
+    lineHeight: 40,
   },
   hidden: {
     opacity: 0,
@@ -279,23 +249,20 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
   },
-  rank: {
-    flexShrink: 0,
-    alignItems: 'center',
-    paddingBottom: 6,
+  rankNumber: {
+    fontWeight: 900,
+    fontVariant: ['tabular-nums'],
   },
   tabular: {
     fontVariant: ['tabular-nums'],
   },
-  line: {
-    height: 2,
-    transformOrigin: 'left center',
-  },
-  bottom: {
+  combo: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 10,
+    marginTop: 4,
   },
   chip: {
     flexDirection: 'row',
@@ -307,9 +274,6 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderBottomWidth: 4,
     overflow: 'hidden',
-  },
-  totalWrap: {
-    flexShrink: 1,
   },
   total: {
     fontSize: 16,

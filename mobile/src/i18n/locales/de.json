@@ -193,7 +193,6 @@
     "loadError": "Die Rangliste konnte nicht geladen werden",
     "friendsEmptyTitle": "Tritt gegen deine Freunde an",
     "friendsEmptyHint": "Füge Freunde hinzu, um jeden Monat zu sehen, wie du gegen sie abschneidest.",
-    "findFriends": "Freunde finden",
     "freshTitle": "Ein neuer Monat!",
     "freshHint": "Noch hat niemand gepunktet. Finde ein Wort und hol dir Platz eins.",
     "startHunting": "Jagd starten",
@@ -231,6 +230,9 @@
     "blockFailed": "Blockieren fehlgeschlagen",
     "unblockFailed": "Entsperren fehlgeschlagen",
     "reportPhoto": "Foto melden",
+    "reportWrongResult": "Falsches Ergebnis melden",
+    "wrongResultTitle": "Falsches Ergebnis melden?",
+    "wrongResultBody": "Wir prüfen dieses Foto von Hand mit dem Wort. Deine Punkte ändern sich nur, wenn wir es korrigieren.",
     "reportUser": "Nutzer melden",
     "unblockUser": "Nutzer entsperren",
     "blockUser": "Nutzer blockieren"
@@ -289,6 +291,7 @@
     "notQuite": "Nicht ganz",
     "notSpotted": "Wir konnten „{{word}}“ auf diesem Foto nicht entdecken. Geh näher ran und achte auf ein scharfes Bild.",
     "adFirst": "Vorher läuft kurz Werbung",
+    "wrongResult": "Falsches Ergebnis? Melde es",
     "giveUp": "Vorerst aufgeben"
   },
   "tabs": {
@@ -352,8 +355,6 @@
     "updateFailed": "Dein Bild konnte nicht aktualisiert werden",
     "removeFailed": "Dein Bild konnte nicht entfernt werden",
     "chooseFromLibrary": "Aus Mediathek wählen",
-    "title": "Profilbild",
-    "change": "Bild ändern",
     "remove": "Bild entfernen"
   },
   "trail": {

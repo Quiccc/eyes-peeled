@@ -193,7 +193,6 @@
     "loadError": "Sıralama yüklenemedi",
     "friendsEmptyTitle": "Arkadaşlarınla yarış",
     "friendsEmptyHint": "Her ay onlara karşı nasıl olduğunu görmek için arkadaş ekle.",
-    "findFriends": "Arkadaş bul",
     "freshTitle": "Yepyeni bir ay!",
     "freshHint": "Henüz kimse puan almadı. Bir kelime bul ve zirveye yerleş.",
     "startHunting": "Ava başla",
@@ -231,6 +230,9 @@
     "blockFailed": "Engelleme başarısız",
     "unblockFailed": "Engel kaldırılamadı",
     "reportPhoto": "Fotoğrafı bildir",
+    "reportWrongResult": "Yanlış sonucu bildir",
+    "wrongResultTitle": "Yanlış bir sonucu bildirmek ister misin?",
+    "wrongResultBody": "Bu fotoğrafı kelimeyle elle kontrol edeceğiz. Düzeltmediğimiz sürece puanların değişmez.",
     "reportUser": "Kullanıcıyı bildir",
     "unblockUser": "Kullanıcının engelini kaldır",
     "blockUser": "Kullanıcıyı engelle"
@@ -289,6 +291,7 @@
     "notQuite": "Tam değil",
     "notSpotted": "Bu fotoğrafta \"{{word}}\" bulunamadı. Biraz yaklaş ve odakta olduğundan emin ol.",
     "adFirst": "Önce kısa bir reklam oynar",
+    "wrongResult": "Sonuç yanlış mı? Bildir",
     "giveUp": "Şimdilik bırak"
   },
   "tabs": {
@@ -352,8 +355,6 @@
     "updateFailed": "Fotoğrafın güncellenemedi",
     "removeFailed": "Fotoğrafın kaldırılamadı",
     "chooseFromLibrary": "Galeriden seç",
-    "title": "Profil fotoğrafı",
-    "change": "Fotoğrafı değiştir",
     "remove": "Fotoğrafı kaldır"
   },
   "trail": {

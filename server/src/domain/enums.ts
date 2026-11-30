@@ -21,7 +21,8 @@ export type SubmissionMessage = (typeof submissionMessages)[number];
 /** Emoji reactions on a friend's find, stored by key. */
 export const reactionKinds = ['fire', 'eyes', 'laugh', 'wow', 'clap'] as const satisfies readonly ReactionKind[];
 
-export const reportReasons = ['inappropriate', 'spam', 'cheating', 'other'] as const;
+/** `wrong_result`: a player says the photo checker got their own photo wrong. */
+export const reportReasons = ['inappropriate', 'spam', 'cheating', 'other', 'wrong_result'] as const;
 export type ReportReason = (typeof reportReasons)[number];
 
 export const reportStatuses = ['open', 'resolved'] as const;

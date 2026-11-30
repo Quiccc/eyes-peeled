@@ -196,7 +196,6 @@
     "loadError": "Couldn't load the leaderboard",
     "friendsEmptyTitle": "Race your friends",
     "friendsEmptyHint": "Add friends to see how you stack up against them each month.",
-    "findFriends": "Find friends",
     "freshTitle": "A fresh month!",
     "freshHint": "Nobody has scored yet. Find a word and take the top spot.",
     "startHunting": "Start hunting",
@@ -234,6 +233,9 @@
     "blockFailed": "Block failed",
     "unblockFailed": "Could not unblock",
     "reportPhoto": "Report photo",
+    "reportWrongResult": "Report wrong result",
+    "wrongResultTitle": "Report a wrong result?",
+    "wrongResultBody": "We'll check this photo against the word by hand. Your points don't change unless we fix it.",
     "reportUser": "Report user",
     "unblockUser": "Unblock user",
     "blockUser": "Block user"
@@ -292,6 +294,7 @@
     "notQuite": "Not quite",
     "notSpotted": "We couldn't spot a {{word}} in this photo. Get closer and make sure it's in focus.",
     "adFirst": "A short ad plays first",
+    "wrongResult": "Wrong result? Report it",
     "giveUp": "Give up for now"
   },
   "tabs": {
@@ -355,8 +358,6 @@
     "updateFailed": "Could not update your picture",
     "removeFailed": "Could not remove your picture",
     "chooseFromLibrary": "Choose from library",
-    "title": "Profile picture",
-    "change": "Change picture",
     "remove": "Remove picture"
   },
   "trail": {
