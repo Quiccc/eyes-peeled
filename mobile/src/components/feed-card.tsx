@@ -64,7 +64,11 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
       )}
       <Image
         source={item.imageUrl}
-        style={[styles.photo, hideAuthor && styles.photoBare, { backgroundColor: theme.backgroundSelected }]}
+        style={[
+          styles.photo,
+          hideAuthor ? styles.photoBare : styles.photoFeed,
+          { backgroundColor: theme.backgroundSelected },
+        ]}
         contentFit="cover"
         transition={200}
       />
@@ -236,6 +240,9 @@ const styles = StyleSheet.create({
   },
   photo: {
     width: '100%',
+  },
+  // Only one of these two: a fixed height plus an aspect ratio would size the width from the height.
+  photoFeed: {
     aspectRatio: 4 / 3,
   },
   photoBare: {
