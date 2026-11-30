@@ -36,7 +36,14 @@ describe('mock reactions', () => {
 
 describe('mock notification settings', () => {
   it('starts all on and keeps changes', async () => {
-    expect(await mockApi.getNotificationPrefs()).toEqual({ daily: true, friendRequests: true, leaderboard: true, reactions: true });
+    expect(await mockApi.getNotificationPrefs()).toEqual({
+      daily: true,
+      friendRequests: true,
+      leaderboard: true,
+      reactions: true,
+      streak: true,
+      friendActivity: true,
+    });
     expect((await mockApi.updateNotificationPrefs({ leaderboard: false })).leaderboard).toBe(false);
     expect((await mockApi.getNotificationPrefs()).leaderboard).toBe(false);
   });

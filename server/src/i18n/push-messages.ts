@@ -1,10 +1,20 @@
 import type { Locale } from '@shared/types';
 
 /**
- * Push notification texts in every language. `{name}` is the other player's @username, `{emoji}` a reaction.
+ * Push notification texts in every language. `{name}` is the other player's @username, `{emoji}` a reaction,
+ * `{days}` a streak length, `{rank}` and `{total}` a place on the friends board.
  * Machine-translated first drafts: have a native speaker review them.
  */
-export type PushKind = 'daily' | 'friend_request' | 'friend_accepted' | 'passed' | 'reaction';
+export type PushKind =
+  | 'daily'
+  | 'friend_request'
+  | 'friend_accepted'
+  | 'passed'
+  | 'reaction'
+  | 'streak'
+  | 'friend_done'
+  | 'monthly'
+  | 'monthly_won';
 
 type Text = { title: string; body: string };
 
@@ -86,6 +96,66 @@ export const PUSH_MESSAGES: Record<PushKind, Record<Locale, Text>> = {
     ja: { title: '新しいリアクション {emoji}', body: '{name} さんがあなたの発見にリアクションしました。' },
     ko: { title: '새 반응 {emoji}', body: '{name} 님이 내 발견에 반응했어요.' },
     'zh-Hans': { title: '新回应 {emoji}', body: '{name} 回应了你的发现。' },
+  },
+  streak: {
+    en: { title: 'Keep your {days}-day streak 🔥', body: 'Find one of today’s words before the reset to keep it going.' },
+    es: { title: '¡Mantén tu racha de {days} días! 🔥', body: 'Encuentra una de las palabras de hoy antes del reinicio para no perderla.' },
+    'pt-BR': { title: 'Mantenha sua sequência de {days} dias 🔥', body: 'Encontre uma das palavras de hoje antes do reinício para não perdê-la.' },
+    fr: { title: 'Garde ta série de {days} jours 🔥', body: 'Trouve un des mots du jour avant la réinitialisation pour la prolonger.' },
+    de: { title: 'Halte deine {days}-Tage-Serie 🔥', body: 'Finde vor dem Reset eines der heutigen Wörter, damit sie weiterläuft.' },
+    it: { title: 'Mantieni la tua serie di {days} giorni 🔥', body: 'Trova una delle parole di oggi prima del reset per non perderla.' },
+    tr: { title: '{days} günlük serini koru 🔥', body: 'Seriyi sürdürmek için sıfırlanmadan önce bugünkü kelimelerden birini bul.' },
+    ru: { title: 'Сохрани свою серию 🔥', body: 'Ты играешь {days} дн. подряд. Найди одно из сегодняшних слов до сброса, чтобы не прервать серию.' },
+    id: { title: 'Pertahankan streak {days} harimu 🔥', body: 'Temukan satu kata hari ini sebelum reset agar streak-mu tetap berjalan.' },
+    hi: { title: 'अपनी {days} दिन की स्ट्रीक बचाएँ 🔥', body: 'स्ट्रीक जारी रखने के लिए रीसेट से पहले आज का एक शब्द ढूँढें।' },
+    ja: { title: '{days}日連続記録をキープしよう 🔥', body: 'リセット前に今日のワードを1つ見つけて、記録をつなげよう。' },
+    ko: { title: '{days}일 연속 기록을 지켜요 🔥', body: '초기화 전에 오늘의 단어 하나를 찾아 기록을 이어가세요.' },
+    'zh-Hans': { title: '保持你的 {days} 天连胜 🔥', body: '在重置前找到今天的任意一个词，让连胜继续。' },
+  },
+  friend_done: {
+    en: { title: '{name} finished today’s hunt 🎯', body: 'They found every word. Can you keep up?' },
+    es: { title: '{name} completó la búsqueda de hoy 🎯', body: 'Encontró todas las palabras. ¿Puedes seguirle el ritmo?' },
+    'pt-BR': { title: '{name} terminou a caçada de hoje 🎯', body: 'Encontrou todas as palavras. Você consegue acompanhar?' },
+    fr: { title: '{name} a fini la chasse du jour 🎯', body: 'Tous les mots sont trouvés. Sauras-tu suivre ?' },
+    de: { title: '{name} hat die heutige Jagd geschafft 🎯', body: 'Alle Wörter gefunden. Hältst du mit?' },
+    it: { title: '{name} ha completato la caccia di oggi 🎯', body: 'Ha trovato tutte le parole. Riesci a stare al passo?' },
+    tr: { title: '{name} bugünkü avı tamamladı 🎯', body: 'Bütün kelimeleri buldu. Sen de yetişebilir misin?' },
+    ru: { title: '{name} завершает сегодняшнюю охоту 🎯', body: 'Все слова найдены. Сможешь не отстать?' },
+    id: { title: '{name} menyelesaikan perburuan hari ini 🎯', body: 'Semua kata sudah ditemukan. Bisakah kamu menyusul?' },
+    hi: { title: '{name} ने आज की खोज पूरी कर ली 🎯', body: 'सारे शब्द मिल गए। क्या आप बराबरी कर पाएँगे?' },
+    ja: { title: '{name} さんが今日のハントをコンプリート 🎯', body: 'すべてのワードを見つけました。あなたも続こう！' },
+    ko: { title: '{name} 님이 오늘의 사냥을 완료했어요 🎯', body: '모든 단어를 찾았어요. 따라잡을 수 있나요?' },
+    'zh-Hans': { title: '{name} 完成了今天的寻宝 🎯', body: '所有词都找到了。你能跟上吗？' },
+  },
+  monthly: {
+    en: { title: 'Last month’s results 🏅', body: 'You finished #{rank} of {total} among your friends. A new month has started!' },
+    es: { title: 'Resultados del mes pasado 🏅', body: 'Quedaste #{rank} de {total} entre tus amigos. ¡Empieza un nuevo mes!' },
+    'pt-BR': { title: 'Resultados do mês passado 🏅', body: 'Você ficou em #{rank} de {total} entre seus amigos. Um novo mês começou!' },
+    fr: { title: 'Résultats du mois dernier 🏅', body: 'Tu as fini #{rank} sur {total} parmi tes amis. Un nouveau mois commence !' },
+    de: { title: 'Ergebnis vom letzten Monat 🏅', body: 'Platz {rank} von {total} unter deinen Freunden. Ein neuer Monat hat begonnen!' },
+    it: { title: 'Risultati del mese scorso 🏅', body: 'Hai chiuso al #{rank} posto su {total} tra i tuoi amici. È iniziato un nuovo mese!' },
+    tr: { title: 'Geçen ayın sonuçları 🏅', body: 'Arkadaşların arasında {total} kişide {rank}. oldun. Yeni ay başladı!' },
+    ru: { title: 'Итоги прошлого месяца 🏅', body: 'Ты на {rank}-м месте из {total} среди друзей. Начался новый месяц!' },
+    id: { title: 'Hasil bulan lalu 🏅', body: 'Kamu di peringkat #{rank} dari {total} di antara temanmu. Bulan baru sudah dimulai!' },
+    hi: { title: 'पिछले महीने के नतीजे 🏅', body: 'दोस्तों में आप {total} में से #{rank} पर रहे। नया महीना शुरू हो गया!' },
+    ja: { title: '先月の結果 🏅', body: 'フレンド{total}人中{rank}位でした。新しい月が始まりました！' },
+    ko: { title: '지난달 결과 🏅', body: '친구 {total}명 중 {rank}위를 했어요. 새로운 달이 시작됐어요!' },
+    'zh-Hans': { title: '上月成绩 🏅', body: '你在 {total} 位好友中排名第 {rank}。新的一个月开始了！' },
+  },
+  monthly_won: {
+    en: { title: 'You won last month! 🏆', body: 'You finished #1 of {total} among your friends. Can you defend your crown?' },
+    es: { title: '¡Ganaste el mes pasado! 🏆', body: 'Quedaste #1 de {total} entre tus amigos. ¿Podrás defender la corona?' },
+    'pt-BR': { title: 'Você venceu o mês passado! 🏆', body: 'Você ficou em #1 de {total} entre seus amigos. Consegue defender a coroa?' },
+    fr: { title: 'Tu as gagné le mois dernier ! 🏆', body: 'Tu as fini #1 sur {total} parmi tes amis. Sauras-tu garder ta couronne ?' },
+    de: { title: 'Du hast den letzten Monat gewonnen! 🏆', body: 'Platz 1 von {total} unter deinen Freunden. Kannst du deine Krone verteidigen?' },
+    it: { title: 'Hai vinto il mese scorso! 🏆', body: 'Hai chiuso al primo posto su {total} tra i tuoi amici. Riuscirai a difendere la corona?' },
+    tr: { title: 'Geçen ayı kazandın! 🏆', body: 'Arkadaşların arasında {total} kişide birinci oldun. Tacını koruyabilecek misin?' },
+    ru: { title: 'Победа в прошлом месяце! 🏆', body: 'Ты на 1-м месте из {total} среди друзей. Сможешь удержать корону?' },
+    id: { title: 'Kamu juara bulan lalu! 🏆', body: 'Kamu peringkat #1 dari {total} di antara temanmu. Bisakah kamu mempertahankan mahkota?' },
+    hi: { title: 'पिछला महीना आपने जीता! 🏆', body: 'दोस्तों में आप {total} में से #1 पर रहे। क्या आप ताज बचा पाएँगे?' },
+    ja: { title: '先月は1位でした！🏆', body: 'フレンド{total}人中1位！王座を守れるかな？' },
+    ko: { title: '지난달 1등이에요! 🏆', body: '친구 {total}명 중 1위를 했어요. 왕관을 지킬 수 있을까요?' },
+    'zh-Hans': { title: '你赢得了上个月！🏆', body: '你在 {total} 位好友中排名第一。能卫冕吗？' },
   },
 };
 
