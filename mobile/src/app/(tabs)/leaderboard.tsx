@@ -22,6 +22,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { Podium } from '@/features/leaderboard/podium';
 import { MyRankBar, RANK_ROW_HEIGHT, RankRow, UnrankedBar } from '@/features/leaderboard/rank-row';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { daysUntil, useFormat } from '@/lib/format';
 import { isAlone, passGoal } from '@/lib/leaderboard';
@@ -67,6 +68,7 @@ export default function LeaderboardScreen() {
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
   });
+  const pull = usePullRefresh(() => query.refetch());
 
   const first = query.data?.pages[0];
   const entries = query.data?.pages.flatMap((p) => p.entries) ?? [];
@@ -183,9 +185,7 @@ export default function LeaderboardScreen() {
                     <Podium key={podiumKey} entries={top} myId={user?.id} />
                   </View>
                 }
-                refreshControl={
-                  <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} />
-                }
+                refreshControl={<RefreshControl {...pull} />}
                 onEndReached={() => query.hasNextPage && !query.isFetchingNextPage && query.fetchNextPage()}
                 onEndReachedThreshold={0.5}
                 onViewableItemsChanged={onViewable}

@@ -16,6 +16,7 @@ import { fromDailyWord } from '@/features/share/types';
 import { TodayHeader } from '@/features/today/today-header';
 import { TodayScoreboard } from '@/features/today/today-scoreboard';
 import { Trail, TrailSkeleton } from '@/features/today/trail';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 
 /**
  * Header, scoreboard and the trail of today's words. The header and scoreboard keep one shape from the first
@@ -27,6 +28,7 @@ export default function TodayScreen() {
   const { user, refreshUser } = useAuth();
   const premium = !!user?.isPremium;
   const daily = useDaily();
+  const pull = usePullRefresh(() => daily.refetch());
   const { openingId, startHunt } = useStartHunt();
   const { share, sheet: shareSheet } = useShareFind();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export default function TodayScreen() {
       <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         <ScrollView
           contentContainerStyle={styles.content}
-          refreshControl={<RefreshControl refreshing={daily.isRefetching} onRefresh={() => void daily.refetch()} />}>
+          refreshControl={<RefreshControl {...pull} />}>
           <TodayHeader />
           <View style={styles.scoreboard}>
             <TodayScoreboard daily={daily.data} premium={premium} />

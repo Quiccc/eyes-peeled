@@ -40,6 +40,7 @@ import { reportWrongResult } from '@/features/safety/safety-menu';
 import { useShareFind } from '@/features/share/share-find-sheet';
 import { fromFeedItem } from '@/features/share/types';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { LANGUAGES } from '@/i18n/languages';
 import { useLanguagePref } from '@/i18n/language';
@@ -61,6 +62,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const theme = useTheme();
   const profile = useMyProfile();
+  const pull = usePullRefresh(() => profile.refetch());
   const appearance = useAppearancePref();
   const languagePref = useLanguagePref();
   const appearanceOptions = APPEARANCES.map((value) => ({
@@ -138,7 +140,7 @@ export default function ProfileScreen() {
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.flex}>
         <ScrollView
           contentContainerStyle={styles.scroll}
-          refreshControl={<RefreshControl refreshing={profile.isRefetching} onRefresh={() => void profile.refetch()} />}>
+          refreshControl={<RefreshControl {...pull} />}>
           <View style={styles.column}>
             <ProfileHeader
               user={user}
