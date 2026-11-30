@@ -8,7 +8,7 @@ import { loadEnv } from './env';
 import { systemClock } from './lib/clock';
 import { logger } from './lib/logger';
 import { seedWords } from './seed/words';
-import { runPushJobs } from './services/push';
+import { runPushJobs } from './services/push-jobs';
 import { expoPushSender } from './services/push-sender';
 import { createQueue } from './services/queue';
 import { autoSchedule } from './services/schedule';
@@ -69,7 +69,7 @@ if (env.AUTO_SCHEDULE) {
   autoTimer.unref();
 }
 
-// Every minute: the daily "new words" push right after the 12:00 UTC reset, push receipts, cleanup.
+// Every minute: the daily "new words" push, streak reminders, monthly results, push receipts, cleanup.
 let pushTimer: NodeJS.Timeout | undefined;
 if (env.PUSH_ENABLED) {
   const runPush = () => runPushJobs(ctx).catch((err: unknown) => logger.error({ err }, 'push jobs failed'));

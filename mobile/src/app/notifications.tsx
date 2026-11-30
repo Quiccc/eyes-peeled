@@ -18,9 +18,11 @@ import { queryKeys } from '@/lib/query-client';
 
 const ROWS = [
   { key: 'daily', title: 'notifications.daily', hint: 'notifications.dailyHint' },
+  { key: 'streak', title: 'notifications.streak', hint: 'notifications.streakHint' },
   { key: 'friendRequests', title: 'notifications.friendRequests', hint: 'notifications.friendRequestsHint' },
   { key: 'leaderboard', title: 'notifications.leaderboard', hint: 'notifications.leaderboardHint' },
   { key: 'reactions', title: 'notifications.reactions', hint: 'notifications.reactionsHint' },
+  { key: 'friendActivity', title: 'notifications.friendActivity', hint: 'notifications.friendActivityHint' },
 ] as const satisfies readonly { key: keyof NotificationPrefs; title: string; hint: string }[];
 
 /** Profile → Notifications: the phone's permission, and which pushes the server sends. */

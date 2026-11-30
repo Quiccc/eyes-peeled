@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { getCalendars } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
@@ -49,7 +50,8 @@ export async function pushPermission(): Promise<Notifications.PermissionStatus |
 
 /**
  * Send this device's push token to the server, if the player allowed notifications. Call after sign-in and
- * when the language changes: the server writes pushes in the language the token was registered with.
+ * when the language changes: the server writes pushes in the language the token was registered with, and
+ * times reminders by the time zone sent along.
  */
 export async function registerForPush(): Promise<void> {
   try {
@@ -57,7 +59,9 @@ export async function registerForPush(): Promise<void> {
     await createChannels();
     const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
-    await api.registerPushToken({ token, platform: Platform.OS === 'ios' ? 'ios' : 'android' });
+    // The time zone keeps reminders (e.g. "your streak ends soon") out of the night.
+    const timeZone = getCalendars()[0]?.timeZone ?? undefined;
+    await api.registerPushToken({ token, platform: Platform.OS === 'ios' ? 'ios' : 'android', timeZone });
     registeredToken = token;
   } catch (e) {
     if (__DEV__) console.warn('push registration failed', e);

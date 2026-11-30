@@ -13,7 +13,14 @@ import type { PushMessage, PushTicket } from './push-sender';
 
 /** Push notifications: device tokens, settings, and sending them without spamming anyone. */
 
-const DEFAULT_PREFS: NotificationPrefs = { daily: true, friendRequests: true, leaderboard: true, reactions: true };
+const DEFAULT_PREFS: NotificationPrefs = {
+  daily: true,
+  friendRequests: true,
+  leaderboard: true,
+  reactions: true,
+  streak: true,
+  friendActivity: true,
+};
 
 /** The setting that switches each kind of push off. */
 const PREF_FOR: Record<PushKind, keyof NotificationPrefs> = {
@@ -22,6 +29,10 @@ const PREF_FOR: Record<PushKind, keyof NotificationPrefs> = {
   friend_accepted: 'friendRequests',
   passed: 'leaderboard',
   reaction: 'reactions',
+  streak: 'streak',
+  friend_done: 'friendActivity',
+  monthly: 'leaderboard',
+  monthly_won: 'leaderboard',
 };
 
 /** Android channels the app creates (mobile/src/features/notifications/register.ts). */
@@ -31,19 +42,39 @@ const CHANNEL_FOR: Record<PushKind, string> = {
   friend_accepted: 'social',
   passed: 'social',
   reaction: 'social',
+  streak: 'daily',
+  friend_done: 'social',
+  monthly: 'social',
+  monthly_won: 'social',
 };
 
 const EXPO_TOKEN = /^Expo(nent)?PushToken\[[^\]]{1,200}\]$/;
+
+/** The IANA zone if this runtime knows it, else null (the device's reminders then follow UTC). */
+function knownTimeZone(zone: string | undefined): string | null {
+  if (!zone) return null;
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone: zone }).resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
 
 // ---- tokens and settings ------------------------------------------------------
 
 export async function registerToken(ctx: Ctx, me: UserRow, req: PushTokenRequest, locale: Locale): Promise<void> {
   if (!EXPO_TOKEN.test(req.token)) throw badRequest('Invalid push token.');
-  const now = ctx.clock.now();
+  const row = {
+    userId: me.id,
+    platform: req.platform,
+    locale,
+    timeZone: knownTimeZone(req.timeZone),
+    updatedAt: ctx.clock.now(),
+  };
   await ctx.db
     .insert(pushTokens)
-    .values({ token: req.token, userId: me.id, platform: req.platform, locale, updatedAt: now })
-    .onConflictDoUpdate({ target: pushTokens.token, set: { userId: me.id, platform: req.platform, locale, updatedAt: now } });
+    .values({ token: req.token, ...row })
+    .onConflictDoUpdate({ target: pushTokens.token, set: row });
 }
 
 export async function removeToken(ctx: Ctx, me: UserRow, token: string): Promise<void> {
@@ -53,7 +84,14 @@ export async function removeToken(ctx: Ctx, me: UserRow, token: string): Promise
 export async function getPrefs(ctx: Ctx, userId: string): Promise<NotificationPrefs> {
   const [row] = await ctx.db.select().from(notificationPrefs).where(eq(notificationPrefs.userId, userId));
   if (!row) return { ...DEFAULT_PREFS };
-  return { daily: row.daily, friendRequests: row.friendRequests, leaderboard: row.leaderboard, reactions: row.reactions };
+  return {
+    daily: row.daily,
+    friendRequests: row.friendRequests,
+    leaderboard: row.leaderboard,
+    reactions: row.reactions,
+    streak: row.streak,
+    friendActivity: row.friendActivity,
+  };
 }
 
 export async function updatePrefs(ctx: Ctx, me: UserRow, patch: Partial<NotificationPrefs>): Promise<NotificationPrefs> {
@@ -67,7 +105,7 @@ export async function updatePrefs(ctx: Ctx, me: UserRow, patch: Partial<Notifica
 
 // ---- sending ------------------------------------------------------------------
 
-type Push = {
+export type Push = {
   kind: PushKind;
   /** Sent at most once per recipient, kind and key (e.g. `${passerId}:${date}`). */
   key: string;
@@ -236,10 +274,8 @@ export async function checkReceipts(ctx: Ctx): Promise<void> {
   );
 }
 
-/** Run every minute: the daily push, receipt checks and cleanup. */
-export async function runPushJobs(ctx: Ctx): Promise<void> {
-  await sendDailyPush(ctx);
-  await checkReceipts(ctx);
+/** Forget sent-push keys and receipts that can't matter any more. */
+export async function prunePushLog(ctx: Ctx): Promise<void> {
   const old = new Date(ctx.clock.now().getTime() - KEEP_LOG_MS);
   await ctx.db.delete(pushLog).where(lt(pushLog.sentAt, old));
   // Receipts are gone after a day anyway.

@@ -242,9 +242,9 @@ The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `v
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| PUT | `/me/push-token` | `PushTokenRequest` `{ token, platform }` | 204. Stores this device's Expo push token. A token already stored for another account moves to the caller. The notifications are written in the request's `Accept-Language`, so the app registers again when the language changes. |
+| PUT | `/me/push-token` | `PushTokenRequest` `{ token, platform, timeZone? }` | 204. Stores this device's Expo push token. A token already stored for another account moves to the caller. The notifications are written in the request's `Accept-Language`, so the app registers again when the language changes. `timeZone` (IANA, e.g. `Europe/Istanbul`) times the streak reminder; unknown or missing means UTC. |
 | DELETE | `/me/push-token` | `{ token }` | 204. On sign-out (before the session ends). Account deletion removes all tokens. |
-| GET | `/me/notifications` | — | `NotificationPrefs` `{ daily, friendRequests, leaderboard, reactions }`, all `true` by default |
+| GET | `/me/notifications` | — | `NotificationPrefs` `{ daily, friendRequests, leaderboard, reactions, streak, friendActivity }`, all `true` by default |
 | PATCH | `/me/notifications` | partial `NotificationPrefs` | `NotificationPrefs` |
 
 The server sends through Expo's push service (FCM on Android, APNs on iOS). Each push carries `data.url`, the app route a tap opens.
@@ -256,5 +256,8 @@ The server sends through Expo's push service (FCM on Android, APNs on iOS). Each
 | Request accepted | Someone accepts yours | `friendRequests` | once per pair | `/user/:id` |
 | A friend passed you | A friend's find moves them ahead of you on the monthly friends board (points only; you need points too) | `leaderboard` | one per friend per day | `/leaderboard` |
 | New reaction | A friend reacts to your find (changing a reaction doesn't count) | `reactions` | one per find per hour | `/profile` |
+| Streak reminder | You have a streak of 2+ days and nothing valid or pending today. Sent 3 h before the reset, or at 21:00 in the device's time zone before that when 3 h before would be between 21:00 and 08:00 there | `streak` | once per day | `/` |
+| Friend finished the day | A friend finds the last of today's words (easy, medium, hard; the premium word doesn't count) | `friendActivity` | one per friend per day | `/user/:id` |
+| Monthly results | 1 h after the month's first reset (skipped if the server was down for 3 h after that): your place on last month's friends board ("#1" gets its own text). Only players with points last month and at least one friend | `leaderboard` | once per month | `/leaderboard` |
 
-Banned players get none. Android channels: `daily` for the daily push, `social` for the rest. Devices Expo reports as `DeviceNotRegistered` (on the ticket, or on the receipt checked 15 minutes later) are forgotten.
+Banned players get none. Android channels: `daily` for the daily push and the streak reminder, `social` for the rest. Devices Expo reports as `DeviceNotRegistered` (on the ticket, or on the receipt checked 15 minutes later) are forgotten.
