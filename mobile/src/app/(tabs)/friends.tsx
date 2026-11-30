@@ -24,6 +24,7 @@ import { BottomTabInset, Edge, MaxContentWidth, Radius, Spacing } from '@/consta
 import { FriendsList } from '@/features/social/friends-list';
 import { useSendFriendRequest } from '@/features/social/use-friend-mutations';
 import { useDebounced } from '@/hooks/use-debounced';
+import { usePullRefresh } from '@/hooks/use-pull-refresh';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
@@ -53,6 +54,9 @@ export default function FriendsScreen() {
   const results = useUserSearch(q);
   const add = useSendFriendRequest();
   const { user } = useAuth();
+  const pull = usePullRefresh(() =>
+    Promise.all([view === 'feed' ? feed.refetch() : friendsList.refetch(), requests.refetch()]),
+  );
 
   /** Share a link that opens the app on my profile, with Add Friend (or the store page without the app). */
   const invite = () => {
@@ -158,16 +162,7 @@ export default function FriendsScreen() {
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl
-              refreshing={view === 'feed' ? feed.isRefetching : friendsList.isRefetching}
-              onRefresh={() => {
-                if (view === 'feed') feed.refetch();
-                else friendsList.refetch();
-                requests.refetch();
-              }}
-            />
-          }
+          refreshControl={<RefreshControl {...pull} />}
           ListEmptyComponent={
             searching ? undefined : view === 'friends' ? (
               <FriendsList
