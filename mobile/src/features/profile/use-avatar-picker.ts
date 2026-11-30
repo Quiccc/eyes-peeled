@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
 
 import { api } from '@/api/endpoints';
 import type { User } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
+import { dialog } from '@/components/dialog';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { t } from '@/i18n';
 import { queryKeys } from '@/lib/query-client';
@@ -41,7 +42,7 @@ export function useAvatarPicker() {
         if (source === 'camera') {
           const permission = await ImagePicker.requestCameraPermissionsAsync();
           if (!permission.granted) {
-            Alert.alert(t('avatar.cameraNeededTitle'), t('avatar.cameraNeededBody'), [
+            dialog.alert(t('avatar.cameraNeededTitle'), t('avatar.cameraNeededBody'), [
               { text: t('common.cancel'), style: 'cancel' },
               { text: t('camera.openSettings'), onPress: () => void Linking.openSettings() },
             ]);
@@ -62,22 +63,17 @@ export function useAvatarPicker() {
   const remove = () =>
     action.run('avatar', async () => saved(await api.removeAvatar()), { errorTitle: t('avatar.removeFailed') });
 
-  // Android alerts show at most 3 buttons, so "Remove" moves the source choice one step deeper.
-  const chooseSource = (title: string) =>
-    Alert.alert(title, undefined, [
-      { text: t('camera.takePhoto'), onPress: () => void pick('camera') },
-      { text: t('avatar.chooseFromLibrary'), onPress: () => void pick('library') },
-      { text: t('common.cancel'), style: 'cancel' },
-    ]);
-
-  const open = () => {
-    if (!user?.avatarUrl) return chooseSource(t('profile.addPicture'));
-    Alert.alert(t('avatar.title'), undefined, [
-      { text: t('avatar.change'), onPress: () => chooseSource(t('profile.changePicture')) },
-      { text: t('avatar.remove'), style: 'destructive', onPress: () => void remove() },
-      { text: t('common.cancel'), style: 'cancel' },
-    ]);
-  };
+  const open = () =>
+    dialog.menu({
+      title: user?.avatarUrl ? t('profile.changePicture') : t('profile.addPicture'),
+      items: [
+        { label: t('camera.takePhoto'), icon: 'camera', onPress: () => void pick('camera') },
+        { label: t('avatar.chooseFromLibrary'), icon: 'photo', onPress: () => void pick('library') },
+        ...(user?.avatarUrl
+          ? [{ label: t('avatar.remove'), icon: 'trash' as const, destructive: true, onPress: () => void remove() }]
+          : []),
+      ],
+    });
 
   return { open, busy: action.busy === 'avatar' };
 }

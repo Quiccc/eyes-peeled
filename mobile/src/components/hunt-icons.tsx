@@ -54,6 +54,35 @@ export function ShareIcon({ size }: IconProps) {
   );
 }
 
+/** "Find hunters": a magnifying glass whose lens is the mascot's eye, on a gold handle. */
+export function FindHuntersIcon({ size }: IconProps) {
+  return (
+    <Frame size={size}>
+      <Path d="M15 15l5.6 5.6" strokeWidth={5} />
+      <Path d="M15 15l5.6 5.6" stroke={GOLD} strokeWidth={2.4} />
+      <Circle cx={10} cy={10} r={7} fill="#FFFFFF" />
+      <Circle cx={10} cy={10} r={3.3} fill={IRIS} strokeWidth={1.4} />
+      <Circle cx={10} cy={10} r={1.4} fill={INK} stroke="none" />
+      <Circle cx={11.3} cy={8.8} r={0.6} fill="#FFFFFF" stroke="none" />
+    </Frame>
+  );
+}
+
+/** "Invite a friend": a tilted white envelope with a gold seal, and an orange plus badge on its corner. */
+export function InviteIcon({ size }: IconProps) {
+  return (
+    <Frame size={size}>
+      <G transform="rotate(-6 10 13)">
+        <Rect x={2.5} y={7.5} width={15} height={11} rx={2} fill="#FFFFFF" />
+        <Path d="M3 8.2L10 13.4L17 8.2" />
+        <Circle cx={10} cy={13.4} r={1.6} fill={GOLD} strokeWidth={1.3} />
+      </G>
+      <Circle cx={18.2} cy={6.6} r={4.6} fill={ORANGE} />
+      <Path d="M18.2 4.6v4M16.2 6.6h4" stroke="#FFFFFF" strokeWidth={1.9} />
+    </Frame>
+  );
+}
+
 /** Eight-tooth gear outline, built once. */
 const GEAR = (() => {
   const pts: string[] = [];

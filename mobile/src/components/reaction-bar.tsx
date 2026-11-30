@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { FeedItem, ReactionKind } from '@/api/types';
+import { dialog } from '@/components/dialog';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useSetReaction } from '@/features/social/use-reaction';
@@ -38,7 +39,7 @@ export function ReactionBar({ item, readOnly }: Props) {
     tap();
     setReaction.mutate(
       { submissionId: item.submissionId, kind: mine === kind ? null : kind, before: item.reactions },
-      { onError: (e) => Alert.alert(t('reactions.failed'), errorMessage(e)) },
+      { onError: (e) => dialog.alert(t('reactions.failed'), errorMessage(e)) },
     );
   };
 

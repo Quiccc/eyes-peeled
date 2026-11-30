@@ -28,7 +28,7 @@ export type AdminReport = {
   reporterId: string | null;
   submissionId: string | null;
   userId: string | null;
-  reason: 'inappropriate' | 'spam' | 'cheating' | 'other';
+  reason: 'inappropriate' | 'spam' | 'cheating' | 'other' | 'wrong_result';
   status: 'open' | 'resolved';
   createdAt: string;
   submission: { id: string; userId: string; status: string; imageUrl: string | null } | null;

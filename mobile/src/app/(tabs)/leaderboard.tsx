@@ -15,6 +15,7 @@ import { Icon } from '@/components/icon';
 import { FreshMonthArt, RaceFriendsArt, UnpluggedTrophyArt } from '@/components/illustrations/ranks-art';
 import { QueryState } from '@/components/query-state';
 import { SegmentedControl } from '@/components/segmented-control';
+import { FindHuntersIcon } from '@/components/hunt-icons';
 import { HuntCameraIcon } from '@/components/tab-icons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -149,7 +150,13 @@ export default function LeaderboardScreen() {
                   art={<RaceFriendsArt />}
                   title={t('leaderboard.friendsEmptyTitle')}
                   hint={t('leaderboard.friendsEmptyHint')}
-                  action={<Button title={t('leaderboard.findFriends')} icon="person-add" onPress={() => router.navigate('/friends')} />}
+                  action={
+                    <Button
+                      title={t('friends.findHunters')}
+                      iconNode={<FindHuntersIcon size={20} />}
+                      onPress={() => router.navigate('/friends')}
+                    />
+                  }
                 />
               ) : (
                 <ScreenState

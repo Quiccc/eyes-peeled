@@ -3,9 +3,10 @@ import { getCalendars } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import * as SecureStore from 'expo-secure-store';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { api } from '@/api/endpoints';
+import { dialog } from '@/components/dialog';
 import { t } from '@/i18n';
 
 /**
@@ -96,7 +97,7 @@ export async function maybeAskForPush(reason: 'find' | 'friend'): Promise<void> 
     if (Date.now() - askedAt < ASK_AGAIN_MS) return;
     await SecureStore.setItemAsync(ASKED_KEY, String(Date.now()));
     const yes = await new Promise<boolean>((resolve) =>
-      Alert.alert(
+      dialog.alert(
         t('notifications.askTitle'),
         t(reason === 'find' ? 'notifications.askAfterFind' : 'notifications.askAfterFriend'),
         [

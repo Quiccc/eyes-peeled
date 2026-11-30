@@ -26,12 +26,16 @@ type Props = {
   onBlocked?: () => void;
   /** Show a "Share" button. Only pass this for the signed-in user's own finds. */
   onShare?: () => void;
+  /** Show a ⋯ button beside Share (your own finds: "Report wrong result"). */
+  onMore?: () => void;
 };
 
-export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
+export function FeedCard({ item, hideAuthor, onBlocked, onShare, onMore }: Props) {
   const fmt = useFormat();
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  // The bare card shows the whole photo at its own width-to-height ratio, learned once it loads.
+  const [ratio, setRatio] = useState<number>();
 
   return (
     <View
@@ -64,9 +68,21 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
       )}
       <Image
         source={item.imageUrl}
-        style={[styles.photo, hideAuthor && styles.photoBare, { backgroundColor: theme.backgroundSelected }]}
-        contentFit="cover"
+        style={[
+          styles.photo,
+          hideAuthor && ratio ? { aspectRatio: Math.max(ratio, TALLEST_RATIO) } : null,
+          { backgroundColor: theme.backgroundSelected },
+        ]}
+        // A photo taller than the cap is shrunk to fit whole, with side bars, rather than cropped.
+        contentFit={hideAuthor && ratio && ratio < TALLEST_RATIO ? 'contain' : 'cover'}
         transition={200}
+        onLoad={
+          hideAuthor
+            ? ({ source }) => {
+                if (source.width > 0 && source.height > 0) setRatio(source.width / source.height);
+              }
+            : undefined
+        }
       />
       <FindFooter key={i18n.language} item={item} bare={!!hideAuthor} />
       {/* The bare card is the player's own find on their profile: reactions are shown, not given. */}
@@ -75,9 +91,27 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare }: Props) {
           <ReactionBar item={item} readOnly={hideAuthor} />
         </View>
       )}
-      {onShare && (
+      {(onShare || onMore) && (
         <View style={styles.share}>
-          <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('share.share')} onPress={onShare} />
+          {onShare && (
+            <Button
+              size="small"
+              variant="secondary"
+              iconNode={<ShareIcon size={16} />}
+              title={t('share.share')}
+              onPress={onShare}
+              style={styles.shareButton}
+            />
+          )}
+          {onMore && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('user.moreOptions')}
+              onPress={onMore}
+              style={({ pressed }) => [styles.more, { opacity: pressed ? 0.6 : 1 }]}>
+              <Icon name="more" size={22} color={theme.textSecondary} />
+            </Pressable>
+          )}
         </View>
       )}
     </View>
@@ -157,6 +191,9 @@ function FindFooter({ item, bare }: { item: FeedItem; bare: boolean }) {
 
 const hasReactions = (item: FeedItem) => Object.values(item.reactions.counts).some((n) => (n ?? 0) > 0);
 
+/** The bare card's photo is never taller than 4:5 (width:height), so a 9:16 find doesn't fill the screen. */
+const TALLEST_RATIO = 4 / 5;
+
 /** Below this font scale the word reads as cramped, so the pill moves above it. */
 const STACK_BELOW = 0.8;
 
@@ -168,7 +205,7 @@ export function FeedCardSkeleton() {
       accessible
       accessibilityLabel={t('profile.loadingFinds')}
       style={[styles.card, styles.cardBare, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
-      <Block style={[styles.photo, styles.photoBare]} />
+      <Block style={styles.photo} />
       <View style={[styles.footer, styles.footerBare]}>
         <Bone radius={Radius.pill}>
           <DifficultyPill difficulty="easy" />
@@ -182,15 +219,18 @@ export function FeedCardSkeleton() {
         </View>
       </View>
       <View style={styles.share}>
-        <Bone radius={14}>
+        <Bone radius={14} style={styles.shareButton}>
           <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('share.share')} />
         </Bone>
+        <View style={styles.more} />
       </View>
     </View>
   );
 }
 
-// Two sizes, as in the design: with the author (Friends feed), and bare on a profile.
+// Two sizes, as in the design: with the author (Friends feed), and bare on a profile. The feed photo is a
+// 4:3 crop; the bare photo starts at 4:3 and then takes the image's own ratio (no taller than 4:5), so none
+// of it is cut off.
 const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.lg,
@@ -237,9 +277,6 @@ const styles = StyleSheet.create({
   photo: {
     width: '100%',
     aspectRatio: 4 / 3,
-  },
-  photoBare: {
-    height: 180,
   },
   footer: {
     flexDirection: 'row',
@@ -299,8 +336,14 @@ const styles = StyleSheet.create({
     marginTop: -Spacing.one,
   },
   share: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
     paddingHorizontal: Spacing.two + 4,
     paddingBottom: Spacing.two + 4,
+  },
+  shareButton: {
+    flex: 1,
   },
   wordSlot: {
     flex: 1,

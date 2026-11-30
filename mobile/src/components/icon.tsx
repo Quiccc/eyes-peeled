@@ -27,6 +27,13 @@ const ICONS = {
   'person-remove': { ios: 'person.badge.minus', android: 'person_remove' },
   flag: { ios: 'flag', android: 'flag' },
   'arrow-up': { ios: 'arrow.up', android: 'arrow_upward' },
+  camera: { ios: 'camera', android: 'photo_camera' },
+  photo: { ios: 'photo.on.rectangle', android: 'photo_library' },
+  trash: { ios: 'trash', android: 'delete' },
+  block: { ios: 'hand.raised', android: 'block' },
+  unblock: { ios: 'hand.raised.slash', android: 'do_not_disturb_off' },
+  'eye-off': { ios: 'eye.slash', android: 'visibility_off' },
+  warning: { ios: 'exclamationmark.triangle', android: 'warning' },
 } as const satisfies Record<string, Exclude<SymbolViewProps['name'], string>>;
 
 export type IconName = keyof typeof ICONS;

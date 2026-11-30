@@ -196,7 +196,8 @@ export type UserProfile = {
   today: FeedItem[];
 };
 
-export type ReportReason = 'inappropriate' | 'spam' | 'cheating' | 'other';
+/** `wrong_result`: the player says the photo checker got their own photo wrong. */
+export type ReportReason = 'inappropriate' | 'spam' | 'cheating' | 'other' | 'wrong_result';
 
 export type ApiErrorBody = {
   code: string;

@@ -359,6 +359,28 @@ describe('account and moderation', () => {
     }
   });
 
+  it('lets players report a wrong result on their own photo', async () => {
+    const mod = await startTestServer({ ADMIN_TOKEN: 'admin-secret' });
+    try {
+      const a = await mod.signIn('alex');
+      const words = ((await mod.http().get('/daily').set(a.auth)).body as Daily).words;
+      const sub = (await mod.http().post(`/words/${words[0]!.id}/submissions`).set(a.auth).attach('photo', jpeg(), 'p.jpg'))
+        .body;
+
+      // It has to say which photo.
+      expect((await mod.http().post('/reports').set(a.auth).send({ userId: a.id, reason: 'wrong_result' })).status).toBe(400);
+      expect(
+        (await mod.http().post('/reports').set(a.auth).send({ submissionId: sub.id, reason: 'wrong_result' })).status,
+      ).toBe(204);
+
+      const reports = await mod.http().get('/admin/reports').set({ Authorization: 'Bearer admin-secret' });
+      expect(reports.body).toHaveLength(1);
+      expect(reports.body[0]).toMatchObject({ reason: 'wrong_result', reporterId: a.id, submission: { id: sub.id } });
+    } finally {
+      await mod.close();
+    }
+  });
+
   it('applies RevenueCat webhooks', async () => {
     const hook = await startTestServer({ REVENUECAT_WEBHOOK_AUTH: 'Bearer hook' });
     try {

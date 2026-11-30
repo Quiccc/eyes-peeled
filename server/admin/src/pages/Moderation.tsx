@@ -51,7 +51,14 @@ export function Moderation() {
               )}
               <div className="report-body">
                 <p>
-                  <span className={`pill ${r.reason === 'inappropriate' ? 'bad' : ''}`}>{r.reason}</span>{' '}
+                  {r.reason === 'wrong_result' ? (
+                    // The player disputes the checker's verdict on their own photo.
+                    <span className="pill">
+                      wrong result · checker {sub?.status === 'valid' ? 'accepted' : sub?.status === 'invalid' ? 'rejected' : sub?.status ?? '?'}
+                    </span>
+                  ) : (
+                    <span className={`pill ${r.reason === 'inappropriate' ? 'bad' : ''}`}>{r.reason}</span>
+                  )}{' '}
                   <span className="muted">{new Date(r.createdAt).toLocaleString()}</span>
                 </p>
                 <p className="report-user">

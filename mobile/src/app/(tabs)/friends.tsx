@@ -12,7 +12,7 @@ import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
 import { EmptyState, SkeletonRows } from '@/components/empty-state';
 import { FeedCard } from '@/components/feed-card';
-import { ShareIcon } from '@/components/hunt-icons';
+import { FindHuntersIcon, InviteIcon } from '@/components/hunt-icons';
 import { CrashedPlaneArt, PeekingPhotoArt, SquintSearchArt } from '@/components/illustrations/friends-art';
 import { SectionLabel } from '@/components/section-label';
 import { SegmentedControl } from '@/components/segmented-control';
@@ -78,6 +78,8 @@ export default function FriendsScreen() {
     );
   };
 
+  // With no friends yet, Invite sits under "Find hunters" in the empty states instead of the title row.
+  const hasFriends = (friendsList.data?.friends.length ?? 0) > 0;
   const finds = feed.data?.length ?? 0;
   const pending = requests.data?.length ?? 0;
   const views: { value: FriendsView; label: string; badge?: number; accessibilityLabel?: string }[] = [
@@ -96,7 +98,9 @@ export default function FriendsScreen() {
         <ThemedText type="title" accessibilityRole="header" style={styles.title} numberOfLines={1}>
           {t('friends.title')}
         </ThemedText>
-        <Button size="small" variant="secondary" iconNode={<ShareIcon size={16} />} title={t('invite.button')} onPress={invite} />
+        {hasFriends && (
+          <Button size="small" variant="secondary" iconNode={<InviteIcon size={16} />} title={t('invite.button')} onPress={invite} />
+        )}
       </View>
       <TextField
         ref={searchRef}
@@ -166,7 +170,11 @@ export default function FriendsScreen() {
           }
           ListEmptyComponent={
             searching ? undefined : view === 'friends' ? (
-              <FriendsList requests={requests.error ? [] : requests.data} onFindHunters={() => searchRef.current?.focus()} />
+              <FriendsList
+                requests={requests.error ? [] : requests.data}
+                onFindHunters={() => searchRef.current?.focus()}
+                onInvite={invite}
+              />
             ) : feed.isPending ? (
               <SkeletonRows count={2} height={340} />
             ) : feed.error ? (
@@ -183,8 +191,14 @@ export default function FriendsScreen() {
                 hint={t('friends.feedEmptyHint')}
                 action={
                   <View style={styles.emptyActions}>
-                    <Button title={t('friends.findHunters')} icon="person-add" onPress={() => searchRef.current?.focus()} />
-                    <Button title={t('invite.button')} variant="secondary" iconNode={<ShareIcon size={20} />} onPress={invite} />
+                    <Button
+                      title={t('friends.findHunters')}
+                      iconNode={<FindHuntersIcon size={20} />}
+                      onPress={() => searchRef.current?.focus()}
+                    />
+                    {!hasFriends && (
+                      <Button title={t('invite.button')} variant="secondary" iconNode={<InviteIcon size={20} />} onPress={invite} />
+                    )}
                   </View>
                 }
               />

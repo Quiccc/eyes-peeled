@@ -192,7 +192,7 @@ Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-live
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/reports` | `{ submissionId?, userId?, reason: 'inappropriate'\|'spam'\|'cheating'\|'other' }` | 204 |
+| POST | `/reports` | `{ submissionId?, userId?, reason: 'inappropriate'\|'spam'\|'cheating'\|'other'\|'wrong_result' }` | 204. `wrong_result` is a player saying the photo checker got their own photo wrong (accepted or rejected); it needs `submissionId`. |
 | POST | `/blocks` | `{ userId }` | 204. Also removes any friendship and pending requests. |
 | GET | `/blocks` | — | `BlockedUser[]`: players I blocked, newest first. |
 | DELETE | `/blocks/:userId` | — | 204, also when they weren't blocked. The friendship doesn't come back. |

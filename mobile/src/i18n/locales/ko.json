@@ -184,7 +184,6 @@
     "loadError": "순위표를 불러오지 못했습니다",
     "friendsEmptyTitle": "친구와 경쟁해 보세요",
     "friendsEmptyHint": "친구를 추가하면 매달 친구들과 순위를 비교할 수 있어요.",
-    "findFriends": "친구 찾기",
     "freshTitle": "새로운 달이에요!",
     "freshHint": "아직 아무도 점수를 얻지 못했어요. 단어를 찾아 1위를 차지하세요.",
     "startHunting": "사냥 시작",
@@ -218,6 +217,9 @@
     "blockFailed": "차단 실패",
     "unblockFailed": "차단을 해제하지 못했습니다",
     "reportPhoto": "사진 신고",
+    "reportWrongResult": "잘못된 결과 신고",
+    "wrongResultTitle": "잘못된 결과를 신고할까요?",
+    "wrongResultBody": "이 사진을 단어와 직접 비교해 확인할게요. 수정되지 않는 한 점수는 바뀌지 않아요.",
     "reportUser": "사용자 신고",
     "unblockUser": "사용자 차단 해제",
     "blockUser": "사용자 차단"
@@ -275,6 +277,7 @@
     "notQuite": "아쉬워요",
     "notSpotted": "이 사진에서 \"{{word}}\"을(를) 찾지 못했어요. 더 가까이 다가가서 초점이 맞는지 확인해 주세요.",
     "adFirst": "짧은 광고가 먼저 재생돼요",
+    "wrongResult": "결과가 이상한가요? 신고하기",
     "giveUp": "지금은 포기하기"
   },
   "tabs": {
@@ -332,8 +335,6 @@
     "updateFailed": "사진을 업데이트하지 못했습니다",
     "removeFailed": "사진을 삭제하지 못했습니다",
     "chooseFromLibrary": "사진첩에서 선택",
-    "title": "프로필 사진",
-    "change": "사진 변경",
     "remove": "사진 삭제"
   },
   "trail": {

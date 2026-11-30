@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
+import { dialog } from '@/components/dialog';
 import { errorMessage } from '@/lib/format';
 
 type RunOptions = {
@@ -26,7 +26,7 @@ export function useAsyncAction<K extends string = 'run'>() {
     try {
       await action();
     } catch (e) {
-      if (!ignore?.(e)) Alert.alert(errorTitle, errorMessage(e));
+      if (!ignore?.(e)) dialog.alert(errorTitle, errorMessage(e));
     } finally {
       running.current = false;
       setBusy(null);

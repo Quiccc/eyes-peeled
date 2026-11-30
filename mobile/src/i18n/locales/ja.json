@@ -184,7 +184,6 @@
     "loadError": "ランキングを読み込めませんでした",
     "friendsEmptyTitle": "フレンドと競おう",
     "friendsEmptyHint": "フレンドを追加すると、毎月の成績を比べられます。",
-    "findFriends": "フレンドを探す",
     "freshTitle": "新しい月です！",
     "freshHint": "まだ誰も得点していません。ワードを見つけて1位を取りましょう。",
     "startHunting": "ハントを始める",
@@ -218,6 +217,9 @@
     "blockFailed": "ブロックできませんでした",
     "unblockFailed": "ブロックを解除できませんでした",
     "reportPhoto": "写真を報告",
+    "reportWrongResult": "判定の誤りを報告",
+    "wrongResultTitle": "判定の誤りを報告しますか？",
+    "wrongResultBody": "この写真とお題をスタッフが確認します。修正しない限りポイントは変わりません。",
     "reportUser": "ユーザーを報告",
     "unblockUser": "ユーザーのブロックを解除",
     "blockUser": "ユーザーをブロック"
@@ -275,6 +277,7 @@
     "notQuite": "おしい",
     "notSpotted": "この写真に「{{word}}」が見つかりませんでした。近づいて、ピントが合っているか確認してください。",
     "adFirst": "先に短い広告が流れます",
+    "wrongResult": "判定がおかしい？報告する",
     "giveUp": "今はあきらめる"
   },
   "tabs": {
@@ -332,8 +335,6 @@
     "updateFailed": "写真を更新できませんでした",
     "removeFailed": "写真を削除できませんでした",
     "chooseFromLibrary": "ライブラリから選ぶ",
-    "title": "プロフィール写真",
-    "change": "写真を変更",
     "remove": "写真を削除"
   },
   "trail": {

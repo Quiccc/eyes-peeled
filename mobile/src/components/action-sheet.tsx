@@ -1,95 +1,77 @@
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { Icon, type IconName } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { usePressGuard } from '@/hooks/use-press-guard';
 import { useTheme } from '@/hooks/use-theme';
 import { tap } from '@/lib/haptics';
 
 export type ActionSheetItem = {
   label: string;
   icon: IconName;
-  /** Red label and icon for actions that cut someone off (block, report). */
+  /** Red label and icon for actions that cut someone off (block, report, remove). */
   destructive?: boolean;
   onPress: () => void;
 };
 
 type Props = {
-  visible: boolean;
-  /** Read out as the menu's name, e.g. "Options for alex". */
+  /** Shown over the options and read out as the menu's name. */
   title: string;
   items: ActionSheetItem[];
-  onClose: () => void;
+  onSelect: (item: ActionSheetItem) => void;
+  onCancel: () => void;
 };
 
 /**
- * A chunky bottom sheet of actions with a Cancel button, over a dimmed screen.
- * Used where a menu needs more than the three buttons an Android alert can show.
+ * A chunky bottom sheet of actions with a Cancel button. Only the panel: `DialogHost` puts it over the
+ * dimmed screen (open one with `dialog.menu` from `@/components/dialog`).
  */
-export function ActionSheet({ visible, title, items, onClose }: Props) {
+export function ActionSheetPanel({ title, items, onSelect, onCancel }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const guard = usePressGuard();
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.root}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.closeMenu')}
-          onPress={onClose}
-        />
-        <View
-          accessibilityRole="menu"
-          accessibilityLabel={title}
-          style={[
-            styles.sheet,
-            {
-              marginBottom: Math.max(insets.bottom, Spacing.two),
-              backgroundColor: theme.backgroundElement,
-              borderColor: theme.border,
-            },
-          ]}>
-          <View style={[styles.grabber, { backgroundColor: theme.border }]} />
-          {items.map((item) => {
-            const color = item.destructive ? theme.dangerText : theme.text;
-            return (
-              <Pressable
-                key={item.label}
-                accessibilityRole="menuitem"
-                onPress={guard(() => {
-                  tap();
-                  onClose();
-                  item.onPress();
-                })}
-                style={({ pressed }) => [styles.item, pressed && { backgroundColor: theme.backgroundSelected }]}>
-                <Icon name={item.icon} size={22} color={color} />
-                <ThemedText style={[styles.label, { color }]}>{item.label}</ThemedText>
-              </Pressable>
-            );
-          })}
-          <Button title={t('common.cancel')} variant="secondary" onPress={onClose} style={styles.cancel} />
-        </View>
-      </View>
-    </Modal>
+    <View
+      accessibilityRole="menu"
+      accessibilityLabel={title}
+      style={[
+        styles.sheet,
+        {
+          marginBottom: Math.max(insets.bottom, Spacing.two),
+          backgroundColor: theme.backgroundElement,
+          borderColor: theme.border,
+        },
+      ]}>
+      <View style={[styles.grabber, { backgroundColor: theme.border }]} />
+      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.title} numberOfLines={2}>
+        {title}
+      </ThemedText>
+      {items.map((item) => {
+        const color = item.destructive ? theme.dangerText : theme.text;
+        return (
+          <Pressable
+            key={item.label}
+            accessibilityRole="menuitem"
+            onPress={() => {
+              tap();
+              onSelect(item);
+            }}
+            style={({ pressed }) => [styles.item, pressed && { backgroundColor: theme.backgroundSelected }]}>
+            <Icon name={item.icon} size={22} color={color} />
+            <ThemedText style={[styles.label, { color }]}>{item.label}</ThemedText>
+          </Pressable>
+        );
+      })}
+      <Button title={t('common.cancel')} variant="secondary" onPress={onCancel} style={styles.cancel} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    // Phone-width and centred on wide windows (tablets, foldables, landscape).
-    alignItems: 'center',
-    paddingHorizontal: Spacing.two,
-    backgroundColor: 'rgba(26, 20, 16, 0.45)',
-  },
   sheet: {
     width: '100%',
     maxWidth: MaxContentWidth,
@@ -106,6 +88,11 @@ const styles = StyleSheet.create({
     marginTop: Spacing.one,
     marginBottom: Spacing.two,
   },
+  title: {
+    textAlign: 'center',
+    paddingHorizontal: Spacing.three,
+    marginBottom: Spacing.one,
+  },
   item: {
     minHeight: 56,
     flexDirection: 'row',
@@ -115,6 +102,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   label: {
+    flexShrink: 1,
     fontWeight: 900,
   },
   cancel: {

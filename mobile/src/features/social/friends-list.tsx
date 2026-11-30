@@ -2,13 +2,15 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { invalidateSocial, useFriendsList } from '@/api/queries';
 import type { FriendRequest, User } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
+import { dialog } from '@/components/dialog';
 import { EmptyState, SkeletonRows } from '@/components/empty-state';
+import { FindHuntersIcon, InviteIcon } from '@/components/hunt-icons';
 import { Icon } from '@/components/icon';
 import { RaceFriendsArt } from '@/components/illustrations/ranks-art';
 import { SectionLabel } from '@/components/section-label';
@@ -25,10 +27,12 @@ type Props = {
   requests: FriendRequest[] | undefined;
   /** Focus the search field, from the empty state's "Find hunters". */
   onFindHunters: () => void;
+  /** Share an invite link, from the empty state's "Invite". */
+  onInvite: () => void;
 };
 
 /** The Friends side of the Friends tab: incoming requests, requests you sent, and your friends. */
-export function FriendsList({ requests: incoming, onFindHunters }: Props) {
+export function FriendsList({ requests: incoming, onFindHunters, onInvite }: Props) {
   const fmt = useFormat();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -57,26 +61,38 @@ export function FriendsList({ requests: incoming, onFindHunters }: Props) {
         art={<RaceFriendsArt />}
         title={t('friends.noFriendsTitle')}
         hint={t('friends.noFriendsHint')}
-        action={<Button title={t('friends.findHunters')} icon="person-add" onPress={onFindHunters} />}
+        action={
+          <View style={styles.emptyActions}>
+            <Button title={t('friends.findHunters')} iconNode={<FindHuntersIcon size={20} />} onPress={onFindHunters} />
+            <Button title={t('invite.button')} variant="secondary" iconNode={<InviteIcon size={20} />} onPress={onInvite} />
+          </View>
+        }
       />
     );
   }
 
   const openMenu = (user: User) => {
     const name = fmt.displayName(user);
-    // Android alerts show at most 3 buttons.
-    Alert.alert(name, undefined, [
-      {
-        text: t('user.removeFriend'),
-        onPress: () =>
-          Alert.alert(t('user.removeTitle', { name }), t('friends.removeBody'), [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('user.remove'), style: 'destructive', onPress: () => remove.mutate(user.id) },
-          ]),
-      },
-      { text: t('safety.blockName', { name }), style: 'destructive', onPress: () => startBlock(user, () => invalidateSocial(queryClient)) },
-      { text: t('common.cancel'), style: 'cancel' },
-    ]);
+    dialog.menu({
+      title: name,
+      items: [
+        {
+          label: t('user.removeFriend'),
+          icon: 'person-remove',
+          onPress: () =>
+            dialog.alert(t('user.removeTitle', { name }), t('friends.removeBody'), [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('user.remove'), style: 'destructive', onPress: () => remove.mutate(user.id) },
+            ]),
+        },
+        {
+          label: t('safety.blockName', { name }),
+          icon: 'block',
+          destructive: true,
+          onPress: () => startBlock(user, () => invalidateSocial(queryClient)),
+        },
+      ],
+    });
   };
 
   return (
@@ -196,6 +212,10 @@ function MoreButton({ user, onPress }: { user: User; onPress: () => void }) {
 const styles = StyleSheet.create({
   root: {
     gap: Spacing.three,
+  },
+  emptyActions: {
+    alignSelf: 'stretch',
+    gap: Spacing.two,
   },
   section: {
     gap: Spacing.two,
