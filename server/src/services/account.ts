@@ -12,6 +12,9 @@ import { deleteCustomer } from './revenuecat';
 /** Lowercase letters, digits and underscores, 3–20 long. The app checks the same rule. */
 const USERNAME = /^[a-z0-9_]{3,20}$/;
 
+/** Profile pictures are shown at most this big; the app sends 512px squares. */
+const AVATAR_SIDE = 512;
+
 export async function setUsername(ctx: Ctx, user: UserRow, username: string): Promise<UserRow> {
   const clean = username.trim().toLowerCase();
   if (!USERNAME.test(clean)) {
@@ -28,7 +31,9 @@ export async function setUsername(ctx: Ctx, user: UserRow, username: string): Pr
 }
 
 /** Store a new profile picture (a JPEG the app already cropped and shrank) and drop the old one. */
-export async function setAvatar(ctx: Ctx, user: UserRow, jpeg: Buffer): Promise<UserRow> {
+export async function setAvatar(ctx: Ctx, user: UserRow, upload: Buffer): Promise<UserRow> {
+  // Re-encoded like photos: no metadata, and nothing that isn't a real image is stored.
+  const jpeg = await ctx.images.normalize(upload, { maxSide: AVATAR_SIDE });
   const key = `${user.id}/avatar-${randomUUID()}.jpg`;
   await ctx.storage.put(key, jpeg);
   const [row] = await ctx.db.update(users).set({ avatarKey: key }).where(eq(users.id, user.id)).returning();

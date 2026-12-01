@@ -37,10 +37,17 @@ async function markInvalid(ctx: Ctx, submissionId: string, word: { label: string
 
 /** The verifier failed (outage, timeout). The photo wasn't judged, so it doesn't cost the player a try. */
 async function markError(ctx: Ctx, submissionId: string, word: { label: string }) {
-  await ctx.db
-    .update(submissions)
-    .set({ status: 'error', ...verdictMessage('check_failed', word), decidedAt: ctx.clock.now() })
+  const [old] = await ctx.db
+    .select({ imageKey: submissions.imageKey })
+    .from(submissions)
     .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')));
+  const [row] = await ctx.db
+    .update(submissions)
+    .set({ status: 'error', ...verdictMessage('check_failed', word), imageKey: null, decidedAt: ctx.clock.now() })
+    .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')))
+    .returning({ id: submissions.id });
+  // Nobody ever sees an unchecked photo, so don't keep it: failed uploads must not pile up on disk.
+  if (row && old?.imageKey) await ctx.storage.delete(old.imageKey);
 }
 
 /**

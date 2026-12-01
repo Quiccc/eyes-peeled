@@ -2,8 +2,8 @@ import { z } from 'zod';
 
 import type { HttpError } from './errors';
 
-/** Loose UUID shape: enough to keep junk out of uuid columns (Postgres would reject it with a 500). */
-const UUID_SHAPE = /^[0-9a-f-]{36}$/i;
+/** The canonical 8-4-4-4-12 shape. Anything else would make Postgres reject the uuid column with a 500. */
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = (v: unknown): v is string => typeof v === 'string' && UUID_SHAPE.test(v);
 
@@ -19,5 +19,22 @@ export function existingId(v: unknown, missing: () => HttpError): string {
 /** YYYY-MM */
 export const zMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Month must look like 2026-12.');
 
-/** YYYY-MM-DD */
-export const zIsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Dates must look like 2026-12-01.');
+/** YYYY-MM-DD, and a day that exists (2026-02-31 would crash the date math). */
+export const zIsoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Dates must look like 2026-12-01.')
+  .refine((d) => {
+    const parsed = new Date(`${d}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === d;
+  }, 'That date does not exist.');
+
+/**
+ * Control characters (NUL makes Postgres refuse the row), bidi overrides and zero-width characters,
+ * which let a name pose as something else. Removed from free text a player can type.
+ */
+const UNSAFE_CHARS = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+
+export const cleanText = (v: string) => v.replace(UNSAFE_CHARS, '').replace(/\s+/g, ' ').trim();
+
+/** Free text from a player: unsafe characters removed, then trimmed and capped. */
+export const zCleanText = (max: number) => z.string().max(1000).transform((v) => cleanText(v).slice(0, max));

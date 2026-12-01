@@ -1,6 +1,7 @@
 import type { Db } from './db/client';
 import type { Env } from './env';
 import type { Clock } from './lib/clock';
+import type { ImageNormalizer } from './services/images';
 import type { PushSender } from './services/push-sender';
 import type { VerificationQueue } from './services/queue';
 import type { Storage } from './services/storage';
@@ -13,6 +14,8 @@ export type Ctx = {
   env: Env;
   clock: Clock;
   storage: Storage;
+  /** Re-encodes uploads (photos, avatars) before anything else sees them; tests pass them through. */
+  images: ImageNormalizer;
   verifier: Verifier;
   queue: VerificationQueue;
   /** Expo's push service; tests record what would be sent. */

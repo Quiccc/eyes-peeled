@@ -48,7 +48,7 @@ const CHANNEL_FOR: Record<PushKind, string> = {
   monthly_won: 'social',
 };
 
-const EXPO_TOKEN = /^Expo(nent)?PushToken\[[^\]]{1,200}\]$/;
+const EXPO_TOKEN = /^Expo(nent)?PushToken\[[\w-]{1,200}\]$/;
 
 /** The IANA zone if this runtime knows it, else null (the device's reminders then follow UTC). */
 function knownTimeZone(zone: string | undefined): string | null {
@@ -78,6 +78,7 @@ export async function registerToken(ctx: Ctx, me: UserRow, req: PushTokenRequest
 }
 
 export async function removeToken(ctx: Ctx, me: UserRow, token: string): Promise<void> {
+  if (!EXPO_TOKEN.test(token)) return; // can't be stored, so there's nothing to remove
   await ctx.db.delete(pushTokens).where(and(eq(pushTokens.token, token), eq(pushTokens.userId, me.id)));
 }
 

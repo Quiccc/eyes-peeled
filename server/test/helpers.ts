@@ -11,6 +11,7 @@ import type { Ctx } from '../src/context';
 import { openDatabase } from '../src/db/client';
 import { loadEnv } from '../src/env';
 import { seedWords } from '../src/seed/words';
+import { passthroughNormalizer } from '../src/services/images';
 import { pushesIdle } from '../src/services/push';
 import type { PushMessage, PushReceipt, PushSender, PushTicket } from '../src/services/push-sender';
 import { createQueue } from '../src/services/queue';
@@ -65,6 +66,7 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     env,
     clock,
     storage: localStorage({ dir, baseUrl: env.PUBLIC_BASE_URL, secret: env.FILE_URL_SECRET, now: clock.now }),
+    images: passthroughNormalizer(),
     verifier: stubVerifier((label) => decide(label)),
     queue: createQueue(2),
     push,

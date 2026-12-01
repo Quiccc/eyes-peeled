@@ -65,6 +65,11 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     res.status(400).json({ code: 'bad_request', message: 'Invalid JSON body.' });
     return;
   }
+  // A JSON body over the limit is the client's mistake (or abuse), not a server error to alert on.
+  if (err && typeof err === 'object' && 'type' in err && err.type === 'entity.too.large') {
+    res.status(413).json({ code: 'too_large', message: 'Request body is too large.' });
+    return;
+  }
   (req.log ?? logger).error({ err }, 'unhandled error');
   res.status(500).json({ code: 'server_error', message: t('Something went wrong on our side. Please try again.') });
 };

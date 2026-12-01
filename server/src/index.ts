@@ -10,6 +10,7 @@ import { logger } from './lib/logger';
 import { seedWords } from './seed/words';
 import { runPushJobs } from './services/push-jobs';
 import { expoPushSender } from './services/push-sender';
+import { sharpNormalizer } from './services/images';
 import { createQueue } from './services/queue';
 import { autoSchedule } from './services/schedule';
 import { localStorage } from './services/storage';
@@ -36,6 +37,7 @@ const ctx: Ctx = {
     secret: env.FILE_URL_SECRET,
     now: () => systemClock.now(),
   }),
+  images: sharpNormalizer(),
   verifier: verifierFor(env),
   queue: createQueue(2),
   push: expoPushSender(env.EXPO_ACCESS_TOKEN),
