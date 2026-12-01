@@ -36,6 +36,11 @@ const schema = z.object({
   TRANSLATE_MODEL: z.string().default('claude-opus-5-5'),
   /** Default pass threshold for Claude's confidence; a word's own minConfidence wins. */
   VERIFY_MIN_CONFIDENCE: z.coerce.number().min(0).max(1).default(0.7),
+  /**
+   * Photo checks (Claude calls) allowed per game day across all players. A safety net against cost
+   * abuse with many accounts; when it's reached, uploads get a 429 and an error is logged.
+   */
+  VERIFY_DAILY_BUDGET: z.coerce.number().int().positive().default(5000),
   /** How long POST /submissions waits for a verdict before answering 'pending'. */
   VERIFY_SYNC_WAIT_MS: z.coerce.number().int().min(0).default(8000),
   REVENUECAT_SECRET_KEY: optional,

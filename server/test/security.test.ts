@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import sharp from 'sharp';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Daily } from '@shared/types';
 
 import { HttpError } from '../src/lib/errors';
@@ -272,5 +272,66 @@ describe('usernames and search (F15, F19)', () => {
     expect(await names('___')).toEqual([]);
     expect(await names('b_')).toEqual(['b_o']);
     expect(await names('b')).toEqual([]);
+  });
+});
+
+describe('cost and Premium (F3, F8)', () => {
+  it('F3: a player can have at most 2 photos waiting for a verdict', async () => {
+    const slow = await startTestServer({ VERIFY_SYNC_WAIT_MS: '0' });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    slow.setVerdict(async () => {
+      await gate;
+      return { detected: true, confidence: 0.9 };
+    });
+    try {
+      const a = await slow.signIn('alex');
+      const words = ((await slow.http().get('/daily').set(a.auth)).body as Daily).words;
+      const up = (id: string) => slow.http().post(`/words/${id}/submissions`).set(a.auth).attach('photo', jpeg(), 'p.jpg');
+      expect((await up(words[0]!.id)).body.status).toBe('pending');
+      expect((await up(words[1]!.id)).body.status).toBe('pending');
+      const third = await up(words[2]!.id);
+      expect(third.status).toBe(429);
+    } finally {
+      release();
+      await slow.close();
+    }
+  });
+
+  it('F3: the daily photo-check budget is shared by everyone', async () => {
+    const tight = await startTestServer({ VERIFY_DAILY_BUDGET: '2' });
+    try {
+      const a = await tight.signIn('alex');
+      const b = await tight.signIn('bob');
+      const words = ((await tight.http().get('/daily').set(a.auth)).body as Daily).words;
+      const up = (auth: Auth, id: string) => tight.http().post(`/words/${id}/submissions`).set(auth).attach('photo', jpeg(), 'p.jpg');
+      expect((await up(a.auth, words[0]!.id)).status).toBe(200);
+      expect((await up(a.auth, words[1]!.id)).status).toBe(200);
+      expect((await up(b.auth, words[0]!.id)).status).toBe(429);
+      tight.setNow('2026-11-15T12:00:01Z');
+      const tomorrow = ((await tight.http().get('/daily').set(b.auth)).body as Daily).words;
+      expect((await up(b.auth, tomorrow[0]!.id)).status).toBe(200);
+    } finally {
+      await tight.close();
+    }
+  });
+
+  it('F8: a purchase webhook only grants Premium that RevenueCat confirms', async () => {
+    const HOOK = 'webhook-secret-webhook-secret-123456';
+    const rc = await startTestServer({ REVENUECAT_WEBHOOK_AUTH: HOOK, REVENUECAT_SECRET_KEY: 'sk_test' });
+    vi.stubGlobal('fetch', async () => Response.json({ subscriber: { entitlements: {} } }));
+    try {
+      const b = await rc.signIn('bob');
+      const res = await rc
+        .http()
+        .post('/webhooks/revenuecat')
+        .set('Authorization', HOOK)
+        .send({ event: { type: 'INITIAL_PURCHASE', app_user_id: b.id } });
+      expect(res.status).toBe(200);
+      expect((await rc.http().get('/me').set(b.auth)).body.isPremium).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+      await rc.close();
+    }
   });
 });

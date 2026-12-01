@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import { and, count, countDistinct, eq, gte, inArray, min, ne } from 'drizzle-orm';
+import { and, count, countDistinct, eq, gte, inArray, isNull, min, ne, or } from 'drizzle-orm';
 
 import type { Daily, DailyWord, Submission } from '@shared/types';
 
@@ -8,6 +8,7 @@ import type { Ctx } from '../context';
 import { submissions, type SubmissionRow, type UserRow } from '../db/schema';
 import { SUBMISSION_MESSAGES } from '../i18n/messages';
 import { HttpError, notFound } from '../lib/errors';
+import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
 import { toSubmission } from '../lib/present';
 import { existingId } from '../lib/validation';
@@ -20,6 +21,8 @@ import { decide } from './verification';
 const MAX_ATTEMPTS_PER_WORD = 10;
 /** Photos the verifier couldn't check, per player per game day (they don't use up tries). */
 const MAX_FAILED_CHECKS_PER_DAY = 20;
+/** Photos one player may have waiting for a verdict at once (across words). */
+const MAX_PENDING_PER_USER = 2;
 /** Longest edge kept after re-encoding; the app already sends at most this. */
 const MAX_PHOTO_SIDE = 1280;
 /** Photos waiting for a verdict across all players. Each holds its buffer (up to 3.75 MB) in memory. */
@@ -120,6 +123,30 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
     .from(submissions)
     .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'error'), gte(submissions.receivedAt, dayStart(receivedAt))));
   if ((failed?.n ?? 0) >= MAX_FAILED_CHECKS_PER_DAY) {
+    throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
+  }
+
+  // One player can't fill the shared queue: a couple of photos in flight at a time is plenty.
+  const [inFlight] = await ctx.db
+    .select({ n: count() })
+    .from(submissions)
+    .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'pending')));
+  if ((inFlight?.n ?? 0) >= MAX_PENDING_PER_USER) {
+    throw new HttpError(429, 'rate_limited', 'Lots of photos are being checked right now. Try again in a minute.');
+  }
+
+  // A global daily budget for photo checks (duplicates never reach the verifier, so they don't count).
+  const [checkedToday] = await ctx.db
+    .select({ n: count() })
+    .from(submissions)
+    .where(
+      and(
+        gte(submissions.receivedAt, dayStart(receivedAt)),
+        or(isNull(submissions.messageCode), ne(submissions.messageCode, 'duplicate_photo')),
+      ),
+    );
+  if ((checkedToday?.n ?? 0) >= ctx.env.VERIFY_DAILY_BUDGET) {
+    logger.error({ budget: ctx.env.VERIFY_DAILY_BUDGET }, 'daily photo-check budget reached; uploads refused until the next game day');
     throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
   }
 
