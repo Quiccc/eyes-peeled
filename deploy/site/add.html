@@ -35,20 +35,6 @@
   <a class="btn secondary" id="ios" hidden>Download on the App Store</a>
   <small>Already have the app? Tap “Open in the app” to add them as a friend.</small>
 </main>
-<script>
-  // App Store link once the iOS app is public, e.g. "https://apps.apple.com/app/id1234567890".
-  var APP_STORE_URL = '';
-  var name = decodeURIComponent(location.pathname.replace(/^\/add\/?/, '').split('/')[0] || '')
-    .toLowerCase().replace(/[^a-z0-9_]/g, '');
-  if (name) {
-    document.getElementById('title').textContent = '@' + name + ' invited you to Eyes Peeled';
-    document.getElementById('open').href = 'eyespeeled://add/' + name;
-  }
-  if (APP_STORE_URL) {
-    var ios = document.getElementById('ios');
-    ios.href = APP_STORE_URL;
-    ios.hidden = false;
-  }
-</script>
+<script src="/add.js"></script>
 </body>
 </html>

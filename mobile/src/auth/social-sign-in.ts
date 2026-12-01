@@ -49,10 +49,8 @@ export async function isAppleSignInAvailable() {
 export async function getAppleCredential(): Promise<AuthRequest> {
   try {
     const credential = await AppleAuthentication.signInAsync({
-      requestedScopes: [
-        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
-        AppleAuthentication.AppleAuthenticationScope.EMAIL,
-      ],
+      // Only the name: the server never uses or stores an email address.
+      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME],
     });
     if (!credential.identityToken) throw new Error('Apple did not return an identity token.');
     const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
