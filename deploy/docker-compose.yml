@@ -3,6 +3,13 @@
 
 name: eyespeeled
 
+# Bounded logs for every service (they'd otherwise grow until the disk is full).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   db:
     image: postgres:17
@@ -18,7 +25,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
-    # Not published: only the api container can reach it.
+    # Not published, and on an internal network that only the api shares (Caddy can't reach it).
+    networks: [backend]
+    logging: *logging
+    security_opt: [no-new-privileges:true]
 
   api:
     build:
@@ -28,7 +38,9 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgres://eyespeeled:${POSTGRES_PASSWORD}@db:5432/eyespeeled
+      # The api's own non-superuser login once deploy/db-app-role.sh has run (security-report.md F30);
+      # until DB_APP_USER/DB_APP_PASSWORD are set, the owner login as before.
+      DATABASE_URL: postgres://${DB_APP_USER:-eyespeeled}:${DB_APP_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/eyespeeled
       PUBLIC_BASE_URL: https://${API_DOMAIN:?set API_DOMAIN in deploy/.env}
       DATA_DIR: /data
       # Caddy is the one proxy in front.
@@ -39,6 +51,10 @@ services:
       db:
         condition: service_healthy
     stop_grace_period: 30s
+    networks: [backend, frontend]
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
 
   caddy:
     image: caddy:2
@@ -47,6 +63,8 @@ services:
       API_DOMAIN: ${API_DOMAIN}
       # Bare domain for the store pages; the localhost fallback keeps a local stack working without it.
       SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
+      # Space-separated IPs/CIDRs allowed to reach /admin and /admin-panel; empty = anywhere (token still needed).
+      ADMIN_ALLOWED_IPS: ${ADMIN_ALLOWED_IPS:-0.0.0.0/0 ::/0}
     ports:
       - "80:80"
       - "443:443"
@@ -58,6 +76,17 @@ services:
       - caddy_config:/config
     depends_on:
       - api
+    networks: [frontend]
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+
+networks:
+  frontend:
+  # No route out: only the api and the database talk on it.
+  backend:
+    internal: true
 
 volumes:
   pgdata:

@@ -10,3 +10,4 @@
 server/admin/node_modules/
 server/admin/dist/
 **/.env
+**/.env.*

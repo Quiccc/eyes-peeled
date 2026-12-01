@@ -48,7 +48,13 @@ const CHANNEL_FOR: Record<PushKind, string> = {
   monthly_won: 'social',
 };
 
-const EXPO_TOKEN = /^Expo(nent)?PushToken\[[^\]]{1,200}\]$/;
+/** Rows per insert: Postgres allows at most 65,535 parameters in one statement. */
+const INSERT_BATCH = 1000;
+
+const chunks = <T>(items: T[], size: number) =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+const EXPO_TOKEN = /^Expo(nent)?PushToken\[[\w-]{1,200}\]$/;
 
 /** The IANA zone if this runtime knows it, else null (the device's reminders then follow UTC). */
 function knownTimeZone(zone: string | undefined): string | null {
@@ -71,13 +77,22 @@ export async function registerToken(ctx: Ctx, me: UserRow, req: PushTokenRequest
     timeZone: knownTimeZone(req.timeZone),
     updatedAt: ctx.clock.now(),
   };
+  // A token already registered to another account stays with it: the app removes a device's token on
+  // sign-out, so a token that is still taken was most likely copied, and moving it would let anyone
+  // redirect someone else's notifications. Answered the same way, so it doesn't reveal the owner.
+  const [owner] = await ctx.db.select({ userId: pushTokens.userId }).from(pushTokens).where(eq(pushTokens.token, req.token));
+  if (owner && owner.userId !== me.id) {
+    logger.warn({ userId: me.id }, 'push token already belongs to another account; not moved');
+    return;
+  }
   await ctx.db
     .insert(pushTokens)
     .values({ token: req.token, ...row })
-    .onConflictDoUpdate({ target: pushTokens.token, set: row });
+    .onConflictDoUpdate({ target: pushTokens.token, set: row, setWhere: eq(pushTokens.userId, me.id) });
 }
 
 export async function removeToken(ctx: Ctx, me: UserRow, token: string): Promise<void> {
+  if (!EXPO_TOKEN.test(token)) return; // can't be stored, so there's nothing to remove
   await ctx.db.delete(pushTokens).where(and(eq(pushTokens.token, token), eq(pushTokens.userId, me.id)));
 }
 
@@ -135,21 +150,21 @@ export async function notify(ctx: Ctx, recipientIds: string[], push: Push): Prom
       );
     if (!recipients.length) return;
     // Claim the key first, so a retry or a second trigger can't send the same push twice.
-    const claimed = await ctx.db
-      .insert(pushLog)
-      .values(recipients.map((r) => ({ recipientId: r.id, kind: push.kind, key: push.key, sentAt: ctx.clock.now() })))
-      .onConflictDoNothing()
-      .returning({ id: pushLog.recipientId });
-    if (!claimed.length) return;
-    const tokens = await ctx.db
-      .select()
-      .from(pushTokens)
-      .where(
-        inArray(
-          pushTokens.userId,
-          claimed.map((c) => c.id),
-        ),
+    const claimed: { id: string }[] = [];
+    for (const batch of chunks(recipients, INSERT_BATCH)) {
+      claimed.push(
+        ...(await ctx.db
+          .insert(pushLog)
+          .values(batch.map((r) => ({ recipientId: r.id, kind: push.kind, key: push.key, sentAt: ctx.clock.now() })))
+          .onConflictDoNothing()
+          .returning({ id: pushLog.recipientId })),
       );
+    }
+    if (!claimed.length) return;
+    const tokens: (typeof pushTokens.$inferSelect)[] = [];
+    for (const batch of chunks(claimed, INSERT_BATCH)) {
+      tokens.push(...(await ctx.db.select().from(pushTokens).where(inArray(pushTokens.userId, batch.map((c) => c.id)))));
+    }
     await sendTo(ctx, tokens, push);
   } catch (err) {
     logger.error({ err, kind: push.kind }, 'push notify failed');
@@ -198,8 +213,8 @@ async function handleTickets(ctx: Ctx, tokens: string[], tickets: PushTicket[]):
     else if (t.details?.error === 'DeviceNotRegistered') gone.push(token);
     else logger.warn({ error: t.details?.error, message: t.message }, 'push ticket error');
   });
-  if (ok.length) await ctx.db.insert(pushTickets).values(ok).onConflictDoNothing();
-  if (gone.length) await ctx.db.delete(pushTokens).where(inArray(pushTokens.token, gone));
+  for (const batch of chunks(ok, INSERT_BATCH)) await ctx.db.insert(pushTickets).values(batch).onConflictDoNothing();
+  for (const batch of chunks(gone, INSERT_BATCH)) await ctx.db.delete(pushTokens).where(inArray(pushTokens.token, batch));
 }
 
 // ---- background jobs ------------------------------------------------------------

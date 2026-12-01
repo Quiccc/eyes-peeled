@@ -30,6 +30,8 @@ export const users = pgTable(
     provider: text('provider', { enum: ['apple', 'google', 'dev'] }).notNull(),
     providerSub: text('provider_sub').notNull(),
     username: text('username'),
+    /** When the username was last changed (not when it was first picked); renames are limited. */
+    usernameChangedAt: timestamp('username_changed_at', { withTimezone: true }),
     displayName: text('display_name'),
     /** The profile picture the player uploaded (storage key); null shows their initial. */
     avatarKey: text('avatar_key'),
@@ -43,6 +45,17 @@ export const users = pgTable(
   ],
 );
 
+/**
+ * Usernames given up by a rename or account deletion. Nobody else may take one for a while, so invite
+ * links already shared (eyespeeled.app/add/<username>) can't be taken over. The old owner may take it back.
+ */
+export const usernameHolds = pgTable('username_holds', {
+  username: text('username').primaryKey(),
+  /** Who gave it up; null once that account is deleted. */
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  releasedAt: timestamp('released_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const refreshTokens = pgTable(
   'refresh_tokens',
   {
@@ -51,6 +64,8 @@ export const refreshTokens = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     tokenHash: text('token_hash').notNull(),
+    /** Every token rotated from the same sign-in shares this; reusing an old one revokes them all. */
+    familyId: uuid('family_id').notNull().defaultRandom(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
     createdAt: createdAt(),
@@ -201,7 +216,7 @@ export const reports = pgTable('reports', {
   createdAt: createdAt(),
 });
 
-/** Expo push tokens, one row per device. A device that signs into another account moves to it. */
+/** Expo push tokens, one row per device. The app removes a device's token on sign-out; a token stays with the account that registered it. */
 export const pushTokens = pgTable(
   'push_tokens',
   {

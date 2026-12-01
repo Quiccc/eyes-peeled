@@ -29,11 +29,21 @@ describe('auth', () => {
     const r1 = await t.http().post('/auth/refresh').send({ refreshToken });
     expect(r1.status).toBe(200);
     expect(r1.body.refreshToken).not.toBe(refreshToken);
+    const r2 = await t.http().post('/auth/refresh').send({ refreshToken: r1.body.refreshToken });
+    expect(r2.status).toBe(200);
+  });
 
-    const reuse = await t.http().post('/auth/refresh').send({ refreshToken });
-    expect(reuse.status).toBe(401);
-    const next = await t.http().post('/auth/refresh').send({ refreshToken: r1.body.refreshToken });
-    expect(next.status).toBe(200);
+  it('revokes the whole session when an old refresh token is used again (F7)', async () => {
+    const { refreshToken } = await t.signIn('alex');
+    const other = await t.signIn('alex', { username: false }); // another device, its own session
+    const r1 = await t.http().post('/auth/refresh').send({ refreshToken });
+
+    // Someone replays the copied old token: it fails, and the token rotated from it dies too.
+    expect((await t.http().post('/auth/refresh').send({ refreshToken })).status).toBe(401);
+    expect((await t.http().post('/auth/refresh').send({ refreshToken: r1.body.refreshToken })).status).toBe(401);
+
+    // Other sign-ins of the same account are untouched.
+    expect((await t.http().post('/auth/refresh').send({ refreshToken: other.refreshToken })).status).toBe(200);
   });
 
   it('expires access tokens after 15 minutes', async () => {

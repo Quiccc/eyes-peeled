@@ -48,6 +48,22 @@ Docker Desktop (Windows/macOS) can run the same stack with no VPS and no DNS:
 
 Check after deploying: `curl -i https://<SITE_DOMAIN>/.well-known/assetlinks.json` must answer 200 with `Content-Type: application/json` and no redirect. iOS reads the file when the app is installed or updated.
 
+## Hardening (one-time, recommended)
+These close findings from the security review (`security-report.md`, kept out of git).
+- **Database login for the api (F30).** The `eyespeeled` login is a Postgres superuser. Give the api its own login that isn't one:
+  ```sh
+  cd /opt/eyespeeled/deploy
+  P=$(openssl rand -hex 32); DB_APP_PASSWORD=$P ./db-app-role.sh
+  printf 'DB_APP_USER=eyespeeled_app
+DB_APP_PASSWORD=%s
+' "$P" >> .env
+  docker compose up -d --force-recreate --no-deps api
+  ```
+  The api still runs migrations at startup (it owns the tables), but can't create roles or run shell commands through the database. Backups and restores keep using `eyespeeled`.
+- **Admin from your IP only.** Set `ADMIN_ALLOWED_IPS` in `.env` (space-separated IPs/CIDRs), then `docker compose up -d --force-recreate caddy`. Everyone else gets a 404 on `/admin` and `/admin-panel`.
+- **Expo push security (F34).** expo.dev → account settings → Access tokens → turn on *enhanced push security*, create a robot token, put it in `EXPO_ACCESS_TOKEN`, recreate the api.
+- **Files.** `chmod 600 .env` and `chmod 700 /var/backups/eyespeeled` (new backups are created root-only).
+
 ## Updating
 ```sh
 cd /opt/eyespeeled && git pull && cd deploy && docker compose up -d --build
@@ -66,15 +82,19 @@ docker compose logs -f caddy
 chmod +x backup.sh
 crontab -e   # add: 15 3 * * * /opt/eyespeeled/deploy/backup.sh >> /var/log/eyespeeled-backup.log 2>&1
 ```
-Also copy `/var/backups/eyespeeled` off the machine, e.g. with rclone to cloud storage or your provider's snapshots. A backup kept on the same disk doesn't protect against losing the disk.
+Backup files are readable by root only. Two optional settings in `.env` make them safer:
+- `BACKUP_AGE_RECIPIENT`: encrypt every backup with [age](https://github.com/FiloSottile/age) (`apt install age`). Create the key pair on **your own computer** (`age-keygen -o eyespeeled-backup.key`), put only the public key (`age1…`) here, and keep the private key off the server.
+- `BACKUP_RCLONE_REMOTE`: also copy each backup off the server with [rclone](https://rclone.org) (`apt install rclone`, then `rclone config`), e.g. `b2:eyespeeled-backups`. A backup kept on the same disk doesn't protect against losing the disk.
 
 **Restore** (test this once before launch):
 ```sh
 docker compose stop api
 docker compose exec -T db pg_restore -U eyespeeled -d eyespeeled --clean --if-exists < /var/backups/eyespeeled/db-<stamp>.dump
+# encrypted backups: age -d -i eyespeeled-backup.key db-<stamp>.dump.age | docker compose exec -T db pg_restore ...
 docker compose run --rm -T --entrypoint tar api -C /data -xzf - < /var/backups/eyespeeled/uploads-<stamp>.tar.gz
 docker compose start api
 ```
+If the api uses its own login (see Hardening), run `./db-app-role.sh` again after a restore so it owns the restored tables.
 
 ## Limits
 Run **one** api container. The photo-check queue, the rate limits and the uploads folder are all local to the process. Scaling out would need a shared queue, a shared rate-limit store and object storage for photos.

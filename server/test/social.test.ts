@@ -85,10 +85,9 @@ describe('friends', () => {
     const c = await t.signIn('bea');
     await befriend(a, b);
     await t.http().post('/friends/requests').set(c.auth).send({ userId: a.id });
-    const results = (await t.http().get('/users/search').query({ q: 'b' }).set(a.auth)).body as {
-      user: { username: string };
-      friendStatus: string;
-    }[];
+    type Result = { user: { username: string }; friendStatus: string };
+    const find = async (q: string) => (await t.http().get('/users/search').query({ q }).set(a.auth)).body as Result[];
+    const results = [...(await find('be')), ...(await find('bo'))];
     expect(Object.fromEntries(results.map((r) => [r.user.username, r.friendStatus]))).toEqual({
       bea: 'incoming',
       bob: 'friends',
@@ -338,6 +337,9 @@ describe('account and moderation', () => {
       const words = ((await mod.http().get('/daily').set(a.auth)).body as Daily).words;
       const sub = (await mod.http().post(`/words/${words[0]!.id}/submissions`).set(a.auth).attach('photo', jpeg(), 'p.jpg'))
         .body;
+      // Photos are reported from the friends feed.
+      await mod.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+      await mod.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
       await mod.http().post('/reports').set(b.auth).send({ submissionId: sub.id, reason: 'cheating' });
 
       expect((await mod.http().get('/admin/reports')).status).toBe(404); // no token

@@ -4,7 +4,7 @@ import type { UserProfile } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { dailyWords, submissions, type UserRow } from '../db/schema';
-import { toUser } from '../lib/present';
+import { toSelf, toUser } from '../lib/present';
 import { addDays, todayGame } from '../lib/time';
 import { todaysFinds } from './feed';
 import { monthStanding } from './leaderboard';
@@ -46,7 +46,7 @@ export async function profileOf(ctx: Ctx, viewer: UserRow, subject: UserRow): Pr
   const standing = await monthStanding(ctx, viewer, subject.id);
 
   return {
-    user: toUser(subject, ctx.storage),
+    user: isSelf ? toSelf(subject, ctx.storage) : toUser(subject, ctx.storage),
     friendStatus: rel.status,
     requestId: rel.requestId,
     monthPoints: standing.monthPoints,

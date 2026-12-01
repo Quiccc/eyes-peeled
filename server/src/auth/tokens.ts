@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { jwtVerify, SignJWT } from 'jose';
 
 import type { Ctx } from '../context';
@@ -34,25 +34,30 @@ export async function verifyAccessToken(ctx: Ctx, token: string): Promise<string
   }
 }
 
-/** A new opaque refresh token. Only its hash is stored. */
-async function issueRefreshToken(ctx: Ctx, userId: string): Promise<string> {
+/** A new opaque refresh token. Only its hash is stored. A sign-in starts a new family; a rotation stays in it. */
+async function issueRefreshToken(ctx: Ctx, userId: string, familyId?: string): Promise<string> {
   const token = randomBytes(32).toString('base64url');
   await ctx.db.insert(refreshTokens).values({
     userId,
     tokenHash: hash(token),
+    ...(familyId && { familyId }),
     expiresAt: new Date(ctx.clock.now().getTime() + REFRESH_TTL_MS),
   });
   return token;
 }
 
-export async function issueTokens(ctx: Ctx, userId: string) {
+export async function issueTokens(ctx: Ctx, userId: string, familyId?: string) {
   return {
     accessToken: await signAccessToken(ctx, userId),
-    refreshToken: await issueRefreshToken(ctx, userId),
+    refreshToken: await issueRefreshToken(ctx, userId, familyId),
   };
 }
 
-/** Swap a valid refresh token for a new pair (the old one is revoked). null when invalid. */
+/**
+ * Swap a valid refresh token for a new pair (the old one is revoked). null when invalid. A token that
+ * was already rotated is being used a second time, which means it was copied: the whole family (that
+ * sign-in on every device it reached) is revoked, so a thief can't keep the session.
+ */
 export async function rotateRefreshToken(ctx: Ctx, token: string) {
   const now = ctx.clock.now();
   const [row] = await ctx.db
@@ -62,8 +67,28 @@ export async function rotateRefreshToken(ctx: Ctx, token: string) {
       and(eq(refreshTokens.tokenHash, hash(token)), isNull(refreshTokens.revokedAt), gt(refreshTokens.expiresAt, now)),
     )
     .returning();
-  if (!row) return null;
-  return { userId: row.userId, tokens: await issueTokens(ctx, row.userId) };
+  if (!row) {
+    const [reused] = await ctx.db
+      .select({ familyId: refreshTokens.familyId })
+      .from(refreshTokens)
+      .where(and(eq(refreshTokens.tokenHash, hash(token)), isNotNull(refreshTokens.revokedAt)));
+    if (reused) {
+      await ctx.db
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(and(eq(refreshTokens.familyId, reused.familyId), isNull(refreshTokens.revokedAt)));
+    }
+    return null;
+  }
+  return { userId: row.userId, tokens: await issueTokens(ctx, row.userId, row.familyId) };
+}
+
+/** Forget refresh tokens that can't be used any more: expired, or revoked over a week ago (kept that long to catch reuse). */
+export async function pruneRefreshTokens(ctx: Ctx): Promise<void> {
+  const now = ctx.clock.now();
+  await ctx.db
+    .delete(refreshTokens)
+    .where(or(lt(refreshTokens.expiresAt, now), lt(refreshTokens.revokedAt, new Date(now.getTime() - 7 * 86_400_000))));
 }
 
 /** Revoke one refresh token, or all of a user's tokens when none is given. */

@@ -91,7 +91,9 @@ export async function handleWebhook(ctx: Ctx, event: WebhookEvent): Promise<void
   if (!isUuid(userId)) return; // anonymous RevenueCat ids are not ours
   if (event.entitlement_ids && !event.entitlement_ids.includes(ENTITLEMENT)) return;
 
-  if (GRANT.has(type)) await setPremium(ctx, userId, true);
+  // Grants are confirmed with RevenueCat too (when the secret key is set, as in production), so the
+  // webhook secret alone can't hand out Premium.
+  if (GRANT.has(type)) await applyEntitlement(ctx, userId, true);
   // A lifetime purchase is only lost through a refund. Even then the user may own Premium through
   // another purchase, so ask RevenueCat rather than revoking outright.
   else if (type === 'CANCELLATION' && event.cancel_reason === REFUND) await applyEntitlement(ctx, userId, false);

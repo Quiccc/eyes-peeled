@@ -5,7 +5,7 @@ import type { DeleteAccountRequest, NotificationPrefs, User, UserProfile } from 
 
 import type { Ctx } from '../context';
 import { badRequest } from '../lib/errors';
-import { toUser } from '../lib/present';
+import { toSelf } from '../lib/present';
 import { isJpeg, jpegUpload } from '../lib/upload';
 import { me, requireAuth } from '../middleware/auth';
 import { clearAvatar, deleteAccount, setAvatar, setUsername } from '../services/account';
@@ -24,12 +24,12 @@ export function meRoutes(ctx: Ctx) {
   const auth = requireAuth(ctx);
 
   r.get('/me', auth, (req, res) => {
-    res.json(toUser(me(req), ctx.storage) satisfies User);
+    res.json(toSelf(me(req), ctx.storage) satisfies User);
   });
 
   r.patch('/me', auth, async (req, res) => {
     const { username } = z.object({ username: z.string().max(50) }).parse(req.body);
-    res.json(toUser(await setUsername(ctx, me(req), username), ctx.storage) satisfies User);
+    res.json(toSelf(await setUsername(ctx, me(req), username), ctx.storage) satisfies User);
   });
 
   r.put('/me/push-token', auth, async (req, res) => {
@@ -78,11 +78,11 @@ export function meRoutes(ctx: Ctx) {
     const file = req.file;
     if (!file) throw badRequest('Attach the picture in the "photo" field.');
     if (!isJpeg(file.buffer)) throw badRequest('The picture must be a JPEG.');
-    res.json(toUser(await setAvatar(ctx, me(req), file.buffer), ctx.storage) satisfies User);
+    res.json(toSelf(await setAvatar(ctx, me(req), file.buffer), ctx.storage) satisfies User);
   });
 
   r.delete('/me/avatar', auth, async (req, res) => {
-    res.json(toUser(await clearAvatar(ctx, me(req).id), ctx.storage) satisfies User);
+    res.json(toSelf(await clearAvatar(ctx, me(req).id), ctx.storage) satisfies User);
   });
 
   r.get('/me/profile', auth, async (req, res) => {
@@ -90,7 +90,7 @@ export function meRoutes(ctx: Ctx) {
   });
 
   r.post('/me/purchases/sync', auth, async (req, res) => {
-    res.json(toUser(await syncPremium(ctx, me(req)), ctx.storage) satisfies User);
+    res.json(toSelf(await syncPremium(ctx, me(req)), ctx.storage) satisfies User);
   });
 
   return r;

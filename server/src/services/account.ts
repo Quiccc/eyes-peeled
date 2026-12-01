@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 
 import type { Ctx } from '../context';
-import { users, type UserRow } from '../db/schema';
+import { usernameHolds, users, type UserRow } from '../db/schema';
 import { HttpError, notFound } from '../lib/errors';
 import { isUniqueViolation } from '../lib/sql';
 import { revokeAppleToken } from './apple-revoke';
@@ -12,23 +12,75 @@ import { deleteCustomer } from './revenuecat';
 /** Lowercase letters, digits and underscores, 3–20 long. The app checks the same rule. */
 const USERNAME = /^[a-z0-9_]{3,20}$/;
 
+/** Profile pictures are shown at most this big; the app sends 512px squares. */
+const AVATAR_SIDE = 512;
+
 export async function setUsername(ctx: Ctx, user: UserRow, username: string): Promise<UserRow> {
   const clean = username.trim().toLowerCase();
   if (!USERNAME.test(clean)) {
     throw new HttpError(400, 'invalid_username', 'Use 3–20 letters, numbers or underscores.');
   }
+  if (clean === user.username) return user;
+  const now = ctx.clock.now();
+  if (user.username && user.usernameChangedAt && now.getTime() - user.usernameChangedAt.getTime() < RENAME_COOLDOWN_MS) {
+    throw new HttpError(429, 'username_cooldown', 'You can change your username once every 30 days.');
+  }
+  // Staff-like names and names someone else gave up recently look taken, so impersonation and
+  // invite-link takeovers fail the same way as a clash.
+  if (isReserved(clean) || (await heldForSomeoneElse(ctx, clean, user.id, now))) throw usernameTaken();
   try {
-    const [row] = await ctx.db.update(users).set({ username: clean }).where(eq(users.id, user.id)).returning();
-    if (!row) throw new Error('user vanished');
-    return row;
+    return await ctx.db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(users)
+        .set({ username: clean, usernameChangedAt: user.username ? now : null })
+        .where(eq(users.id, user.id))
+        .returning();
+      if (!row) throw new Error('user vanished');
+      if (user.username) await holdUsername(tx, user.username, user.id, now);
+      return row;
+    });
   } catch (e) {
-    if (isUniqueViolation(e)) throw new HttpError(409, 'username_taken', 'That username is taken. Try another one.');
+    if (isUniqueViolation(e)) throw usernameTaken();
     throw e;
   }
 }
 
+const usernameTaken = () => new HttpError(409, 'username_taken', 'That username is taken. Try another one.');
+
+/** Renames allowed once per this long. */
+const RENAME_COOLDOWN_MS = 30 * 86_400_000;
+/** A username someone gave up stays theirs this long. */
+const HOLD_MS = 30 * 86_400_000;
+
+/** Names (and name starts) that would let a player pose as the game or its staff. */
+const RESERVED_EXACT = new Set(['admin', 'administrator', 'support', 'help', 'helpdesk', 'staff', 'team', 'moderator', 'mod', 'mods', 'official', 'system', 'root', 'security', 'privacy', 'eyes_peeled', 'eyespeeled', 'null', 'undefined', '__proto__', 'constructor', 'prototype']);
+const RESERVED_PREFIXES = ['eyespeeled', 'eyes_peeled', 'admin', 'support', 'moderator', 'official', 'staff_'];
+
+export function isReserved(name: string): boolean {
+  return RESERVED_EXACT.has(name) || RESERVED_PREFIXES.some((p) => name.startsWith(p));
+}
+
+async function heldForSomeoneElse(ctx: Ctx, name: string, userId: string, now: Date): Promise<boolean> {
+  const [hold] = await ctx.db
+    .select({ userId: usernameHolds.userId })
+    .from(usernameHolds)
+    .where(and(eq(usernameHolds.username, name), gt(usernameHolds.releasedAt, new Date(now.getTime() - HOLD_MS))));
+  return !!hold && hold.userId !== userId;
+}
+
+type Tx = Parameters<Parameters<Ctx['db']['transaction']>[0]>[0];
+
+async function holdUsername(db: Ctx['db'] | Tx, name: string, userId: string | null, now: Date): Promise<void> {
+  await db
+    .insert(usernameHolds)
+    .values({ username: name, userId, releasedAt: now })
+    .onConflictDoUpdate({ target: usernameHolds.username, set: { userId, releasedAt: now } });
+}
+
 /** Store a new profile picture (a JPEG the app already cropped and shrank) and drop the old one. */
-export async function setAvatar(ctx: Ctx, user: UserRow, jpeg: Buffer): Promise<UserRow> {
+export async function setAvatar(ctx: Ctx, user: UserRow, upload: Buffer): Promise<UserRow> {
+  // Re-encoded like photos: no metadata, and nothing that isn't a real image is stored.
+  const jpeg = await ctx.images.normalize(upload, { maxSide: AVATAR_SIDE });
   const key = `${user.id}/avatar-${randomUUID()}.jpg`;
   await ctx.storage.put(key, jpeg);
   const [row] = await ctx.db.update(users).set({ avatarKey: key }).where(eq(users.id, user.id)).returning();
@@ -63,6 +115,8 @@ export async function deleteAccount(
     await revokeAppleToken(ctx.env, opts.appleAuthorizationCode);
   }
   await deleteCustomer(ctx, user.id);
+  // Keep the name out of reach for a while, so invite links to the deleted player can't be taken over.
+  if (user.username) await holdUsername(ctx.db, user.username, null, ctx.clock.now());
   // Cascades to submissions, tokens, friendships, requests and blocks.
   await ctx.db.delete(users).where(eq(users.id, user.id));
   await ctx.storage.delete(`${user.id}/`);

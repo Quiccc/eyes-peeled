@@ -7,14 +7,16 @@ import { verifyIdentity } from '../auth/identity';
 import { issueTokens, revokeRefreshTokens, rotateRefreshToken } from '../auth/tokens';
 import type { Ctx } from '../context';
 import { sessionExpired } from '../lib/errors';
-import { toUser } from '../lib/present';
+import { zCleanText } from '../lib/validation';
+import { toSelf } from '../lib/present';
 import { me, requireAuth } from '../middleware/auth';
 import { findUser, signInUser } from '../services/users';
 
 const signInBody = z.object({
   provider: z.enum(['apple', 'google']),
   idToken: z.string().min(1).max(8192),
-  fullName: z.string().max(100).nullish(),
+  /** Apple sends the name only the first time; it's free text from the device, so it is cleaned and capped. */
+  fullName: zCleanText(40).nullish(),
 });
 
 export function authRoutes(ctx: Ctx) {
@@ -23,7 +25,7 @@ export function authRoutes(ctx: Ctx) {
   r.post('/auth/signin', async (req, res) => {
     const identity = await verifyIdentity(ctx.env, signInBody.parse(req.body));
     const { user, isNewUser } = await signInUser(ctx, identity);
-    res.json({ ...(await issueTokens(ctx, user.id)), user: toUser(user, ctx.storage), isNewUser } satisfies AuthResponse);
+    res.json({ ...(await issueTokens(ctx, user.id)), user: toSelf(user, ctx.storage), isNewUser } satisfies AuthResponse);
   });
 
   r.post('/auth/refresh', async (req, res) => {

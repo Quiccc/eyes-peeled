@@ -17,6 +17,7 @@ export type User = {
   id: string;
   /** null until the user picks one on first login */
   username: string | null;
+  /** The provider's name. Only set for the signed-in user themself; null for everyone else. */
   displayName: string | null;
   /** The profile picture the player uploaded (a signed link), or null to show their initial. */
   avatarUrl: string | null;
@@ -70,7 +71,7 @@ export type Submission = {
   comboPoints: number;
   /** Order in which this valid photo arrived for the word (1 = first finder). null unless valid. */
   rank: number | null;
-  /** AI confidence 0–1 that the object is in the photo, informational */
+  /** Always null: the verifier's confidence is kept for the admin stats only. */
   confidence: number | null;
   /** Human-readable explanation, mainly for invalid results, in the request's language */
   message: string | null;

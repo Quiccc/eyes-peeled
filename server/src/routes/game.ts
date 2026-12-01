@@ -19,7 +19,8 @@ const upload = jpegUpload(MAX_PHOTO_BYTES);
 const leaderboardQuery = z.object({
   scope: z.enum(['global', 'friends']).default('global'),
   /** An offset from the previous page; anything else starts from the top. */
-  cursor: z.string().max(20).regex(/^\d+$/).optional().catch(undefined),
+  // At most 6 digits: a bigger offset is past any real board and would overflow Postgres' bigint.
+  cursor: z.string().regex(/^\d{1,6}$/).optional().catch(undefined),
 });
 
 export function gameRoutes(ctx: Ctx) {

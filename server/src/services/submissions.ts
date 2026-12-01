@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import { and, count, countDistinct, eq, inArray, min, notInArray } from 'drizzle-orm';
+import { and, count, countDistinct, eq, gte, inArray, isNull, min, ne, or } from 'drizzle-orm';
 
 import type { Daily, DailyWord, Submission } from '@shared/types';
 
@@ -8,16 +8,23 @@ import type { Ctx } from '../context';
 import { submissions, type SubmissionRow, type UserRow } from '../db/schema';
 import { SUBMISSION_MESSAGES } from '../i18n/messages';
 import { HttpError, notFound } from '../lib/errors';
+import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
 import { toSubmission } from '../lib/present';
 import { existingId } from '../lib/validation';
-import { nextDayStart, gameDate } from '../lib/time';
+import { dayStart, nextDayStart, gameDate } from '../lib/time';
 import { wordName } from '../lib/words';
 import { dailyWordById, wordsForDate } from './daily-words';
 import { MAX_POINTS } from './scoring';
 import { decide } from './verification';
 
 const MAX_ATTEMPTS_PER_WORD = 10;
+/** Photos the verifier couldn't check, per player per game day (they don't use up tries). */
+const MAX_FAILED_CHECKS_PER_DAY = 20;
+/** Photos one player may have waiting for a verdict at once (across words). */
+const MAX_PENDING_PER_USER = 2;
+/** Longest edge kept after re-encoding; the app already sends at most this. */
+const MAX_PHOTO_SIDE = 1280;
 /** Photos waiting for a verdict across all players. Each holds its buffer (up to 3.75 MB) in memory. */
 export const MAX_QUEUED_CHECKS = 50;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -79,7 +86,7 @@ export async function getDaily(ctx: Ctx, user: UserRow): Promise<Daily> {
 
 // ---- POST /words/:wordId/submissions -----------------------------------------
 
-export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: string, photo: Buffer): Promise<Submission> {
+export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: string, upload: Buffer): Promise<Submission> {
   // The receipt time decides the score, so take it before any slow work.
   const receivedAt = ctx.clock.now();
   const dailyWordId = existingId(rawWordId, wordGone);
@@ -110,19 +117,55 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
     );
   }
 
+  // Failed checks don't use up a try, but they still cost a call and an upload: cap them per day.
+  const [failed] = await ctx.db
+    .select({ n: count() })
+    .from(submissions)
+    .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'error'), gte(submissions.receivedAt, dayStart(receivedAt))));
+  if ((failed?.n ?? 0) >= MAX_FAILED_CHECKS_PER_DAY) {
+    throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
+  }
+
+  // One player can't fill the shared queue: a couple of photos in flight at a time is plenty.
+  const [inFlight] = await ctx.db
+    .select({ n: count() })
+    .from(submissions)
+    .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'pending')));
+  if ((inFlight?.n ?? 0) >= MAX_PENDING_PER_USER) {
+    throw new HttpError(429, 'rate_limited', 'Lots of photos are being checked right now. Try again in a minute.');
+  }
+
+  // A global daily budget for photo checks (duplicates never reach the verifier, so they don't count).
+  const [checkedToday] = await ctx.db
+    .select({ n: count() })
+    .from(submissions)
+    .where(
+      and(
+        gte(submissions.receivedAt, dayStart(receivedAt)),
+        or(isNull(submissions.messageCode), ne(submissions.messageCode, 'duplicate_photo')),
+      ),
+    );
+  if ((checkedToday?.n ?? 0) >= ctx.env.VERIFY_DAILY_BUDGET) {
+    logger.error({ budget: ctx.env.VERIFY_DAILY_BUDGET }, 'daily photo-check budget reached; uploads refused until the next game day');
+    throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
+  }
+
   if (ctx.queue.size() >= MAX_QUEUED_CHECKS) {
     throw new HttpError(429, 'rate_limited', 'Lots of photos are being checked right now. Try again in a minute.');
   }
 
+  // Only the re-encoded pixels are hashed, stored and checked: junk files are refused here, and
+  // metadata never reaches the disk, Claude or other players.
+  const photo = await ctx.images.normalize(upload, { maxSide: MAX_PHOTO_SIDE });
   const sha = createHash('sha256').update(photo).digest('hex');
   const id = randomUUID();
 
-  // Exact re-uploads (your own or someone else's photo) never count, and aren't stored. A photo the
-  // verifier couldn't check may be sent again.
+  // Exact re-uploads (your own or someone else's photo) never count, and aren't stored. That includes
+  // photos a moderator removed. A photo the verifier couldn't check may be sent again.
   const [dupe] = await ctx.db
     .select({ n: count() })
     .from(submissions)
-    .where(and(eq(submissions.imageSha256, sha), notInArray(submissions.status, ['removed', 'error'])));
+    .where(and(eq(submissions.imageSha256, sha), ne(submissions.status, 'error')));
   const isDupe = (dupe?.n ?? 0) > 0;
 
   const imageKey = isDupe ? null : `${user.id}/${id}.jpg`;

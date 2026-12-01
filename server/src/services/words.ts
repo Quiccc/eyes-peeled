@@ -61,6 +61,9 @@ export async function addWord(ctx: Ctx, label: string, difficulty: Difficulty): 
 
 const TARGET_LOCALES = SUPPORTED_LOCALES.filter((l) => l !== 'en');
 
+/** Words translated per "Auto-translate" run. */
+const TRANSLATE_BATCH = 50;
+
 /** Keep only supported languages with non-empty text. */
 export function cleanTranslations(input: Record<string, string | undefined>): WordTranslations {
   const out: WordTranslations = {};
@@ -81,7 +84,8 @@ export async function translateWords(ctx: Ctx, ids?: string[]): Promise<Translat
     throw new HttpError(503, 'translator_unavailable', 'Auto-translate needs ANTHROPIC_API_KEY on the server.');
   }
   const rows = await (ids ? ctx.db.select().from(words).where(inArray(words.id, ids)) : ctx.db.select().from(words));
-  const missing = rows.filter((w) => TARGET_LOCALES.some((l) => !w.translations[l]?.trim()));
+  // One Claude call per word: cap a run so one click can't take hours (the panel shows what's left).
+  const missing = rows.filter((w) => TARGET_LOCALES.some((l) => !w.translations[l]?.trim())).slice(0, TRANSLATE_BATCH);
   let translated = 0;
   const failed: string[] = [];
   for (const w of missing) {
