@@ -17,11 +17,11 @@ export async function notifyPassed(ctx: Ctx, passerId: string, submissionId: str
       .select({ points: submissions.points, combo: submissions.comboPoints, status: submissions.status })
       .from(submissions)
       .where(eq(submissions.id, submissionId)),
-    ctx.db.select({ username: users.username }).from(users).where(eq(users.id, passerId)),
+    ctx.db.select({ username: users.username, bannedAt: users.bannedAt }).from(users).where(eq(users.id, passerId)),
     friendIds(ctx, passerId),
     blockedIds(ctx, passerId),
   ]);
-  if (find?.status !== 'valid' || !passer?.username) return;
+  if (find?.status !== 'valid' || !passer?.username || passer.bannedAt) return;
   const others = friends.filter((id) => !blocked.has(id));
   if (!others.length) return;
   const totals = await monthTotals(ctx, [passerId, ...others]);
@@ -62,9 +62,9 @@ export async function notifyAllFound(ctx: Ctx, userId: string, date: string): Pr
           ne(dailyWords.difficulty, 'expert'),
         ),
       ),
-    ctx.db.select({ username: users.username }).from(users).where(eq(users.id, userId)),
+    ctx.db.select({ username: users.username, bannedAt: users.bannedAt }).from(users).where(eq(users.id, userId)),
   ]);
-  if (!words.length || found.length < words.length || !player?.username) return;
+  if (!words.length || found.length < words.length || !player?.username || player.bannedAt) return;
   const [friends, blocked] = await Promise.all([friendIds(ctx, userId), blockedIds(ctx, userId)]);
   notifyLater(
     ctx,

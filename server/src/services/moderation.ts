@@ -147,6 +147,11 @@ export async function banUser(ctx: Ctx, id: string): Promise<void> {
   const [row] = await ctx.db.update(users).set({ bannedAt: ctx.clock.now() }).where(eq(users.id, id)).returning({ id: users.id });
   if (!row) throw notFound('User not found.');
   await revokeRefreshTokens(ctx, id);
+  // Photos still waiting for a verdict must not turn into finds (points, ranks, "passed you" pushes).
+  await ctx.db
+    .update(submissions)
+    .set({ status: 'removed', points: 0, comboPoints: 0, rank: null })
+    .where(and(eq(submissions.userId, id), eq(submissions.status, 'pending')));
 }
 
 export async function unbanUser(ctx: Ctx, id: string): Promise<void> {

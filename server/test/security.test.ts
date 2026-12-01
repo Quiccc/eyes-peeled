@@ -335,3 +335,32 @@ describe('cost and Premium (F3, F8)', () => {
     }
   });
 });
+
+describe('bans (F20)', () => {
+  it("a ban voids the player's photos still waiting for a verdict", async () => {
+    const slow = await startTestServer({ VERIFY_SYNC_WAIT_MS: '0' });
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    slow.setVerdict(async () => {
+      await gate;
+      return { detected: true, confidence: 0.9 };
+    });
+    try {
+      const a = await slow.signIn('alex');
+      const word = ((await slow.http().get('/daily').set(a.auth)).body as Daily).words[0]!;
+      const sub = (await slow.http().post(`/words/${word.id}/submissions`).set(a.auth).attach('photo', jpeg(), 'p.jpg')).body;
+      expect(sub.status).toBe('pending');
+      const { banUser } = await import('../src/services/moderation');
+      await banUser(slow.ctx, a.id);
+      release();
+      await slow.ctx.queue.idle();
+      const { submissions } = await import('../src/db/schema');
+      const [row] = await slow.ctx.db.select().from(submissions);
+      expect(row!.status).toBe('removed');
+      expect(row!.points).toBe(0);
+    } finally {
+      release();
+      await slow.close();
+    }
+  });
+});

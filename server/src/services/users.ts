@@ -23,10 +23,18 @@ export async function signInUser(ctx: Ctx, id: Identity): Promise<{ user: UserRo
 
   let user = existing;
   if (!user) {
+    // Two first sign-ins at once: the second insert finds the row the first one made.
     [user] = await ctx.db
       .insert(users)
       .values({ provider: id.provider, providerSub: id.sub, displayName: id.displayName })
+      .onConflictDoNothing()
       .returning();
+    user ??= (
+      await ctx.db
+        .select()
+        .from(users)
+        .where(and(eq(users.provider, id.provider), eq(users.providerSub, id.sub)))
+    )[0];
   } else if (id.provider === 'google' || (id.displayName && !user.displayName)) {
     [user] = await ctx.db
       .update(users)

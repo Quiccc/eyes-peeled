@@ -1,5 +1,6 @@
 import { lt, sql } from 'drizzle-orm';
 
+import { pruneRefreshTokens } from '../auth/tokens';
 import type { Ctx } from '../context';
 import { jobRuns } from '../db/schema';
 import { rowsOf } from '../lib/sql';
@@ -218,10 +219,20 @@ export async function sendMonthlyResults(ctx: Ctx): Promise<number> {
 // ---- the job --------------------------------------------------------------------
 
 /** Run every minute: the daily push, streak reminders, monthly results, receipt checks and cleanup. */
+let running = false;
+
 export async function runPushJobs(ctx: Ctx): Promise<void> {
-  await sendDailyPush(ctx);
-  await sendStreakReminders(ctx);
-  await sendMonthlyResults(ctx);
-  await checkReceipts(ctx);
-  await prunePushLog(ctx);
+  // A slow run (a big daily push) must not overlap the next minute's.
+  if (running) return;
+  running = true;
+  try {
+    await sendDailyPush(ctx);
+    await sendStreakReminders(ctx);
+    await sendMonthlyResults(ctx);
+    await checkReceipts(ctx);
+    await prunePushLog(ctx);
+    await pruneRefreshTokens(ctx);
+  } finally {
+    running = false;
+  }
 }
