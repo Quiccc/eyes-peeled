@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.eyespeeled.app",
-      "sha256_cert_fingerprints": ["PLAY_APP_SIGNING_SHA256", "UPLOAD_KEY_SHA256"]
+      "sha256_cert_fingerprints": ["D5:EE:3A:BC:03:17:7C:E7:58:DB:1E:61:54:34:5E:B8:FF:8E:6B:60:3A:0B:56:30:3A:55:EC:9A:0A:3F:D6:97", "54:79:90:A3:E5:A1:31:06:EC:BE:83:6E:0D:C9:EE:E1:25:85:3A:9A:8C:68:DE:C2:9A:26:9B:69:CC:B2:27:DB"]
     }
   }
 ]
