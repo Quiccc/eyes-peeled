@@ -30,6 +30,8 @@ export const users = pgTable(
     provider: text('provider', { enum: ['apple', 'google', 'dev'] }).notNull(),
     providerSub: text('provider_sub').notNull(),
     username: text('username'),
+    /** When the username was last changed (not when it was first picked); renames are limited. */
+    usernameChangedAt: timestamp('username_changed_at', { withTimezone: true }),
     displayName: text('display_name'),
     /** The profile picture the player uploaded (storage key); null shows their initial. */
     avatarKey: text('avatar_key'),
@@ -42,6 +44,17 @@ export const users = pgTable(
     uniqueIndex('users_username_idx').on(t.username),
   ],
 );
+
+/**
+ * Usernames given up by a rename or account deletion. Nobody else may take one for a while, so invite
+ * links already shared (eyespeeled.app/add/<username>) can't be taken over. The old owner may take it back.
+ */
+export const usernameHolds = pgTable('username_holds', {
+  username: text('username').primaryKey(),
+  /** Who gave it up; null once that account is deleted. */
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  releasedAt: timestamp('released_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const refreshTokens = pgTable(
   'refresh_tokens',

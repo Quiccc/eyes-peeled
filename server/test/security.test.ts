@@ -223,3 +223,54 @@ describe('abuse and privacy (F1, F2, F14, F18, F21)', () => {
     expect(miss.body.confidence).toBeNull();
   });
 });
+
+describe('usernames and search (F15, F19)', () => {
+  const rename = (auth: Auth, username: string) => t.http().patch('/me').set(auth).send({ username });
+
+  it('F15: staff-like names are taken', async () => {
+    const a = await t.signIn('alex', { username: false });
+    for (const n of ['admin', 'support', 'eyespeeled', 'eyespeeled_team', 'official_news', '__proto__']) {
+      expect((await rename(a.auth, n)).status).toBe(409);
+    }
+    expect((await rename(a.auth, 'alex')).status).toBe(200);
+  });
+
+  it('F15: one rename per 30 days, and a released name stays with its old owner for 30 days', async () => {
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    expect((await rename(a.auth, 'alex2')).status).toBe(200);
+    expect((await rename(a.auth, 'alex3')).body.code).toBe('username_cooldown');
+
+    // Bob can't take over alex's old name (and the invite links pointing at it)...
+    expect((await rename(b.auth, 'alex')).status).toBe(409);
+    expect((await t.http().get('/users/by-username/alex').set(b.auth)).status).toBe(404);
+
+    // ...but alex may take it back after the cooldown, and anyone may after the hold.
+    // (Test sessions last 30 days, so both sign in again after moving the clock.)
+    t.setNow('2026-12-15T18:00:00Z');
+    const alex = await t.signIn('alex', { username: false });
+    expect((await rename(alex.auth, 'alex')).status).toBe(200);
+    const bobLater = await t.signIn('bob', { username: false });
+    expect((await rename(bobLater.auth, 'alex2')).status).toBe(409);
+    t.setNow('2027-01-15T18:00:00Z');
+    const bob = await t.signIn('bob', { username: false });
+    expect((await rename(bob.auth, 'alex2')).status).toBe(200);
+  });
+
+  it("F15: a deleted player's name is held too", async () => {
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    expect((await t.http().delete('/me').set(a.auth)).status).toBe(204);
+    expect((await rename(b.auth, 'alex')).status).toBe(409);
+  });
+
+  it('F19: _ is a literal in search, and one-letter searches return nothing', async () => {
+    const a = await t.signIn('alex');
+    await t.signIn('bob');
+    await t.signIn('b_o', { username: 'b_o' });
+    const names = async (q: string) => ((await t.http().get(`/users/search?q=${q}`).set(a.auth)).body as { user: { username: string } }[]).map((r) => r.user.username);
+    expect(await names('___')).toEqual([]);
+    expect(await names('b_')).toEqual(['b_o']);
+    expect(await names('b')).toEqual([]);
+  });
+});

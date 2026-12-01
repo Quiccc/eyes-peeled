@@ -85,10 +85,9 @@ describe('friends', () => {
     const c = await t.signIn('bea');
     await befriend(a, b);
     await t.http().post('/friends/requests').set(c.auth).send({ userId: a.id });
-    const results = (await t.http().get('/users/search').query({ q: 'b' }).set(a.auth)).body as {
-      user: { username: string };
-      friendStatus: string;
-    }[];
+    type Result = { user: { username: string }; friendStatus: string };
+    const find = async (q: string) => (await t.http().get('/users/search').query({ q }).set(a.auth)).body as Result[];
+    const results = [...(await find('be')), ...(await find('bo'))];
     expect(Object.fromEntries(results.map((r) => [r.user.username, r.friendStatus]))).toEqual({
       bea: 'incoming',
       bob: 'friends',

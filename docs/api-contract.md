@@ -43,7 +43,7 @@ Premium purchase (see [Purchases](#purchases-premium)). The app hides ads and sh
 | Method | Path | Body | Response |
 |---|---|---|---|
 | GET | `/me` | — | `User` |
-| PATCH | `/me` | `{ username }` | `User`. 400 `invalid_username` (rule: `^[a-z0-9_]{3,20}$`), 409 `username_taken` |
+| PATCH | `/me` | `{ username }` | `User`. 400 `invalid_username` (rule: `^[a-z0-9_]{3,20}$`), 409 `username_taken` (also for staff-like names such as `admin`/`support`/`eyespeeled…`, and for a name someone else gave up in the last 30 days), 429 `username_cooldown` (a username can be changed once every 30 days; picking the first one doesn't count) |
 | DELETE | `/me` | `DeleteAccountRequest?` `{ appleAuthorizationCode? }` | 204. Delete the account, photos, friendships and leaderboard rows. Required by the App Store. Also delete the RevenueCat customer (`DELETE /v1/subscribers/:id`). |
 | PUT | `/me/avatar` | multipart, field `photo` (JPEG, 512×512, EXIF stripped) | `User` with the new `avatarUrl`. 400 `bad_request` (missing or not a JPEG), 413 `photo_too_large` (over 1 MB) |
 | DELETE | `/me/avatar` | — | `User`. Removes the uploaded picture; `avatarUrl` becomes `null`. Fine when there is none. |
@@ -160,7 +160,7 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 | POST | `/friends/requests/:id/accept` | — | 204 |
 | POST | `/friends/requests/:id/decline` | — | 204 |
 | DELETE | `/friends/:userId` | — | 204. Removes a friend or cancels an outgoing request. |
-| GET | `/users/search?q=` | — | `UserSearchResult[]` (prefix match on username, exclude self and blocked) |
+| GET | `/users/search?q=` | — | `UserSearchResult[]` (prefix match on username, exclude self and blocked; `_` matches only `_`; fewer than 2 characters returns `[]`) |
 | GET | `/users/:id` | — | `UserProfile`. Include `today` only when the caller and that user are friends. `requestId` is set when there is a pending request in either direction. |
 | GET | `/users/by-username/:username` | — | `UserProfile` of the player an [invite link](#invite-links) names. Case-insensitive. 404 if there's no such player, they're banned, or they blocked the caller; `friendStatus: 'blocked'` if the caller blocked them. |
 | PUT | `/submissions/:id/reaction` | `{ kind: ReactionKind }` | `Reactions`. Sets or changes the caller's reaction to a friend's find. |

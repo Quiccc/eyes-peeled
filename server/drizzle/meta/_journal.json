@@ -78,6 +78,13 @@
       "when": 1796055865375,
       "tag": "0010_more-notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796141727435,
+      "tag": "0011_username-holds",
+      "breakpoints": true
     }
   ]
 }
