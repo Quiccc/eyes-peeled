@@ -338,6 +338,9 @@ describe('account and moderation', () => {
       const words = ((await mod.http().get('/daily').set(a.auth)).body as Daily).words;
       const sub = (await mod.http().post(`/words/${words[0]!.id}/submissions`).set(a.auth).attach('photo', jpeg(), 'p.jpg'))
         .body;
+      // Photos are reported from the friends feed.
+      await mod.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+      await mod.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
       await mod.http().post('/reports').set(b.auth).send({ submissionId: sub.id, reason: 'cheating' });
 
       expect((await mod.http().get('/admin/reports')).status).toBe(404); // no token

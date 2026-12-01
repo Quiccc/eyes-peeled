@@ -201,7 +201,7 @@ export const reports = pgTable('reports', {
   createdAt: createdAt(),
 });
 
-/** Expo push tokens, one row per device. A device that signs into another account moves to it. */
+/** Expo push tokens, one row per device. The app removes a device's token on sign-out; a token stays with the account that registered it. */
 export const pushTokens = pgTable(
   'push_tokens',
   {

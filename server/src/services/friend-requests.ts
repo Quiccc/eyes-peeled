@@ -1,19 +1,23 @@
-import { and, desc, eq, or } from 'drizzle-orm';
+import { and, count, desc, eq, gte, or } from 'drizzle-orm';
 
 import type { BlockedUser, FriendRequest, FriendsList } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { blocks, friendRequests, friendships, users, type UserRow } from '../db/schema';
-import { badRequest, notFound } from '../lib/errors';
+import { badRequest, HttpError, notFound } from '../lib/errors';
 import { toUser } from '../lib/present';
 import { existingId, isUuid } from '../lib/validation';
 import { todayGame } from '../lib/time';
 import { notifyLater } from './push';
-import { blockedIds, pair, relation, unfriend, userNotFound, visibleUser } from './relationships';
+import { blockedIds, pair, relation, requireUsername, unfriend, userNotFound, visibleUser } from './relationships';
 
 /** Asking, accepting, declining, unfriending, blocking and unblocking. */
 
 const requestNotFound = () => notFound('Request not found.');
+
+/** New friend requests one player may send per 24 hours. */
+const MAX_REQUESTS_PER_DAY = 100;
+const DAY_MS = 86_400_000;
 
 export async function incomingRequests(ctx: Ctx, me: UserRow): Promise<FriendRequest[]> {
   const blocked = await blockedIds(ctx, me.id);
@@ -64,6 +68,7 @@ export async function friendsList(ctx: Ctx, me: UserRow): Promise<FriendsList> {
 
 /** Ask to be friends. If they already asked us, this accepts their request instead. */
 export async function sendRequest(ctx: Ctx, me: UserRow, otherId: string): Promise<void> {
+  requireUsername(me);
   if (otherId === me.id) throw badRequest("You can't add yourself.");
   await visibleUser(ctx, me.id, otherId);
   const rel = await relation(ctx, me.id, otherId);
@@ -72,6 +77,13 @@ export async function sendRequest(ctx: Ctx, me: UserRow, otherId: string): Promi
   if (rel.status === 'incoming' && rel.requestId) {
     await accept(ctx, me, rel.requestId);
     return;
+  }
+  const [recent] = await ctx.db
+    .select({ n: count() })
+    .from(friendRequests)
+    .where(and(eq(friendRequests.fromId, me.id), gte(friendRequests.createdAt, new Date(ctx.clock.now().getTime() - DAY_MS))));
+  if ((recent?.n ?? 0) >= MAX_REQUESTS_PER_DAY) {
+    throw new HttpError(429, 'rate_limited', "You've sent a lot of friend requests today. Try again tomorrow.");
   }
   const [sent] = await ctx.db
     .insert(friendRequests)
@@ -96,6 +108,7 @@ export async function respond(ctx: Ctx, me: UserRow, requestId: string, action: 
 }
 
 async function accept(ctx: Ctx, me: UserRow, rawRequestId: string) {
+  requireUsername(me);
   const requestId = existingId(rawRequestId, requestNotFound);
   const req = await ctx.db.transaction(async (tx) => {
     const [req] = await tx

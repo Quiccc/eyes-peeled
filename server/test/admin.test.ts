@@ -118,6 +118,9 @@ describe('moderation', () => {
     const b = await t.signIn('bob');
     const easy = ((await t.http().get('/daily').set(b.auth)).body as Daily).words[0]!;
     const photo = await t.http().post(`/words/${easy.id}/submissions`).set(b.auth).attach('photo', jpeg(), 'p.jpg');
+    // Photos are reported from the friends feed.
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
     await t.http().post('/reports').set(a.auth).send({ submissionId: photo.body.id, reason: 'cheating' });
 
     const [report] = (await t.http().get('/admin/reports').set(ADMIN)).body;

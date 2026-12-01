@@ -4,6 +4,7 @@ import type { AuthRequest } from '@shared/types';
 
 import type { Env } from '../env';
 import { HttpError } from '../lib/errors';
+import { cleanText } from '../lib/validation';
 
 /** Who the provider says signed in. */
 export type Identity = {
@@ -52,7 +53,7 @@ export async function verifyIdentity(env: Env, req: AuthRequest): Promise<Identi
     return {
       provider: 'google',
       sub: payload.sub,
-      displayName: typeof payload.name === 'string' ? payload.name : null,
+      displayName: typeof payload.name === 'string' ? cleanText(payload.name).slice(0, 40) || null : null,
     };
   } catch (e) {
     if (e instanceof HttpError) throw e;

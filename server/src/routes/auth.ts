@@ -8,7 +8,7 @@ import { issueTokens, revokeRefreshTokens, rotateRefreshToken } from '../auth/to
 import type { Ctx } from '../context';
 import { sessionExpired } from '../lib/errors';
 import { zCleanText } from '../lib/validation';
-import { toUser } from '../lib/present';
+import { toSelf } from '../lib/present';
 import { me, requireAuth } from '../middleware/auth';
 import { findUser, signInUser } from '../services/users';
 
@@ -25,7 +25,7 @@ export function authRoutes(ctx: Ctx) {
   r.post('/auth/signin', async (req, res) => {
     const identity = await verifyIdentity(ctx.env, signInBody.parse(req.body));
     const { user, isNewUser } = await signInUser(ctx, identity);
-    res.json({ ...(await issueTokens(ctx, user.id)), user: toUser(user, ctx.storage), isNewUser } satisfies AuthResponse);
+    res.json({ ...(await issueTokens(ctx, user.id)), user: toSelf(user, ctx.storage), isNewUser } satisfies AuthResponse);
   });
 
   r.post('/auth/refresh', async (req, res) => {

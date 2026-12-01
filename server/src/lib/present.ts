@@ -7,14 +7,21 @@ import { wordName } from './words';
 
 /** DB rows -> the shapes in mobile/src/api/types.ts. */
 
+/**
+ * Another player as the caller sees them. Their real name (from Apple/Google) is never sent: the app
+ * shows @usernames, and the name is only for the player themself (see toSelf).
+ */
 export const toUser = (u: UserRow, storage: Storage): User => ({
   id: u.id,
   username: u.username,
-  displayName: u.displayName,
+  displayName: null,
   avatarUrl: u.avatarKey ? storage.avatarUrl(u.avatarKey) : null,
   isPremium: u.isPremium,
   joinedAt: u.createdAt.toISOString(),
 });
+
+/** The signed-in player, including their own name. */
+export const toSelf = (u: UserRow, storage: Storage): User => ({ ...toUser(u, storage), displayName: u.displayName });
 
 /** The word a submission was for, needed to word some verdict messages. */
 type WordRef = { label: string; translations: WordTranslations };
@@ -36,7 +43,9 @@ export function toSubmission(s: SubmissionRow, word: WordRef, storage: Storage):
     points: valid ? s.points : 0,
     comboPoints: valid ? s.comboPoints : 0,
     rank: valid ? s.rank : null,
-    confidence: s.confidence,
+    // Kept for the admin stats only: Claude's confidence is how sure it is of its answer, so on a
+    // rejection it is high, which would confuse players and help anyone tuning photos to fool it.
+    confidence: null,
     message: submissionMessage(s, word),
     imageUrl: s.imageKey ? storage.signedUrl(s.imageKey) : null,
     createdAt: s.receivedAt.toISOString(),

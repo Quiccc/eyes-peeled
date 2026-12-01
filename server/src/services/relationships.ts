@@ -4,7 +4,7 @@ import type { FriendStatus } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { blocks, friendRequests, friendships, users, type UserRow } from '../db/schema';
-import { notFound } from '../lib/errors';
+import { HttpError, notFound } from '../lib/errors';
 import { existingId } from '../lib/validation';
 import { clearReactionsBetween } from './reactions';
 
@@ -16,6 +16,14 @@ type Relation = { status: FriendStatus; requestId: string | null };
 export const pair = (a: string, b: string) => (a < b ? { userA: a, userB: b } : { userA: b, userB: a });
 
 export const userNotFound = () => notFound('User not found.');
+
+/**
+ * Social actions (requests, accepting, reactions) show the player to someone else by @username, so
+ * they need one. The app asks for it right after sign-in; this stops clients that skip that step.
+ */
+export function requireUsername(me: UserRow): void {
+  if (!me.username) throw new HttpError(403, 'username_required', 'Pick a username first.');
+}
 
 export async function friendIds(ctx: Ctx, userId: string): Promise<string[]> {
   const rows = await ctx.db

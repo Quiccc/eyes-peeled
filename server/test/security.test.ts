@@ -155,3 +155,71 @@ describe('Apple name cleanup (F14, F33)', () => {
     expect(clean.parse('x'.repeat(100))).toHaveLength(40);
   });
 });
+
+describe('abuse and privacy (F1, F2, F14, F18, F21)', () => {
+  const befriend = async (a: { auth: Auth; id: string }, b: { auth: Auth; id: string }) => {
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+  };
+  const openReports = async () => {
+    const { reports } = await import('../src/db/schema');
+    return t.ctx.db.select().from(reports);
+  };
+
+  it('F2: repeated, invisible and excessive reports are not stored', async () => {
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    const c = await t.signIn('cara');
+    const word = (await daily(b.auth)).words[0]!;
+    const photo = (await submit(b.auth, word.id)).body;
+
+    // A stranger can't report a photo the app never showed them.
+    expect((await t.http().post('/reports').set(c.auth).send({ submissionId: photo.id, reason: 'cheating' })).status).toBe(204);
+    expect(await openReports()).toHaveLength(0);
+
+    // A friend can, once.
+    await befriend(a, b);
+    for (let i = 0; i < 5; i++) await t.http().post('/reports').set(a.auth).send({ submissionId: photo.id, reason: 'cheating' });
+    expect(await openReports()).toHaveLength(1);
+
+    // Players blocked by the target can't report them.
+    await t.http().post('/blocks').set(b.auth).send({ userId: c.id });
+    await t.http().post('/reports').set(c.auth).send({ userId: b.id, reason: 'spam' });
+    expect(await openReports()).toHaveLength(1);
+
+    // At most 20 a day per reporter.
+    const others = await Promise.all(Array.from({ length: 25 }, (_, i) => t.signIn(`target${i}`)));
+    for (const o of others) await t.http().post('/reports').set(a.auth).send({ userId: o.id, reason: 'spam' });
+    expect(await openReports()).toHaveLength(20);
+  });
+
+  it('F14: social actions need a username, and requests are capped per day', async () => {
+    const nameless = await t.signIn('nameless', { username: false });
+    const b = await t.signIn('bob');
+    const res = await t.http().post('/friends/requests').set(nameless.auth).send({ userId: b.id });
+    expect(res.status).toBe(403);
+    expect(res.body.code).toBe('username_required');
+    expect(await t.pushes()).toHaveLength(0);
+
+    const a = await t.signIn('alex');
+    const targets = await Promise.all(Array.from({ length: 101 }, (_, i) => t.signIn(`p${i}`)));
+    const statuses = [];
+    for (const p of targets) statuses.push((await t.http().post('/friends/requests').set(a.auth).send({ userId: p.id })).status);
+    expect(statuses.slice(0, 100).every((s) => s === 204)).toBe(true);
+    expect(statuses[100]).toBe(429);
+  });
+
+  it("F18/F21: other players never get someone's real name or the verifier's confidence", async () => {
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    // Dev login uses the login name as the real name.
+    expect((await t.http().get('/me').set(a.auth)).body.displayName).toBe('alex');
+    expect((await t.http().get(`/users/${a.id}`).set(b.auth)).body.user.displayName).toBeNull();
+    expect((await t.http().get('/users/search?q=al').set(b.auth)).body[0].user.displayName).toBeNull();
+
+    t.setVerdict({ detected: false, confidence: 0.97 });
+    const miss = await submit(a.auth, (await daily(a.auth)).words[0]!.id);
+    expect(miss.body.status).toBe('invalid');
+    expect(miss.body.confidence).toBeNull();
+  });
+});

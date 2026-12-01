@@ -31,7 +31,7 @@ The mobile app talks to your backend only through the endpoints below. TypeScrip
 - **Apple:** verify `idToken` against Apple's JWKS (`https://appleid.apple.com/auth/keys`), with `aud` = the iOS bundle id (`com.eyespeeled.app`). The stable user id is the `sub` claim. Apple sends `fullName` only on the first sign-in, so store it then.
 - **Google:** verify `idToken` against Google's JWKS, with `aud` = your **web** client id (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`). The stable user id is the `sub` claim.
 - New users start with `username: null`. The app then forces the username picker.
-- `displayName` comes from the provider and the app never edits it: Google's `name` claim, Apple's `fullName` from the first sign-in. Refresh Google's value on each sign-in.
+- `displayName` comes from the provider and the app never edits it: Google's `name` claim, Apple's `fullName` from the first sign-in. Refresh Google's value on each sign-in. It is private: only the user themself gets it (sign-in, `/me`, their own profile); every other `User` the API returns has `displayName: null`. Names are cleaned of control, bidi and zero-width characters and capped at 40.
 - `avatarUrl` is only ever a profile picture the player uploaded (see [Account](#account)); the provider's picture (Google's `picture` claim) is not used. Without an upload it is `null` and the app shows an initial.
 
 ## Account
@@ -82,7 +82,7 @@ Server flow:
 1. Reject if `wordId` isn't one of today's words (`404 word_not_found`), if it's the `expert` word and the user isn't Premium (`403 premium_required`), if the user already has a valid submission for it (`409 already_found`), if they have one still `pending` for it (`409 submission_pending`), or if they've hit the attempt limit (`429 rate_limited`; say in `message` when they can try again, e.g. *"That's 10 tries for this word today. Try again tomorrow!"*).
 2. **Record the receipt timestamp before running inference.** This timestamp decides the score.
 3. An exact re-upload of a photo already on file (same SHA-256, from any player) is `invalid` straight away. It isn't stored and its `imageUrl` is `null`. Otherwise store the image, then ask Claude whether a real example of the target word is in it.
-4. A detection of the target word at or above your confidence threshold is `valid`. Anything else (including photos of screens or printed pictures) is `invalid` with a helpful `message`, such as *"We couldn't spot a bicycle. Get closer and make sure it's in focus."*
+4. A detection of the target word at or above your confidence threshold is `valid`. Anything else (including photos of screens or printed pictures) is `invalid` with a helpful `message`, such as *"We couldn't spot a bicycle. Get closer and make sure it's in focus."* `Submission.confidence` is always `null` for players; the verifier's confidence is kept for the admin stats only.
    If the AI service can't be reached or times out, the answer is also `invalid` (*"We couldn't check your photo right now…"*), but it doesn't count toward the attempt limit, and the same photo may be sent again.
 5. Return the verdict synchronously. If inference is slow, return `status: 'pending'` instead: the app polls `GET /submissions/:id` every 1.5 s for up to 45 s.
 
@@ -156,7 +156,7 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 | GET | `/feed/today` | — | `FeedItem[]`: accepted friends' **valid** submissions today, newest first |
 | GET | `/friends` | — | `FriendsList` `{ friends: Friend[], sent: SentRequest[] }`: accepted friends sorted by username (case-insensitive), and the caller's pending outgoing requests, newest first. Exclude banned users and blocks in either direction. |
 | GET | `/friends/requests` | — | `FriendRequest[]` (incoming, pending) |
-| POST | `/friends/requests` | `{ userId }` | 204. If that user already sent a request to the caller, accept it instead. |
+| POST | `/friends/requests` | `{ userId }` | 204. If that user already sent a request to the caller, accept it instead. Sending, accepting and reacting need a username (403 `username_required`); at most 100 new requests per 24 hours (429 `rate_limited`). |
 | POST | `/friends/requests/:id/accept` | — | 204 |
 | POST | `/friends/requests/:id/decline` | — | 204 |
 | DELETE | `/friends/:userId` | — | 204. Removes a friend or cancels an outgoing request. |
@@ -192,7 +192,7 @@ Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-live
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/reports` | `{ submissionId?, userId?, reason: 'inappropriate'\|'spam'\|'cheating'\|'other'\|'wrong_result' }` | 204. `wrong_result` is a player saying the photo checker got their own photo wrong (accepted or rejected); it needs `submissionId`. |
+| POST | `/reports` | `{ submissionId?, userId?, reason: 'inappropriate'\|'spam'\|'cheating'\|'other'\|'wrong_result' }` | 204. `wrong_result` is a player saying the photo checker got their own photo wrong (accepted or rejected); it needs `submissionId`. Players can report what the app shows them (their own photos, friends' finds, players they can see); other reports, repeats of an open report and more than 20 a day are accepted (204) but not stored. |
 | POST | `/blocks` | `{ userId }` | 204. Also removes any friendship and pending requests. |
 | GET | `/blocks` | — | `BlockedUser[]`: players I blocked, newest first. |
 | DELETE | `/blocks/:userId` | — | 204, also when they weren't blocked. The friendship doesn't come back. |
@@ -242,7 +242,7 @@ The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `v
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| PUT | `/me/push-token` | `PushTokenRequest` `{ token, platform, timeZone? }` | 204. Stores this device's Expo push token. A token already stored for another account moves to the caller. The notifications are written in the request's `Accept-Language`, so the app registers again when the language changes. `timeZone` (IANA, e.g. `Europe/Istanbul`) times the streak reminder; unknown or missing means UTC. |
+| PUT | `/me/push-token` | `PushTokenRequest` `{ token, platform, timeZone? }` | 204. Stores this device's Expo push token. A token already stored for another account stays with that account (204, nothing changes) until it is removed with `DELETE` on sign-out. The notifications are written in the request's `Accept-Language`, so the app registers again when the language changes. `timeZone` (IANA, e.g. `Europe/Istanbul`) times the streak reminder; unknown or missing means UTC. |
 | DELETE | `/me/push-token` | `{ token }` | 204. On sign-out (before the session ends). Account deletion removes all tokens. |
 | GET | `/me/notifications` | — | `NotificationPrefs` `{ daily, friendRequests, leaderboard, reactions, streak, friendActivity }`, all `true` by default |
 | PATCH | `/me/notifications` | partial `NotificationPrefs` | `NotificationPrefs` |

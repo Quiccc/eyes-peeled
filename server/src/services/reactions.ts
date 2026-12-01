@@ -8,7 +8,7 @@ import { badRequest, notFound } from '../lib/errors';
 import { todayGame } from '../lib/time';
 import { existingId } from '../lib/validation';
 import { notifyLater } from './push';
-import { relation } from './relationships';
+import { relation, requireUsername } from './relationships';
 
 /** Emoji reactions on friends' finds. Only friends who can see a find in their feed can react to it. */
 
@@ -33,6 +33,7 @@ async function reactableFind(ctx: Ctx, viewer: UserRow, rawId: string): Promise<
 }
 
 export async function setReaction(ctx: Ctx, viewer: UserRow, rawId: string, kind: ReactionKind): Promise<Reactions> {
+  requireUsername(viewer);
   const { id, ownerId } = await reactableFind(ctx, viewer, rawId);
   const now = ctx.clock.now();
   const [existing] = await ctx.db

@@ -71,10 +71,18 @@ export async function registerToken(ctx: Ctx, me: UserRow, req: PushTokenRequest
     timeZone: knownTimeZone(req.timeZone),
     updatedAt: ctx.clock.now(),
   };
+  // A token already registered to another account stays with it: the app removes a device's token on
+  // sign-out, so a token that is still taken was most likely copied, and moving it would let anyone
+  // redirect someone else's notifications. Answered the same way, so it doesn't reveal the owner.
+  const [owner] = await ctx.db.select({ userId: pushTokens.userId }).from(pushTokens).where(eq(pushTokens.token, req.token));
+  if (owner && owner.userId !== me.id) {
+    logger.warn({ userId: me.id }, 'push token already belongs to another account; not moved');
+    return;
+  }
   await ctx.db
     .insert(pushTokens)
     .values({ token: req.token, ...row })
-    .onConflictDoUpdate({ target: pushTokens.token, set: row });
+    .onConflictDoUpdate({ target: pushTokens.token, set: row, setWhere: eq(pushTokens.userId, me.id) });
 }
 
 export async function removeToken(ctx: Ctx, me: UserRow, token: string): Promise<void> {

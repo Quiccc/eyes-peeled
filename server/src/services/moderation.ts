@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
 
 import { revokeRefreshTokens } from '../auth/tokens';
 import type { Ctx } from '../context';
@@ -9,10 +9,14 @@ import { notFound } from '../lib/errors';
 import { isForeignKeyViolation } from '../lib/sql';
 import { clearAvatar } from './account';
 import { recomputeCombos } from './combos';
+import { relation, visibleUser } from './relationships';
 
 /** Reports and the actions on them (Apple guideline 1.2: act on reports within 24 hours). */
 
 const REPORTS_LIMIT = 200;
+/** Reports one player can file per 24 hours. */
+const MAX_REPORTS_PER_DAY = 20;
+const DAY_MS = 86_400_000;
 
 /** A player reports a photo and/or a user. */
 export async function fileReport(
@@ -20,12 +24,53 @@ export async function fileReport(
   reporter: UserRow,
   report: { submissionId?: string; userId?: string; reason: ReportReason },
 ): Promise<void> {
+  // Reports the player couldn't have made from the app, repeats, and floods are accepted quietly but
+  // not stored, so the answer doesn't reveal what exists and one account can't bury real reports.
+  if (!(await canReport(ctx, reporter, report))) return;
+  const [today] = await ctx.db
+    .select({ n: count() })
+    .from(reports)
+    .where(and(eq(reports.reporterId, reporter.id), gte(reports.createdAt, new Date(ctx.clock.now().getTime() - DAY_MS))));
+  if ((today?.n ?? 0) >= MAX_REPORTS_PER_DAY) return;
+  const [repeat] = await ctx.db
+    .select({ id: reports.id })
+    .from(reports)
+    .where(
+      and(
+        eq(reports.reporterId, reporter.id),
+        eq(reports.status, 'open'),
+        report.submissionId ? eq(reports.submissionId, report.submissionId) : isNull(reports.submissionId),
+        report.userId ? eq(reports.userId, report.userId) : isNull(reports.userId),
+      ),
+    );
+  if (repeat) return;
   try {
     await ctx.db.insert(reports).values({ reporterId: reporter.id, ...report });
   } catch (e) {
-    // Unknown submission or user id: nothing to moderate, so accept quietly.
+    // The photo or user was deleted meanwhile: nothing to moderate.
     if (!isForeignKeyViolation(e)) throw e;
   }
+}
+
+/** A player can report what the app shows them: their own photos, friends' finds, and players they can see. */
+async function canReport(ctx: Ctx, reporter: UserRow, report: { submissionId?: string; userId?: string }): Promise<boolean> {
+  if (report.userId && report.userId !== reporter.id) {
+    try {
+      await visibleUser(ctx, reporter.id, report.userId);
+    } catch {
+      return false;
+    }
+  }
+  if (report.submissionId) {
+    const [sub] = await ctx.db
+      .select({ userId: submissions.userId })
+      .from(submissions)
+      .where(eq(submissions.id, report.submissionId));
+    if (!sub) return false;
+    if (report.userId && report.userId !== sub.userId) return false;
+    if (sub.userId !== reporter.id && (await relation(ctx, reporter.id, sub.userId)).status !== 'friends') return false;
+  }
+  return true;
 }
 
 /** Newest first, with the reported photo and the reported user (named directly, or the photo's owner). */

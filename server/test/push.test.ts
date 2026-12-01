@@ -51,17 +51,20 @@ describe('push tokens and settings', () => {
     expect(res.status).toBe(400);
   });
 
-  it('moves a device to whoever signs in on it, and forgets it on sign-out', async () => {
+  it("keeps a device with its account until that account signs out on it (F1)", async () => {
     const a = await withDevice('alex');
     const b = await t.signIn('bob');
-    await t.http().put('/me/push-token').set(b.auth).send({ token: token('alex'), platform: 'android' });
-    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
-    expect((await sentTo('alex')).map((m) => m.body)).toEqual(['@alex wants to hunt with you.']);
+    // Someone else registering alex's token doesn't take alex's notifications.
+    expect((await t.http().put('/me/push-token').set(b.auth).send({ token: token('alex'), platform: 'android' })).status).toBe(204);
+    await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+    expect((await sentTo('alex')).map((m) => m.body)).toEqual(['@bob wants to hunt with you.']);
 
-    await t.http().delete('/me/push-token').set(b.auth).send({ token: token('alex') });
+    // Once alex signs out on the device (the app removes its token), bob can sign in there.
+    await t.http().delete('/me/push-token').set(a.auth).send({ token: token('alex') });
+    await t.http().put('/me/push-token').set(b.auth).send({ token: token('alex'), platform: 'android' });
     const c = await t.signIn('cara');
     await t.http().post('/friends/requests').set(c.auth).send({ userId: b.id });
-    expect(await sentTo('alex')).toHaveLength(1);
+    expect((await sentTo('alex')).map((m) => m.body)).toEqual(['@bob wants to hunt with you.', '@cara wants to hunt with you.']);
   });
 
   it('keeps settings, all on by default', async () => {
