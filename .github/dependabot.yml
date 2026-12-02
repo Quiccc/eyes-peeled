@@ -1,12 +1,22 @@
 # Version updates for the pinned Docker images (security-report.md F24). npm security updates are
 # on in the repo settings and don't need an entry here.
+#
+# Major versions are skipped: a new Postgres major can't open the existing data volume (it needs a
+# dump and restore), and a new Node or Caddy major deserves a deliberate upgrade. Digest and
+# minor/patch updates still come through.
 version: 2
 updates:
   - package-ecosystem: docker
     directory: /server
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
