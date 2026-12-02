@@ -21,6 +21,11 @@ export type User = {
   displayName: string | null;
   /** The profile picture the player uploaded (a signed link), or null to show their initial. */
   avatarUrl: string | null;
+  /**
+   * The player's RevenueCat customer id. Only sent for the signed-in user themself (absent for everyone
+   * else): RevenueCat's public key can read any customer it can name, and player ids are public.
+   */
+  billingId?: string;
   /** Bought the one-time Premium purchase (no ads + the daily Premium word). Set by the server only. */
   isPremium: boolean;
   /** When the account was created (ISO 8601). Shown as "Hunting since November". */
@@ -35,6 +40,11 @@ export type AuthRequest = {
   idToken: string;
   /** Apple only sends the name on first sign-in; forward it so the backend can store it */
   fullName?: string | null;
+  /**
+   * Apple only: the random nonce whose SHA-256 the app passed to Apple. The server checks the token
+   * carries that hash and accepts each nonce once, so a copied sign-in can't be replayed.
+   */
+  nonce?: string | null;
 };
 
 /** Optional body of DELETE /me. */

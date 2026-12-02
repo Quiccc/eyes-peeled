@@ -20,8 +20,12 @@ export const toUser = (u: UserRow, storage: Storage): User => ({
   joinedAt: u.createdAt.toISOString(),
 });
 
-/** The signed-in player, including their own name. */
-export const toSelf = (u: UserRow, storage: Storage): User => ({ ...toUser(u, storage), displayName: u.displayName });
+/** The signed-in player, including their own name and their private RevenueCat id. */
+export const toSelf = (u: UserRow, storage: Storage): User => ({
+  ...toUser(u, storage),
+  displayName: u.displayName,
+  billingId: u.billingId,
+});
 
 /** The word a submission was for, needed to word some verdict messages. */
 type WordRef = { label: string; translations: WordTranslations };

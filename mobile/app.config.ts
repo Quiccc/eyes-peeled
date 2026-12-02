@@ -4,6 +4,18 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 export default ({ config }: ConfigContext): ExpoConfig => {
   const plugins = [...(config.plugins ?? [])];
 
+  // The iOS AdMob app id comes from ADMOB_IOS_APP_ID (an EAS env var) once an iOS app exists in AdMob.
+  // Until then Google's sample id from app.json stays, which shows test ads only, so a production iOS
+  // build without it is flagged (security-report.md F27).
+  const admobIos = process.env.ADMOB_IOS_APP_ID?.trim();
+  const adsIndex = plugins.findIndex((p) => Array.isArray(p) && p[0] === 'react-native-google-mobile-ads');
+  if (admobIos && adsIndex >= 0) {
+    const [name, options] = plugins[adsIndex] as [string, Record<string, unknown>];
+    plugins[adsIndex] = [name, { ...options, iosAppId: admobIos }];
+  } else if (process.env.EAS_BUILD_PLATFORM === 'ios' && process.env.EAS_BUILD_PROFILE === 'production') {
+    console.warn('ADMOB_IOS_APP_ID is not set: this iOS build uses the AdMob sample app id (test ads, no revenue).');
+  }
+
   // Google sign-in needs a URL scheme made from the iOS client id
   // ("123-abc.apps.googleusercontent.com" -> "com.googleusercontent.apps.123-abc").
   // Without an id the plugin is left out: Apple rejects builds with a malformed

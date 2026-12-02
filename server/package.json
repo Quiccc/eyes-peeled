@@ -13,6 +13,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "eval:photos": "tsx --env-file-if-exists=.env scripts/eval-photos.ts",
+    "admin:totp": "tsx scripts/admin-totp.ts",
     "seed:dev": "tsx --env-file-if-exists=.env scripts/seed-dev.ts"
   },
   "dependencies": {
@@ -42,5 +43,10 @@
     "supertest": "^7.3.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.25.12"
+    }
   }
 }

@@ -17,13 +17,15 @@ const signInBody = z.object({
   idToken: z.string().min(1).max(8192),
   /** Apple sends the name only the first time; it's free text from the device, so it is cleaned and capped. */
   fullName: zCleanText(40).nullish(),
+  /** Apple: the random nonce whose SHA-256 the app gave Apple (see checkAppleNonce). */
+  nonce: z.string().min(16).max(128).regex(/^[A-Za-z0-9_-]+$/).nullish(),
 });
 
 export function authRoutes(ctx: Ctx) {
   const r = Router();
 
   r.post('/auth/signin', async (req, res) => {
-    const identity = await verifyIdentity(ctx.env, signInBody.parse(req.body));
+    const identity = await verifyIdentity(ctx, signInBody.parse(req.body));
     const { user, isNewUser } = await signInUser(ctx, identity);
     res.json({ ...(await issueTokens(ctx, user.id)), user: toSelf(user, ctx.storage), isNewUser } satisfies AuthResponse);
   });

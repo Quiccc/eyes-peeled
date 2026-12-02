@@ -29,5 +29,7 @@ npm run build        # typecheck + build to admin/dist
 ```
 
 The server serves `admin/dist` at `/admin-panel/` (same origin as the API, no CORS). Change the folder
-with `ADMIN_PANEL_DIR` in `server/.env`. The token is kept in the browser tab's `sessionStorage` and
-is gone when the tab closes. Only use the panel over HTTPS in production.
+with `ADMIN_PANEL_DIR` in `server/.env`. Signing in takes `ADMIN_TOKEN` plus, when the server has
+`ADMIN_TOTP_SECRET`, the current code from an authenticator app. The panel keeps only the 12-hour session
+token it gets back, in the browser tab's `sessionStorage`; it is gone when the tab closes, and *Sign out*
+ends it on the server. Only use the panel over HTTPS in production.

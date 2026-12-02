@@ -1,8 +1,11 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createHash } from 'node:crypto';
+
+import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
 
 import type { AuthRequest } from '@shared/types';
 
-import type { Env } from '../env';
+import type { Ctx } from '../context';
+import { usedNonces } from '../db/schema';
 import { HttpError } from '../lib/errors';
 import { cleanText } from '../lib/validation';
 
@@ -18,7 +21,28 @@ const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2
 
 const invalid = () => new HttpError(401, 'invalid_token', "We couldn't verify your sign-in. Please try again.");
 
-export async function verifyIdentity(env: Env, req: AuthRequest): Promise<Identity> {
+const sha256 = (s: string) => createHash('sha256').update(s).digest('hex');
+
+/**
+ * Sign in with Apple replay protection (security-report.md F10). The app makes a random nonce, gives
+ * Apple its SHA-256 (Apple copies it into the ID token) and sends us the nonce itself. The token must
+ * carry the nonce's hash, and each nonce is accepted once, so neither a token copied on its own nor a
+ * whole copied sign-in request can be used again.
+ */
+export async function checkAppleNonce(ctx: Ctx, payload: JWTPayload, nonce: string | undefined): Promise<void> {
+  if (!nonce || typeof payload.nonce !== 'string' || payload.nonce !== sha256(nonce)) throw invalid();
+  // Kept until the token expires; after that the token itself is refused.
+  const expiresAt = new Date((payload.exp ?? Math.floor(ctx.clock.now().getTime() / 1000) + 600) * 1000);
+  const claimed = await ctx.db
+    .insert(usedNonces)
+    .values({ nonceHash: payload.nonce, expiresAt })
+    .onConflictDoNothing()
+    .returning({ nonceHash: usedNonces.nonceHash });
+  if (!claimed.length) throw invalid();
+}
+
+export async function verifyIdentity(ctx: Ctx, req: AuthRequest): Promise<Identity> {
+  const { env } = ctx;
   // Dev login: "dev:<name>" signs in as a test user. Never enabled in production (see env.ts).
   if (env.AUTH_DEV_LOGIN && req.idToken.startsWith('dev:')) {
     const name = req.idToken.slice(4).trim().toLowerCase();
@@ -33,6 +57,7 @@ export async function verifyIdentity(env: Env, req: AuthRequest): Promise<Identi
         audience: env.APPLE_BUNDLE_ID,
       });
       if (!payload.sub) throw invalid();
+      await checkAppleNonce(ctx, payload, req.nonce ?? undefined);
       // Apple only sends the name on the very first sign-in, via the app.
       return { provider: 'apple', sub: payload.sub, displayName: req.fullName?.trim() || null };
     } catch (e) {

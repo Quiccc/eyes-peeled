@@ -1,9 +1,9 @@
-import { inArray, sql } from 'drizzle-orm';
+import { eq, inArray, or, sql } from 'drizzle-orm';
 
 import type { Leaderboard, LeaderboardEntry, LeaderboardScope } from '@shared/types';
 
 import type { Ctx } from '../context';
-import { users, type UserRow } from '../db/schema';
+import { blocks, users, type UserRow } from '../db/schema';
 import { toUser } from '../lib/present';
 import { rowsOf } from '../lib/sql';
 import { monthStart, nextMonthStart, gameMonth } from '../lib/time';
@@ -14,10 +14,62 @@ const PAGE_SIZE = 20;
 type Ranked = { user_id: string; points: number; rank: number };
 
 /**
- * Monthly board. Points = this month's valid finds plus their combo bonuses. Ties go to whoever reached their total first
- * (earliest latest-find), then user id, so ranks are stable across pages.
+ * The global board is the same for everyone except the players each viewer blocked or was blocked
+ * by, so it is computed once and reused (security-report.md F23): every profile view and leaderboard
+ * page used to rank every player of the month. A credited, removed or banned find drops the cache
+ * (invalidateStandings); the time limit is a safety net for anything else.
  */
-function rankedQuery(ctx: Ctx, me: UserRow, scope: LeaderboardScope, memberIds: string[]) {
+const STANDINGS_TTL_MS = 30_000;
+type Standing = { user_id: string; points: number };
+type StandingsCache = { month: string; builtAt: number; rows: Standing[] };
+const standingsCache = new WeakMap<Ctx['db'], StandingsCache>();
+
+/** Forget the cached global standings; the next board or profile ranks again. */
+export function invalidateStandings(ctx: Ctx): void {
+  standingsCache.delete(ctx.db);
+}
+
+/** This month's scored, visible players, best first (the global board before blocks are taken out). */
+async function globalStandings(ctx: Ctx): Promise<Standing[]> {
+  const now = ctx.clock.now();
+  const month = gameMonth(now);
+  const cached = standingsCache.get(ctx.db);
+  if (cached && cached.month === month && Date.now() - cached.builtAt < STANDINGS_TTL_MS) return cached.rows;
+
+  const rows = rowsOf<{ user_id: string; points: number }>(
+    await ctx.db.execute(sql`
+      SELECT s.user_id, SUM(s.points + s.combo_points)::int AS points
+      FROM submissions s
+      JOIN users u ON u.id = s.user_id
+      WHERE s.status = 'valid'
+        AND s.received_at >= ${monthStart(now).toISOString()}::timestamptz
+        AND s.received_at < ${nextMonthStart(now).toISOString()}::timestamptz
+        AND u.banned_at IS NULL AND u.username IS NOT NULL
+      GROUP BY s.user_id
+      ORDER BY points DESC, MAX(s.received_at) ASC, s.user_id
+    `),
+  ).map((r) => ({ user_id: r.user_id, points: Number(r.points) }));
+  standingsCache.set(ctx.db, { month, builtAt: Date.now(), rows });
+  return rows;
+}
+
+/** The global board as `me` sees it: without players either side blocked, ranked 1..n. */
+async function globalRanked(ctx: Ctx, me: UserRow): Promise<Ranked[]> {
+  const blockRows = await ctx.db
+    .select({ blockerId: blocks.blockerId, blockedId: blocks.blockedId })
+    .from(blocks)
+    .where(or(eq(blocks.blockerId, me.id), eq(blocks.blockedId, me.id)));
+  const hidden = new Set(blockRows.map((b) => (b.blockerId === me.id ? b.blockedId : b.blockerId)));
+  const rows = await globalStandings(ctx);
+  const visible = hidden.size ? rows.filter((r) => !hidden.has(r.user_id)) : rows;
+  return visible.map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
+/**
+ * The friends board. Points = this month's valid finds plus their combo bonuses. Ties go to whoever reached their total
+ * first (earliest latest-find), then user id, so ranks are stable across pages. The global board orders the same way.
+ */
+function friendsRankedQuery(ctx: Ctx, me: UserRow, memberIds: string[]) {
   const now = ctx.clock.now();
   const from = monthStart(now).toISOString();
   const to = nextMonthStart(now).toISOString();
@@ -38,7 +90,7 @@ function rankedQuery(ctx: Ctx, me: UserRow, scope: LeaderboardScope, memberIds: 
       LEFT JOIN scores sc ON sc.user_id = u.id
       WHERE u.banned_at IS NULL
         AND u.username IS NOT NULL
-        AND ${scope === 'friends' ? sql`u.id IN (${members})` : sql`sc.user_id IS NOT NULL`}
+        AND u.id IN (${members})
         AND NOT EXISTS (
           SELECT 1 FROM blocks b
           WHERE (b.blocker_id = ${me.id}::uuid AND b.blocked_id = u.id)
@@ -59,13 +111,20 @@ export async function getLeaderboard(
 ): Promise<Leaderboard> {
   const now = ctx.clock.now();
   const offset = cursor ? Number(cursor) : 0;
-  const members = scope === 'friends' ? [me.id, ...(await friendIds(ctx, me.id))] : [];
-  const ranked = rankedQuery(ctx, me, scope, members);
-
-  const page = rowsOf<Ranked>(
-    await ctx.db.execute(sql`SELECT * FROM (${ranked}) r ORDER BY rank LIMIT ${PAGE_SIZE + 1} OFFSET ${offset}`),
-  );
-  const [mine] = rowsOf<Ranked>(await ctx.db.execute(sql`SELECT * FROM (${ranked}) r WHERE user_id = ${me.id}::uuid`));
+  let page: Ranked[];
+  let mine: Ranked | undefined;
+  if (scope === 'global') {
+    const all = await globalRanked(ctx, me);
+    page = all.slice(offset, offset + PAGE_SIZE + 1);
+    mine = all.find((r) => r.user_id === me.id);
+  } else {
+    // A friends board is small, so it is ranked fresh each time.
+    const ranked = friendsRankedQuery(ctx, me, [me.id, ...(await friendIds(ctx, me.id))]);
+    page = rowsOf<Ranked>(
+      await ctx.db.execute(sql`SELECT * FROM (${ranked}) r ORDER BY rank LIMIT ${PAGE_SIZE + 1} OFFSET ${offset}`),
+    );
+    [mine] = rowsOf<Ranked>(await ctx.db.execute(sql`SELECT * FROM (${ranked}) r WHERE user_id = ${me.id}::uuid`));
+  }
 
   const shown = page.slice(0, PAGE_SIZE);
   const ids = [...new Set([...shown.map((r) => r.user_id), ...(mine ? [me.id] : [])])];
@@ -108,7 +167,6 @@ export async function monthTotals(ctx: Ctx, userIds: string[]): Promise<Map<stri
 
 /** The user's own month points and global rank (rank null with 0 points). */
 export async function monthStanding(ctx: Ctx, me: UserRow, userId: string) {
-  const ranked = rankedQuery(ctx, me, 'global', []);
-  const [row] = rowsOf<Ranked>(await ctx.db.execute(sql`SELECT * FROM (${ranked}) r WHERE user_id = ${userId}::uuid`));
+  const row = (await globalRanked(ctx, me)).find((r) => r.user_id === userId);
   return { monthPoints: row ? Number(row.points) : 0, monthRank: row ? Number(row.rank) : null };
 }

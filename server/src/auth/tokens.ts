@@ -4,18 +4,24 @@ import { and, eq, gt, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { jwtVerify, SignJWT } from 'jose';
 
 import type { Ctx } from '../context';
-import { refreshTokens } from '../db/schema';
+import { refreshTokens, usedNonces } from '../db/schema';
 
 const REFRESH_TTL_MS = 60 * 86_400_000;
 
 const key = (secret: string) => new TextEncoder().encode(secret);
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
+/** Our access tokens name who made them and for whom, so a token signed with JWT_SECRET for anything else is refused. */
+const ISSUER = 'eyespeeled-api';
+const AUDIENCE = 'eyespeeled-app';
+
 async function signAccessToken(ctx: Ctx, userId: string): Promise<string> {
   const now = Math.floor(ctx.clock.now().getTime() / 1000);
   return new SignJWT({})
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
+    .setIssuer(ISSUER)
+    .setAudience(AUDIENCE)
     .setIssuedAt(now)
     .setExpirationTime(now + ctx.env.ACCESS_TOKEN_TTL_SEC)
     .sign(key(ctx.env.JWT_SECRET));
@@ -26,6 +32,8 @@ export async function verifyAccessToken(ctx: Ctx, token: string): Promise<string
   try {
     const { payload } = await jwtVerify(token, key(ctx.env.JWT_SECRET), {
       algorithms: ['HS256'],
+      issuer: ISSUER,
+      audience: AUDIENCE,
       currentDate: ctx.clock.now(),
     });
     return payload.sub ?? null;
@@ -89,6 +97,11 @@ export async function pruneRefreshTokens(ctx: Ctx): Promise<void> {
   await ctx.db
     .delete(refreshTokens)
     .where(or(lt(refreshTokens.expiresAt, now), lt(refreshTokens.revokedAt, new Date(now.getTime() - 7 * 86_400_000))));
+}
+
+/** Forget Sign in with Apple nonces whose tokens have expired (see checkAppleNonce). */
+export async function pruneUsedNonces(ctx: Ctx): Promise<void> {
+  await ctx.db.delete(usedNonces).where(lt(usedNonces.expiresAt, ctx.clock.now()));
 }
 
 /** Revoke one refresh token, or all of a user's tokens when none is given. */

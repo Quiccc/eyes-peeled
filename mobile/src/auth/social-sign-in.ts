@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import {
   GoogleSignin,
   isErrorWithCode,
@@ -48,13 +49,16 @@ export async function isAppleSignInAvailable() {
 
 export async function getAppleCredential(): Promise<AuthRequest> {
   try {
+    // Replay protection: Apple puts the nonce's hash in the token, and the server accepts each nonce once.
+    const nonce = Array.from(Crypto.getRandomBytes(32), (b) => b.toString(16).padStart(2, '0')).join('');
     const credential = await AppleAuthentication.signInAsync({
       // Only the name: the server never uses or stores an email address.
       requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME],
+      nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce),
     });
     if (!credential.identityToken) throw new Error('Apple did not return an identity token.');
     const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
-    return { provider: 'apple', idToken: credential.identityToken, fullName: name || null };
+    return { provider: 'apple', idToken: credential.identityToken, fullName: name || null, nonce };
   } catch (e) {
     if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') throw new SignInCancelled();
     throw e;
