@@ -21,7 +21,7 @@ import MobileAds, {
  */
 
 const PROD_UNIT_ID = Platform.select({
-  ios: process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS,
+  ios: process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_IOS || 'ca-app-pub-5078516573680218/9010718526',
   android: process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ANDROID || 'ca-app-pub-5078516573680218/6985552962',
 });
 const UNIT_ID = __DEV__ || !PROD_UNIT_ID ? TestIds.INTERSTITIAL : PROD_UNIT_ID;
