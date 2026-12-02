@@ -434,27 +434,30 @@ describe('account and moderation', () => {
       const send = (event: object) =>
         hook.http().post('/webhooks/revenuecat').set('Authorization', 'Bearer hook').send({ event });
       const premium = async (auth: Record<string, string>) => (await hook.http().get('/me').set(auth)).body.isPremium;
+      // RevenueCat knows players by their private billing id.
+      const billing = async (auth: Record<string, string>) => (await hook.http().get('/me').set(auth)).body.billingId as string;
+      const [ba, bb] = [await billing(a.auth), await billing(b.auth)];
 
       // A transfer of a purchase that doesn't include Premium grants nothing.
-      await send({ type: 'TRANSFER', transferred_from: [a.id], transferred_to: [b.id] });
+      await send({ type: 'TRANSFER', transferred_from: [ba], transferred_to: [bb] });
       expect(await premium(b.auth)).toBe(false);
 
       // A refund of one purchase keeps Premium the user still owns another way.
-      owners.add(a.id);
-      await send({ type: 'NON_RENEWING_PURCHASE', app_user_id: a.id });
-      await send({ type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', app_user_id: a.id });
+      owners.add(ba);
+      await send({ type: 'NON_RENEWING_PURCHASE', app_user_id: ba });
+      await send({ type: 'CANCELLATION', cancel_reason: 'CUSTOMER_SUPPORT', app_user_id: ba });
       expect(await premium(a.auth)).toBe(true);
 
       // A real transfer moves it.
-      owners.delete(a.id);
-      owners.add(b.id);
-      await send({ type: 'TRANSFER', transferred_from: [a.id], transferred_to: [b.id] });
+      owners.delete(ba);
+      owners.add(bb);
+      await send({ type: 'TRANSFER', transferred_from: [ba], transferred_to: [bb] });
       expect(await premium(a.auth)).toBe(false);
       expect(await premium(b.auth)).toBe(true);
 
       // RevenueCat unreachable: answer an error so the webhook is retried.
       storeDown = true;
-      expect((await send({ type: 'EXPIRATION', app_user_id: b.id })).status).toBe(502);
+      expect((await send({ type: 'EXPIRATION', app_user_id: bb })).status).toBe(502);
       expect(await premium(b.auth)).toBe(true);
     } finally {
       vi.unstubAllGlobals();

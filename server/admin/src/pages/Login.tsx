@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 
-import { checkToken, token } from '../api';
+import { signIn } from '../api';
 import { message } from '../hooks';
 
 export function Login({ onSignedIn, initialError }: { onSignedIn: () => void; initialError: string | null }) {
   const [value, setValue] = useState('');
+  const [code, setCode] = useState('');
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
 
@@ -12,13 +13,14 @@ export function Login({ onSignedIn, initialError }: { onSignedIn: () => void; in
     e.preventDefault();
     setBusy(true);
     setError(null);
-    token.set(value.trim());
     try {
-      if (await checkToken()) {
+      if (await signIn(value.trim(), code.replace(/\s/g, ''))) {
         onSignedIn();
       } else {
-        token.clear();
-        setError("That token didn't work. It must match ADMIN_TOKEN in server/.env.");
+        setCode('');
+        setError(
+          "That didn't work. The token must match ADMIN_TOKEN, and the code must be the current one from your authenticator app (if ADMIN_TOTP_SECRET is set).",
+        );
       }
     } catch (err) {
       setError(message(err));
@@ -33,6 +35,17 @@ export function Login({ onSignedIn, initialError }: { onSignedIn: () => void; in
       <label>
         Admin token
         <input type="password" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+      </label>
+      <label>
+        Authenticator code
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={7}
+          placeholder="123456"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+        />
       </label>
       {error && <p className="error">{error}</p>}
       <button className="primary" disabled={busy || !value.trim()}>

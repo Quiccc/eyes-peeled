@@ -9,6 +9,7 @@ import { notFound } from '../lib/errors';
 import { isForeignKeyViolation } from '../lib/sql';
 import { clearAvatar } from './account';
 import { recomputeCombos } from './combos';
+import { invalidateStandings } from './leaderboard';
 import { relation, visibleUser } from './relationships';
 
 /** Reports and the actions on them (Apple guideline 1.2: act on reports within 24 hours). */
@@ -134,6 +135,7 @@ export async function removeSubmission(ctx: Ctx, id: string): Promise<void> {
     return removed;
   });
   if (!row) throw notFound('Submission not found.');
+  invalidateStandings(ctx);
   if (row.imageKey) await ctx.storage.delete(row.imageKey);
 }
 
@@ -146,6 +148,7 @@ export async function removeAvatar(ctx: Ctx, id: string): Promise<void> {
 export async function banUser(ctx: Ctx, id: string): Promise<void> {
   const [row] = await ctx.db.update(users).set({ bannedAt: ctx.clock.now() }).where(eq(users.id, id)).returning({ id: users.id });
   if (!row) throw notFound('User not found.');
+  invalidateStandings(ctx);
   await revokeRefreshTokens(ctx, id);
   // Photos still waiting for a verdict must not turn into finds (points, ranks, "passed you" pushes).
   await ctx.db
@@ -157,4 +160,5 @@ export async function banUser(ctx: Ctx, id: string): Promise<void> {
 export async function unbanUser(ctx: Ctx, id: string): Promise<void> {
   const [row] = await ctx.db.update(users).set({ bannedAt: null }).where(eq(users.id, id)).returning({ id: users.id });
   if (!row) throw notFound('User not found.');
+  invalidateStandings(ctx);
 }

@@ -36,12 +36,19 @@ export const users = pgTable(
     /** The profile picture the player uploaded (storage key); null shows their initial. */
     avatarKey: text('avatar_key'),
     isPremium: boolean('is_premium').notNull().default(false),
+    /**
+     * The player's RevenueCat customer id. Random and only ever sent to the player themself: the public
+     * RevenueCat key can read any customer it can name, and player ids are public. Accounts that bought
+     * before this existed have a RevenueCat customer under their user id too (see services/revenuecat.ts).
+     */
+    billingId: uuid('billing_id').notNull().defaultRandom(),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('users_provider_sub_idx').on(t.provider, t.providerSub),
     uniqueIndex('users_username_idx').on(t.username),
+    uniqueIndex('users_billing_id_idx').on(t.billingId),
   ],
 );
 
@@ -280,6 +287,48 @@ export const jobRuns = pgTable('job_runs', {
   name: text('name').primaryKey(),
   lastKey: text('last_key').notNull(),
 });
+
+/**
+ * Sign in with Apple nonces already used, kept until the ID token they were in has expired. An Apple
+ * ID token is accepted once: a copied sign-in request can't be replayed.
+ */
+export const usedNonces = pgTable(
+  'used_nonces',
+  {
+    nonceHash: text('nonce_hash').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('used_nonces_expires_idx').on(t.expiresAt)],
+);
+
+/** Admin panel sign-ins (ADMIN_TOKEN plus, when set up, an authenticator code). Only the hash is stored. */
+export const adminSessions = pgTable('admin_sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  /** The client's IP when it signed in, for the audit log. */
+  ip: text('ip'),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+/** Every change made through the admin API: who (session), what and when. */
+export const adminActions = pgTable(
+  'admin_actions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** null for a call made with the bare ADMIN_TOKEN (allowed only while no authenticator is set up). */
+    sessionId: uuid('session_id').references(() => adminSessions.id, { onDelete: 'set null' }),
+    ip: text('ip'),
+    method: text('method').notNull(),
+    path: text('path').notNull(),
+    /** The request body, cut to a few KB. */
+    body: jsonb('body'),
+    status: integer('status').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('admin_actions_created_idx').on(t.createdAt)],
+);
 
 export type UserRow = typeof users.$inferSelect;
 export type SubmissionRow = typeof submissions.$inferSelect;

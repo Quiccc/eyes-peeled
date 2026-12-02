@@ -1,0 +1,12 @@
+# Version updates for the pinned Docker images (security-report.md F24). npm security updates are
+# on in the repo settings and don't need an entry here.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule:
+      interval: weekly

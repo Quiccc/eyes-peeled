@@ -1,6 +1,9 @@
 const TOKEN_KEY = 'wordhunt-admin-token';
 
-/** The ADMIN_TOKEN lives in sessionStorage: gone when the tab closes. */
+/**
+ * The session token from POST /admin/session (not ADMIN_TOKEN itself) lives in sessionStorage: gone
+ * when the tab closes, and the server ends it on sign-out or after 12 hours.
+ */
 export const token = {
   get(): string | null {
     try {
@@ -64,7 +67,37 @@ export const api = {
   patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
 };
 
-/** True if the token works. Admin routes answer 404 to a wrong token, so the API stays hidden. */
+/**
+ * Sign in with ADMIN_TOKEN and, when the server has an authenticator set up, its current code.
+ * False when either is wrong (the server answers 404, so the admin API stays hidden).
+ */
+export async function signIn(adminToken: string, code: string): Promise<boolean> {
+  token.clear();
+  try {
+    const session = await api.post<{ sessionToken: string }>('/admin/session', {
+      token: adminToken,
+      ...(code ? { code } : {}),
+    });
+    token.set(session.sessionToken);
+    return true;
+  } catch (e) {
+    if (e instanceof ApiError && (e.status === 404 || e.status === 400)) return false;
+    throw e;
+  }
+}
+
+/** End the session on the server too, so the token can't be used even if it was copied. */
+export async function signOut(): Promise<void> {
+  try {
+    if (token.get()) await api.post('/admin/session/end');
+  } catch {
+    /* already ended or offline: forgetting it locally is what matters */
+  } finally {
+    token.clear();
+  }
+}
+
+/** True if the session works. Admin routes answer 404 to a wrong token, so the API stays hidden. */
 export async function checkToken(): Promise<boolean> {
   try {
     await api.get('/admin/check');

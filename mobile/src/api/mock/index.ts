@@ -38,7 +38,7 @@ export const mockApi: Api = {
   async signIn() {
     await latency();
     const isNewUser = !state.me;
-    state.me ??= mockUser('me', null);
+    state.me ??= { ...mockUser('me', null), billingId: 'mock-billing-me' };
     return { accessToken: 'mock-access', refreshToken: 'mock-refresh', user: state.me, isNewUser };
   },
   async signOut() {
@@ -47,7 +47,7 @@ export const mockApi: Api = {
   async getMe() {
     await latency();
     // A restored session after reload: recreate the user so the app can continue.
-    state.me ??= mockUser('me', 'you');
+    state.me ??= { ...mockUser('me', 'you'), billingId: 'mock-billing-me' };
     return state.me;
   },
   async updateMe({ username }) {

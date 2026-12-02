@@ -9,8 +9,9 @@ import { t } from '@/i18n';
  * One-time "Premium" purchase (no ads + the daily Premium word), sold through RevenueCat.
  *
  * RevenueCat setup: entitlement `premium` ← lifetime product (App Store non-consumable /
- * Play one-time product), in the `current` offering. The RevenueCat app user id is our
- * backend user id, so the server can verify the entitlement and owns `User.isPremium`.
+ * Play one-time product), in the `current` offering. The RevenueCat app user id is the player's
+ * private `billingId` (not their public user id), so the server can verify the entitlement and owns
+ * `User.isPremium`.
  * The app never decides premium on its own — after a purchase/restore it calls
  * `api.syncPurchases()` and uses the user the server returns.
  */
@@ -26,14 +27,14 @@ const SIMULATED = USE_MOCK_API && !API_KEY;
 let configured = false;
 
 /** Configure RevenueCat and identify the signed-in user. Safe to call repeatedly; never throws. */
-export async function initPurchases(userId: string): Promise<void> {
+export async function initPurchases(billingId: string): Promise<void> {
   if (SIMULATED || !API_KEY) return;
   try {
     if (!configured) {
-      Purchases.configure({ apiKey: API_KEY, appUserID: userId });
+      Purchases.configure({ apiKey: API_KEY, appUserID: billingId });
       configured = true;
     } else {
-      await Purchases.logIn(userId);
+      await Purchases.logIn(billingId);
     }
   } catch (e) {
     console.warn('Purchases init failed', e);

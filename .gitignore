@@ -67,3 +67,5 @@ server/eval-photos/
 # Firebase config for Android push (see mobile/app.config.ts)
 mobile/google-services.json
 mobile/GoogleService-Info.plist
+
+/security-report.md

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router';
 
-import { checkToken, token } from './api';
+import { checkToken, signOut, token } from './api';
 import { message } from './hooks';
 import { Login } from './pages/Login';
 import { Moderation } from './pages/Moderation';
@@ -62,8 +62,7 @@ export function App() {
         <button
           className="link"
           onClick={() => {
-            token.clear();
-            setState('out');
+            void signOut().then(() => setState('out'));
           }}
         >
           Sign out

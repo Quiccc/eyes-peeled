@@ -45,9 +45,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState<AuthState>({ status: 'loading', user: null });
 
   const signedInUserId = state.status === 'signedIn' ? state.user.id : null;
+  // The private billing id, never the public user id (security-report.md F35).
+  const billingId = state.status === 'signedIn' ? (state.user.billingId ?? null) : null;
   useEffect(() => {
-    if (signedInUserId) void initPurchases(signedInUserId);
-  }, [signedInUserId]);
+    if (billingId) void initPurchases(billingId);
+  }, [billingId]);
 
   const resetLocal = async () => {
     await resetPurchases();

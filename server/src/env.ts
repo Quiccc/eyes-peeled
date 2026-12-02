@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { isTotpSecret } from './lib/totp';
+
 const optional = z
   .string()
   .optional()
@@ -46,6 +48,11 @@ const schema = z.object({
   REVENUECAT_SECRET_KEY: optional,
   REVENUECAT_WEBHOOK_AUTH: optional,
   ADMIN_TOKEN: optional,
+  /**
+   * The admin panel's second factor: a base32 secret for an authenticator app (npm run admin:totp makes
+   * one). When set, signing in needs ADMIN_TOKEN plus a current code, and the bare token stops working.
+   */
+  ADMIN_TOTP_SECRET: optional.refine((v) => !v || isTotpSecret(v), 'not a base32 secret of 16+ characters (use npm run admin:totp)'),
   /** Built admin panel, served at /admin-panel. Relative paths are resolved from server/. */
   ADMIN_PANEL_DIR: z.string().default('admin/dist'),
   /** In the first week of each month, plan next month's words automatically (empty days only). */
@@ -95,7 +102,10 @@ function productionProblems(env: z.infer<typeof schema>): string[] {
 export type Env = z.infer<typeof schema>;
 
 export function loadEnv(source: Record<string, string | undefined> = process.env): Env {
-  const parsed = schema.safeParse(source);
+  // An empty variable means "not set", so defaults apply. deploy/docker-compose.yml passes every
+  // setting the api reads, empty when deploy/.env leaves it out.
+  const given = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== ''));
+  const parsed = schema.safeParse(given);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment:\n${issues}\nCopy server/.env.example to server/.env and fill it in.`);

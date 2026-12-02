@@ -7,6 +7,7 @@ import { SUBMISSION_MESSAGES, translate } from '../i18n/messages';
 import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
 import { creditCombo } from './combos';
+import { invalidateStandings } from './leaderboard';
 import { notifyAllFound, notifyPassed } from './passed';
 import { dailyWordById } from './daily-words';
 import { pointsFor } from './scoring';
@@ -108,6 +109,7 @@ export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Pr
         .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')));
       await creditCombo(tx, sub.userId, word.date, submissionId);
     });
+    invalidateStandings(ctx);
     // The find is saved; a failed push check must not undo or retry it.
     await notifyPassed(ctx, sub.userId, submissionId).catch((err: unknown) =>
       logger.error({ err, submissionId }, 'passed-you push failed'),

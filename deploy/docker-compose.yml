@@ -1,5 +1,8 @@
 # Eyes Peeled on one VPS: API + Postgres + Caddy (automatic HTTPS).
 # See deploy/README.md. Run from this folder: docker compose up -d --build
+#
+# Images are pinned by digest, so a rebuild or restart can't pull a different (or tampered) image under
+# the same tag. Dependabot (.github/dependabot.yml) proposes new digests; review and merge those to update.
 
 name: eyespeeled
 
@@ -12,7 +15,7 @@ x-logging: &logging
 
 services:
   db:
-    image: postgres:17
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
     restart: unless-stopped
     environment:
       POSTGRES_DB: eyespeeled
@@ -35,8 +38,32 @@ services:
       context: ..
       dockerfile: server/Dockerfile
     restart: unless-stopped
-    env_file: .env
+    # Only what the api reads (server/src/env.ts), from deploy/.env. Not the whole file: POSTGRES_PASSWORD,
+    # the backup settings and the domains stay out of the api's environment. Empty means "not set".
     environment:
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+      FILE_URL_SECRET: ${FILE_URL_SECRET:?set FILE_URL_SECRET in deploy/.env}
+      ACCESS_TOKEN_TTL_SEC: ${ACCESS_TOKEN_TTL_SEC:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      VERIFY_MODEL: ${VERIFY_MODEL:-}
+      TRANSLATE_MODEL: ${TRANSLATE_MODEL:-}
+      VERIFY_MIN_CONFIDENCE: ${VERIFY_MIN_CONFIDENCE:-}
+      VERIFY_DAILY_BUDGET: ${VERIFY_DAILY_BUDGET:-}
+      VERIFY_SYNC_WAIT_MS: ${VERIFY_SYNC_WAIT_MS:-}
+      REVENUECAT_SECRET_KEY: ${REVENUECAT_SECRET_KEY:-}
+      REVENUECAT_WEBHOOK_AUTH: ${REVENUECAT_WEBHOOK_AUTH:-}
+      APPLE_BUNDLE_ID: ${APPLE_BUNDLE_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      GOOGLE_WEB_CLIENT_ID: ${GOOGLE_WEB_CLIENT_ID:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
+      AUTO_SCHEDULE: ${AUTO_SCHEDULE:-}
+      MIN_APP_VERSION: ${MIN_APP_VERSION:-}
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      PUSH_ENABLED: ${PUSH_ENABLED:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
       NODE_ENV: production
       # The api's own non-superuser login once deploy/db-app-role.sh has run (security-report.md F30);
       # until DB_APP_USER/DB_APP_PASSWORD are set, the owner login as before.
@@ -57,7 +84,7 @@ services:
     cap_drop: [ALL]
 
   caddy:
-    image: caddy:2
+    image: caddy:2@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
     restart: unless-stopped
     environment:
       API_DOMAIN: ${API_DOMAIN}

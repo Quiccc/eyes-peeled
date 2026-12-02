@@ -12,7 +12,7 @@ const redact = {
 
 function create() {
   const env = process.env.NODE_ENV;
-  const level = process.env.LOG_LEVEL ?? (env === 'test' || process.env.VITEST ? 'silent' : 'info');
+  const level = process.env.LOG_LEVEL || (env === 'test' || process.env.VITEST ? 'silent' : 'info');
   if (env === 'production' || level === 'silent') return pino({ level, redact });
   return pino({
     level,

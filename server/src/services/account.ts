@@ -7,6 +7,7 @@ import { usernameHolds, users, type UserRow } from '../db/schema';
 import { HttpError, notFound } from '../lib/errors';
 import { isUniqueViolation } from '../lib/sql';
 import { revokeAppleToken } from './apple-revoke';
+import { invalidateStandings } from './leaderboard';
 import { deleteCustomer } from './revenuecat';
 
 /** Lowercase letters, digits and underscores, 3–20 long. The app checks the same rule. */
@@ -38,7 +39,7 @@ export async function setUsername(ctx: Ctx, user: UserRow, username: string): Pr
       if (!row) throw new Error('user vanished');
       if (user.username) await holdUsername(tx, user.username, user.id, now);
       return row;
-    });
+    }).finally(() => invalidateStandings(ctx));
   } catch (e) {
     if (isUniqueViolation(e)) throw usernameTaken();
     throw e;
@@ -114,10 +115,11 @@ export async function deleteAccount(
   if (user.provider === 'apple' && opts.appleAuthorizationCode) {
     await revokeAppleToken(ctx.env, opts.appleAuthorizationCode);
   }
-  await deleteCustomer(ctx, user.id);
+  await deleteCustomer(ctx, user);
   // Keep the name out of reach for a while, so invite links to the deleted player can't be taken over.
   if (user.username) await holdUsername(ctx.db, user.username, null, ctx.clock.now());
   // Cascades to submissions, tokens, friendships, requests and blocks.
   await ctx.db.delete(users).where(eq(users.id, user.id));
+  invalidateStandings(ctx);
   await ctx.storage.delete(`${user.id}/`);
 }

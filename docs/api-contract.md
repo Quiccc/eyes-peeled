@@ -24,11 +24,11 @@ The mobile app talks to your backend only through the endpoints below. TypeScrip
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/auth/signin` | `AuthRequest` `{ provider: 'apple'\|'google', idToken, fullName? }` | `AuthResponse` `{ accessToken, refreshToken, user, isNewUser }` |
+| POST | `/auth/signin` | `AuthRequest` `{ provider: 'apple'\|'google', idToken, fullName?, nonce? }` | `AuthResponse` `{ accessToken, refreshToken, user, isNewUser }` |
 | POST | `/auth/refresh` | `{ refreshToken }` | `AuthTokens` `{ accessToken, refreshToken }` |
 | POST | `/auth/signout` | — | 204 (revoke the refresh token) |
 
-- **Apple:** verify `idToken` against Apple's JWKS (`https://appleid.apple.com/auth/keys`), with `aud` = the iOS bundle id (`com.eyespeeled.app`). The stable user id is the `sub` claim. Apple sends `fullName` only on the first sign-in, so store it then.
+- **Apple:** verify `idToken` against Apple's JWKS (`https://appleid.apple.com/auth/keys`), with `aud` = the iOS bundle id (`com.eyespeeled.app`). The stable user id is the `sub` claim. Apple sends `fullName` only on the first sign-in, so store it then. **Nonce (required for Apple):** the app makes a random `nonce` (16–128 characters of `A-Za-z0-9_-`), passes its SHA-256 (hex) to Apple and sends the nonce itself here. The token's `nonce` claim must equal that hash, and each nonce is accepted once (kept until the token expires), so a copied sign-in can't be replayed. A missing or wrong nonce is a 401 `invalid_token`.
 - **Google:** verify `idToken` against Google's JWKS, with `aud` = your **web** client id (`EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`). The stable user id is the `sub` claim.
 - New users start with `username: null`. The app then forces the username picker.
 - `displayName` comes from the provider and the app never edits it: Google's `name` claim, Apple's `fullName` from the first sign-in. Refresh Google's value on each sign-in. It is private: only the user themself gets it (sign-in, `/me`, their own profile); every other `User` the API returns has `displayName: null`. Names are cleaned of control, bidi and zero-width characters and capped at 40.
@@ -36,7 +36,7 @@ The mobile app talks to your backend only through the endpoints below. TypeScrip
 
 ## Account
 
-`User` = `{ id, username, displayName, avatarUrl, isPremium, joinedAt }`. `isPremium` is true once the user owns the one-time
+`User` = `{ id, username, displayName, avatarUrl, isPremium, joinedAt, billingId? }`. `billingId` is only sent for the signed-in user themself (sign-in, `/me`, their own profile) and is absent everywhere else; see [Purchases](#purchases-premium). `isPremium` is true once the user owns the one-time
 Premium purchase (see [Purchases](#purchases-premium)). The app hides ads and shows the Expert word based on it.
 `joinedAt` is when the account was created (ISO 8601). Profiles show it as "Hunting since November".
 
@@ -122,16 +122,17 @@ Photos of screens or printed pictures are already rejected by the Claude check (
 ## Purchases (Premium)
 
 One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is sold through
-[RevenueCat](https://www.revenuecat.com/). The app uses the backend `User.id` as the RevenueCat app user id.
+[RevenueCat](https://www.revenuecat.com/). The app uses the signed-in user's private `billingId` as the RevenueCat app user id, never the public `User.id`: RevenueCat's public SDK key can read the purchases of any customer id it knows, and user ids are shown to other players. Players who bought before billing ids existed have their purchase under their `User.id`; the server still honours that one for them.
 
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/me/purchases/sync` | — | `User` with an up-to-date `isPremium` |
 
-- **Sync:** the app calls this right after a purchase or a restore. Fetch `GET https://api.revenuecat.com/v1/subscribers/{user.id}` with your RevenueCat **secret** API key (server-only, never in the app). Set `isPremium = true` when `subscriber.entitlements.premium` is present and not expired (a lifetime purchase has `expires_date: null`). Return the user.
+- **Sync:** the app calls this right after a purchase or a restore. Fetch `GET https://api.revenuecat.com/v1/subscribers/{billingId}` (and, for a user who already has Premium, `{user.id}` too) with your RevenueCat **secret** API key (server-only, never in the app). Set `isPremium = true` when `subscriber.entitlements.premium` is present and not expired (a lifetime purchase has `expires_date: null`). Return the user.
 - **Webhook:** also configure a RevenueCat webhook (with an `Authorization` header you check) and update `isPremium` from its events, so premium stays right without the app:
   - `INITIAL_PURCHASE`, `NON_RENEWING_PURCHASE`, `RENEWAL`, `UNCANCELLATION` and `PRODUCT_CHANGE` grant Premium (events whose `entitlement_ids` don't include `premium` are ignored).
   - `CANCELLATION` with `cancel_reason: CUSTOMER_SUPPORT` (a refund), `EXPIRATION` and `TRANSFER` (both the `transferred_from` and `transferred_to` users) re-check the entitlement through the subscribers endpoint above, because the user may still own Premium another way. Other cancellation reasons keep Premium.
+  - Events name the customer by `app_user_id` (or `original_app_user_id`): a `billingId`, or a `User.id` from before billing ids.
   - If RevenueCat can't be reached, answer `502` so it retries the webhook.
 - `isPremium` is decided **only** by the server. Never accept it from the client.
 - When a user loses Premium (refund), stop returning the Expert word. Keep points already earned.

@@ -60,9 +60,15 @@ DB_APP_PASSWORD=%s
   docker compose up -d --force-recreate --no-deps api
   ```
   The api still runs migrations at startup (it owns the tables), but can't create roles or run shell commands through the database. Backups and restores keep using `eyespeeled`.
-- **Admin from your IP only.** Set `ADMIN_ALLOWED_IPS` in `.env` (space-separated IPs/CIDRs), then `docker compose up -d --force-recreate caddy`. Everyone else gets a 404 on `/admin` and `/admin-panel`.
+- **Admin second factor (F26).** Run `npm run admin:totp` in `server/` on your PC. Add the secret to an authenticator app (or turn the `otpauth://` link into a QR code), put `ADMIN_TOTP_SECRET=<secret>` in `.env`, then `docker compose up -d --force-recreate --no-deps api`. The panel then asks for the current code next to `ADMIN_TOKEN`, a sign-in lasts 12 hours, *Sign out* ends it on the server, and the bare `ADMIN_TOKEN` no longer works on its own. Keep the secret offline too (like the backup key). Every change made through the admin API is logged in the `admin_actions` table (`docker compose exec db psql -U eyespeeled -d eyespeeled -c 'SELECT created_at, ip, method, path, status FROM admin_actions ORDER BY created_at DESC LIMIT 50'`).
+- **Admin from your IP only.** If your IP is fixed, also set `ADMIN_ALLOWED_IPS` in `.env` (space-separated IPs/CIDRs), then `docker compose up -d --force-recreate caddy`. Everyone else gets a 404 on `/admin` and `/admin-panel`.
 - **Expo push security (F34).** expo.dev → account settings → Access tokens → turn on *enhanced push security*, create a robot token, put it in `EXPO_ACCESS_TOKEN`, recreate the api.
 - **Files.** `chmod 600 .env` and `chmod 700 /var/backups/eyespeeled` (new backups are created root-only).
+
+## What the api container gets
+`docker-compose.yml` lists every setting the api reads and takes each from `.env`; the api doesn't get the whole file. A new server setting needs a line in the api's `environment:` block too. Check with `docker compose config api`.
+
+Images are pinned by digest. Dependabot proposes new digests each week as pull requests; merge them and deploy as usual to take base-image security fixes.
 
 ## Updating
 ```sh
