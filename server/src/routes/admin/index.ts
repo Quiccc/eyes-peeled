@@ -6,6 +6,7 @@ import { notFound } from '../../lib/errors';
 import { endAdminSession, requireAdmin, startAdminSession } from '../../middleware/admin';
 import { moderationRoutes } from './moderation';
 import { panelRoutes } from './panel';
+import { playerRoutes } from './players';
 
 /** /admin/*: moderation (Apple guideline 1.2) and the admin panel's API. Needs ADMIN_TOKEN. */
 export function adminRoutes(ctx: Ctx) {
@@ -27,5 +28,5 @@ export function adminRoutes(ctx: Ctx) {
     res.status(204).end();
   });
 
-  return r.use(moderationRoutes(ctx, admin), panelRoutes(ctx, admin));
+  return r.use(moderationRoutes(ctx, admin), panelRoutes(ctx, admin), playerRoutes(ctx, admin));
 }

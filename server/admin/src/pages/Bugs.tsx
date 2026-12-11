@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 
 import { api } from '../api';
+import { LoadMore } from '../components/LoadMore';
+import { MediaCard } from '../components/MediaCard';
+import { PageHeader } from '../components/PageHeader';
+import { Segmented } from '../components/Segmented';
 import { message } from '../hooks';
 import type { BugReport } from '../types';
 
@@ -62,40 +66,36 @@ export function Bugs() {
 
   async function setBugStatus(id: string, next: Status) {
     setError(null);
+    let failed: string | null = null;
     try {
       await api.post(`/admin/bugs/${id}/status`, { status: next });
     } catch (e) {
-      setError(message(e));
+      failed = message(e);
     }
     await reload();
+    // After the reload, which clears old errors.
+    if (failed) setError(failed);
   }
 
   return (
     <section>
-      <div className="toolbar">
-        <h2>Bugs</h2>
-        <div className="tabs">
-          {(['open', 'closed'] as const).map((s) => (
-            <button key={s} className={s === status ? 'active' : ''} onClick={() => setStatus(s)}>
-              {STATUS_LABEL[s]}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p className="muted">Bugs players reported from the app. Close one once it's fixed or not a bug.</p>
+      <PageHeader title="Bugs" sub="Bugs players reported from the app. Close one once it's fixed or not a bug.">
+        <Segmented
+          label="Status"
+          value={status}
+          onChange={setStatus}
+          options={(['open', 'closed'] as const).map((s) => [s, STATUS_LABEL[s]] as const)}
+        />
+      </PageHeader>
       {error && <p className="error">{error}</p>}
-      {!loading && bugs.length === 0 && <p className="muted">No {STATUS_LABEL[status].toLowerCase()} bug reports.</p>}
+      {!loading && bugs.length === 0 && <p className="empty-state">No {STATUS_LABEL[status].toLowerCase()} bug reports.</p>}
 
       <div className="cards">
         {bugs.map((b) => (
           <BugCard key={b.id} bug={b} onStatus={(next) => void setBugStatus(b.id, next)} />
         ))}
       </div>
-      {more && (
-        <p>
-          <button onClick={() => void loadMore()}>Load more</button>
-        </p>
-      )}
+      <LoadMore show={more} onClick={() => void loadMore()} />
     </section>
   );
 }
@@ -112,38 +112,32 @@ function BugCard({ bug: b, onStatus }: { bug: BugReport; onStatus: (next: Status
   ];
 
   return (
-    <article className="card report">
-      {b.screenshotUrl ? (
-        <a href={b.screenshotUrl} target="_blank" rel="noreferrer">
-          <img src={b.screenshotUrl} alt="Screenshot" loading="lazy" />
-        </a>
-      ) : (
-        <div className="no-photo muted">No screenshot</div>
-      )}
-      <div className="report-body">
-        <p>
-          <strong>{b.reporter ?? 'Deleted account'}</strong> <span className="muted">· {when(b.createdAt)}</span>
-          {b.closedAt && <span className="muted"> · closed {when(b.closedAt)}</span>}
-        </p>
-        <blockquote className="note bug-text">{b.description}</blockquote>
-        <dl className="bug-device">
-          {details.map(([label, value]) => (
-            <div key={label}>
-              <dt className="muted">{label}</dt>
-              <dd>{value ?? '–'}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="actions">
-          {b.status === 'open' ? (
-            <button className="primary" onClick={() => onStatus('closed')}>
-              Close
-            </button>
-          ) : (
-            <button onClick={() => onStatus('open')}>Reopen</button>
-          )}
-        </div>
+    <MediaCard src={b.screenshotUrl} alt="Screenshot">
+      <p>
+        <strong>{b.reporter ?? 'Deleted account'}</strong> <span className="muted">· {when(b.createdAt)}</span>
+      </p>
+      <div className="pills">
+        {!b.screenshotUrl && <span className="pill">no screenshot</span>}
+        {b.closedAt && <span className="pill ok">closed {when(b.closedAt)}</span>}
       </div>
-    </article>
+      <blockquote className="note">{b.description}</blockquote>
+      <dl className="kv">
+        {details.map(([label, value]) => (
+          <Fragment key={label}>
+            <dt>{label}</dt>
+            <dd>{value ?? '–'}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <div className="actions">
+        {b.status === 'open' ? (
+          <button className="success" onClick={() => onStatus('closed')}>
+            Close
+          </button>
+        ) : (
+          <button onClick={() => onStatus('open')}>Reopen</button>
+        )}
+      </div>
+    </MediaCard>
   );
 }

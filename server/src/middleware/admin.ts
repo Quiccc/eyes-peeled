@@ -96,6 +96,12 @@ function audit(ctx: Ctx, req: Request, res: Response, sessionId: string | null) 
 }
 
 /**
+ * Set on `res.locals` once a request passed the admin check, so the guessing limiter (app.ts) skips a
+ * signed-in admin's 404s, like a deleted player's page, and counts only failed sign-ins.
+ */
+export const ADMIN_AUTHED = 'adminAuthed';
+
+/**
  * Admin routes need a session from POST /admin/session. While no authenticator is set up
  * (ADMIN_TOTP_SECRET empty) the bare ADMIN_TOKEN also works, for scripts. Admin routes are off when
  * ADMIN_TOKEN isn't set. Anything wrong gets a 404 like an unknown path, so the admin API doesn't
@@ -119,10 +125,12 @@ export function requireAdmin(ctx: Ctx): RequestHandler {
       );
     if (session) {
       audit(ctx, req, res, session.id);
+      res.locals[ADMIN_AUTHED] = true;
       return next();
     }
     if (!ctx.env.ADMIN_TOTP_SECRET && safeEqual(token, expected)) {
       audit(ctx, req, res, null);
+      res.locals[ADMIN_AUTHED] = true;
       return next();
     }
     throw notFound();

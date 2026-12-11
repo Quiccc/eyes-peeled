@@ -75,6 +75,9 @@ export type AdminReportGroup = {
   history: { reports: number; removedPhotos: number };
 };
 
+/** GET /admin/reports/counts: report groups of each kind (the Moderation tabs). A group can be in two kinds. */
+export type AdminReportCounts = { all: number; disputed: number; photo: number; player: number };
+
 /** GET /admin/bugs: one bug report. Text fields come from the app: show them as plain text only. */
 export type AdminBugReport = {
   id: string;
@@ -111,4 +114,70 @@ export type WordDayStats = {
   finders: number;
   /** Average confidence of rejected photos that had one: close to the threshold = maybe too strict */
   avgInvalidConfidence: number | null;
+};
+
+/** GET /admin/players: one player in the list. Names come from players: show them as plain text only. */
+export type AdminPlayerRow = {
+  id: string;
+  username: string | null;
+  /** The name from Apple or Google. Admins only: players never see each other's. */
+  displayName: string | null;
+  provider: 'apple' | 'google' | 'dev';
+  avatarUrl: string | null;
+  isPremium: boolean;
+  bannedAt: string | null;
+  createdAt: string;
+  /** Valid finds, all time. */
+  finds: number;
+  lastFindAt: string | null;
+  /** Open reports about the player or their photos. */
+  openReports: number;
+};
+
+/** One of a player's photos on their admin page. */
+export type AdminPlayerSubmission = {
+  id: string;
+  /** The word's English label. */
+  word: string;
+  /** The game day it was for. */
+  date: string;
+  status: 'pending' | 'valid' | 'invalid' | 'error' | 'removed';
+  points: number;
+  imageUrl: string | null;
+  hiddenAt: string | null;
+  receivedAt: string;
+};
+
+/** GET /admin/players/:id */
+export type AdminPlayerDetail = AdminPlayerRow & {
+  usernameChangedAt: string | null;
+  /** All-time points: finds plus combo bonuses. */
+  points: number;
+  monthPoints: number;
+  streak: number;
+  /** Last sign-in or token refresh: roughly when they last opened the app. */
+  lastSeenAt: string | null;
+  friends: number;
+  /** Reports about the player or their photos, by status. */
+  reportsAgainst: { open: number; actioned: number; dismissed: number };
+  /** Reports the player made about others. */
+  reportsFiled: number;
+  /** Newest first, at most 30. */
+  recentSubmissions: AdminPlayerSubmission[];
+};
+
+/** GET /admin/summary: the panel's dashboard. Exact counts (the list endpoints stop at 50). */
+export type AdminSummary = {
+  /** Open report groups, counted like the Moderation queue (one per photo, or per player). */
+  openReports: number;
+  /** When the oldest open report was made: Apple expects action within 24 hours. */
+  oldestOpenReportAt: string | null;
+  openBugs: number;
+  /** Today's game date and its words, easiest first; null for a difficulty nobody scheduled. */
+  today: { date: string; words: Record<Difficulty, string | null> };
+  /** Unfilled word slots from today through the next 13 days (4 per day). */
+  emptySlots: number;
+  /** Photos for words of the last 7 game days, today included. */
+  last7: { attempts: number; finds: number; passRate: number | null; finders: number };
+  players: { total: number; newLast7: number; banned: number; premium: number };
 };

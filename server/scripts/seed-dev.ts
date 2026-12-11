@@ -24,7 +24,7 @@ import { dailyWords, friendRequests, friendships, submissions, users, words, typ
 import { difficulties } from '../src/domain/enums';
 import { loadEnv } from '../src/env';
 import { pair } from '../src/services/relationships';
-import { pointsFor } from '../src/services/scoring';
+import { comboCredits, pointsFor } from '../src/services/scoring';
 import { localStorage } from '../src/services/storage';
 import { seedWords } from '../src/seed/words';
 
@@ -195,10 +195,14 @@ async function ensureUserTracked(
   return { user: user!, isNew: true };
 }
 
-/** Valid finds on random days so far this month; today's get a photo so they show in the feed. */
+/**
+ * Valid finds on random days so far this month; today's get a photo so they show in the feed. Each day's
+ * combo bonuses are credited like the server does (services/combos.ts), so totals match real play.
+ */
 async function addFinds(user: UserRow, p: Player, slots: Slot[], now: Date) {
   const random = seeded(user.username ?? user.id);
   const today = now.toISOString().slice(0, 10);
+  const rows: (typeof submissions.$inferInsert & { id: string; decidedAt: Date; date: string; position: number })[] = [];
   for (const slot of slots) {
     if (slot.difficulty === 'expert' && !p.premium) continue;
     if (random() > p.activity) continue;
@@ -213,7 +217,7 @@ async function addFinds(user: UserRow, p: Player, slots: Slot[], now: Date) {
       imageKey = `${user.id}/${id}.jpg`;
       await storage.put(imageKey, await findJpeg(slot.label, slot.difficulty, user.username ?? ''));
     }
-    await db.insert(submissions).values({
+    rows.push({
       id,
       userId: user.id,
       dailyWordId: slot.id,
@@ -224,8 +228,20 @@ async function addFinds(user: UserRow, p: Player, slots: Slot[], now: Date) {
       imageSha256: createHash('sha256').update(id).digest('hex'),
       receivedAt,
       decidedAt: new Date(receivedAt.getTime() + 4_000),
+      date: slot.date,
+      position: difficulties.indexOf(slot.difficulty),
     });
   }
+
+  // Replay each day in verdict order, like recomputeCombos.
+  const byDay = new Map<string, typeof rows>();
+  for (const r of rows) byDay.set(r.date, [...(byDay.get(r.date) ?? []), r]);
+  for (const day of byDay.values()) {
+    day.sort((a, b) => a.decidedAt.getTime() - b.decidedAt.getTime());
+    const credits = comboCredits(day);
+    for (const r of day) r.comboPoints = credits.get(r.id) ?? 0;
+  }
+  for (const { date: _date, position: _position, ...row } of rows) await db.insert(submissions).values(row);
 }
 
 async function relate(meId: string, otherId: string, relation: Relation) {

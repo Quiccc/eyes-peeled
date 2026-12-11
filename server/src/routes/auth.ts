@@ -4,9 +4,9 @@ import { z } from 'zod';
 import type { AuthResponse, AuthTokens } from '@shared/types';
 
 import { verifyIdentity } from '../auth/identity';
-import { issueTokens, revokeRefreshTokens, rotateRefreshToken } from '../auth/tokens';
+import { issueTokens, refreshTokenOwner, revokeRefreshTokens, rotateRefreshToken } from '../auth/tokens';
 import type { Ctx } from '../context';
-import { sessionExpired } from '../lib/errors';
+import { banned, sessionExpired } from '../lib/errors';
 import { zCleanText } from '../lib/validation';
 import { toSelf } from '../lib/present';
 import { me, requireAuth } from '../middleware/auth';
@@ -33,9 +33,15 @@ export function authRoutes(ctx: Ctx) {
   r.post('/auth/refresh', async (req, res) => {
     const { refreshToken } = z.object({ refreshToken: z.string().min(1).max(200) }).parse(req.body);
     const rotated = await rotateRefreshToken(ctx, refreshToken);
-    if (!rotated) throw sessionExpired();
+    if (!rotated) {
+      // A ban revokes the player's tokens: tell their app why, instead of "session expired".
+      const owner = await refreshTokenOwner(ctx, refreshToken);
+      if (owner && (await findUser(ctx, owner))?.bannedAt) throw banned();
+      throw sessionExpired();
+    }
     const user = await findUser(ctx, rotated.userId);
-    if (!user || user.bannedAt) throw sessionExpired();
+    if (!user) throw sessionExpired();
+    if (user.bannedAt) throw banned();
     res.json(rotated.tokens satisfies AuthTokens);
   });
 

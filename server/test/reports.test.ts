@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { Daily, FeedItem, Leaderboard, MyReports, Submission, UserProfile } from '@shared/types';
 
-import type { AdminReportGroup } from '../src/dto/admin';
+import type { AdminReportCounts, AdminReportGroup } from '../src/dto/admin';
 import { rowsOf } from '../src/lib/sql';
 import { ALERT_EVERY_MS, REMIND_AFTER_MS, sendReportAlerts } from '../src/services/report-alerts';
 import { jpeg, startTestServer, type TestServer } from './helpers';
@@ -387,5 +387,38 @@ describe('alert emails', () => {
     t.setNow(new Date(new Date('2026-11-14T18:00:00Z').getTime() + ALERT_EVERY_MS + 1000).toISOString());
     await sendReportAlerts(t.ctx);
     expect(t.mails).toHaveLength(1);
+  });
+});
+
+describe('the queue tabs', () => {
+  it('sorts each kind into its tab, oldest first, with counts', async () => {
+    await start();
+    const { bob, alex, cara, photo } = await bobAndFriends();
+    // Oldest: a photo report. Then a name report. Newest: cara disputes her own rejected photo.
+    await report(alex, { submissionId: photo.id, reason: 'inappropriate' });
+    t.setNow('2026-11-14T18:05:00Z');
+    await report(alex, { userId: bob.id, reason: 'offensive_name' });
+    t.setNow('2026-11-14T18:10:00Z');
+    t.setVerdict({ detected: false, confidence: 0.2 });
+    const rejected = await snap(cara, 1);
+    expect(rejected.status).toBe('invalid');
+    await report(cara, { submissionId: rejected.id, reason: 'wrong_result' });
+
+    const keys = async (q: string) => (await queue(q)).map((g) => g.key);
+    expect(await keys('?order=oldest')).toEqual([`s:${photo.id}`, `u:${bob.id}`, `s:${rejected.id}`]);
+    expect(await keys('')).toEqual([`s:${rejected.id}`, `u:${bob.id}`, `s:${photo.id}`]);
+    expect(await keys('?kind=disputed')).toEqual([`s:${rejected.id}`]);
+    expect(await keys('?kind=photo')).toEqual([`s:${photo.id}`]);
+    expect(await keys('?kind=player')).toEqual([`u:${bob.id}`]);
+    expect(await keys('?order=oldest&offset=2')).toEqual([`s:${rejected.id}`]);
+    expect((await t.http().get('/admin/reports?kind=nope').set(ADMIN)).status).toBe(400);
+
+    const counts = (await t.http().get('/admin/reports/counts').set(ADMIN)).body as AdminReportCounts;
+    expect(counts).toEqual({ all: 3, disputed: 1, photo: 1, player: 1 });
+    expect((await t.http().get('/admin/reports/counts')).status).toBe(404);
+
+    await t.http().post('/admin/report-groups/close').set(ADMIN).send({ userId: bob.id, outcome: 'dismissed' });
+    expect((await t.http().get('/admin/reports/counts').set(ADMIN)).body).toEqual({ all: 2, disputed: 1, photo: 1, player: 0 });
+    expect((await t.http().get('/admin/reports/counts?status=dismissed').set(ADMIN)).body).toMatchObject({ all: 1, player: 1 });
   });
 });
