@@ -227,6 +227,13 @@
     "reportWhy": "Why are you reporting this?",
     "reasonInappropriate": "Inappropriate content",
     "reasonCheating": "Not a real find / cheating",
+    "reasonSpam": "Spam",
+    "reasonOther": "Something else",
+    "reasonOffensivePicture": "Offensive profile picture",
+    "reasonOffensiveName": "Offensive username",
+    "noteLabel": "Anything to add? (optional)",
+    "notePlaceholder": "What happened? Our team reads this.",
+    "send": "Send report",
     "blockTitle": "Block {{name}}?",
     "blockBody": "They won't be able to see your photos and you won't see theirs.",
     "block": "Block",
@@ -236,9 +243,13 @@
     "reportWrongResult": "Report wrong result",
     "wrongResultTitle": "Report a wrong result?",
     "wrongResultBody": "We'll check this photo against the word by hand. Your points don't change unless we fix it.",
-    "reportUser": "Report user",
-    "unblockUser": "Unblock user",
-    "blockUser": "Block user"
+    "reportName": "Report {{name}}",
+    "reportPhotoBy": "Photo by {{name}}",
+    "reportPlayerHint": "This reports {{name}}'s username or profile picture. To report a photo, tap ⋯ on the photo.",
+    "reportPlayerHintFriend": "This reports {{name}}'s username, profile picture or cheating. To report a photo, tap ⋯ on the photo.",
+    "photoReported": "Photo reported",
+    "nameReported": "{{name}} reported",
+    "reportThanksBlock": "Don't want to see {{name}} anymore? You can block them too."
   },
   "user": {
     "removeFriend": "Remove friend",
@@ -457,5 +468,20 @@
     "channelDaily": "New words",
     "channelSocial": "Friends",
     "loadFailed": "Couldn’t load your settings"
+  },
+  "bugReport": {
+    "title": "Report a bug",
+    "intro": "Something not working right? Tell us what happened and we'll look into it.",
+    "descriptionLabel": "What happened?",
+    "descriptionPlaceholder": "What were you doing, and what went wrong?",
+    "screenshotLabel": "Screenshot (optional)",
+    "addScreenshot": "Add screenshot",
+    "removeScreenshot": "Remove",
+    "screenshotFailed": "Couldn't add the screenshot",
+    "deviceLabel": "Sent with your report",
+    "send": "Send bug report",
+    "thanksTitle": "Thanks for the report",
+    "thanksBody": "We'll look into it.",
+    "failed": "Couldn't send the bug report"
   }
 }

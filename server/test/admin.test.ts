@@ -88,18 +88,19 @@ describe('GET /admin/stats', () => {
 });
 
 describe('reports', () => {
-  it('resolves a report and moves it to the resolved list', async () => {
+  it('dismisses a group and moves it to the dismissed list', async () => {
     await start();
     const a = await t.signIn('alex');
     const b = await t.signIn('bob');
     await t.http().post('/reports').set(a.auth).send({ userId: b.id, reason: 'spam' });
 
-    const [report] = (await t.http().get('/admin/reports').set(ADMIN)).body;
-    expect(report).toMatchObject({ reason: 'spam', submission: null, target: { id: b.id } });
-    expect((await t.http().post(`/admin/reports/${report.id}/resolve`).set(ADMIN)).status).toBe(204);
+    const [group] = (await t.http().get('/admin/reports').set(ADMIN)).body;
+    expect(group).toMatchObject({ key: `u:${b.id}`, submission: null, target: { id: b.id }, reports: [{ reason: 'spam', reporter: 'alex' }] });
+    const close = await t.http().post('/admin/report-groups/close').set(ADMIN).send({ userId: b.id, outcome: 'dismissed' });
+    expect(close.status).toBe(204);
 
     expect((await t.http().get('/admin/reports').set(ADMIN)).body).toEqual([]);
-    expect((await t.http().get('/admin/reports?status=resolved').set(ADMIN)).body).toHaveLength(1);
+    expect((await t.http().get('/admin/reports?status=dismissed').set(ADMIN)).body).toHaveLength(1);
   });
 
   it('accepts a report about an unknown user quietly', async () => {
@@ -123,12 +124,14 @@ describe('moderation', () => {
     await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
     await t.http().post('/reports').set(a.auth).send({ submissionId: photo.body.id, reason: 'cheating' });
 
-    const [report] = (await t.http().get('/admin/reports').set(ADMIN)).body;
-    expect(report.target).toMatchObject({ id: b.id, username: 'bob', bannedAt: null });
+    const [group] = (await t.http().get('/admin/reports').set(ADMIN)).body;
+    expect(group.target).toMatchObject({ id: b.id, username: 'bob', bannedAt: null });
 
     expect((await t.http().post(`/admin/users/${b.id}/ban`).set(ADMIN)).status).toBe(204);
     expect((await t.http().get('/me').set(b.auth)).status).toBe(403);
-    expect((await t.http().get('/admin/reports').set(ADMIN)).body[0].target.bannedAt).not.toBeNull();
+    // A ban closes every report about the player and their photos.
+    expect((await t.http().get('/admin/reports').set(ADMIN)).body).toEqual([]);
+    expect((await t.http().get('/admin/reports?status=actioned').set(ADMIN)).body[0].target.bannedAt).not.toBeNull();
 
     expect((await t.http().post(`/admin/users/${b.id}/unban`).set(ADMIN)).status).toBe(204);
     expect((await t.http().get('/me').set(b.auth)).status).toBe(200);

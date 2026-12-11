@@ -1,5 +1,7 @@
 import { and, count, eq } from 'drizzle-orm';
 
+import type { Difficulty } from '@shared/types';
+
 import type { Ctx } from '../context';
 import { dailyWords, submissions } from '../db/schema';
 import type { SubmissionMessage } from '../domain/enums';
@@ -19,7 +21,7 @@ import type { Verdict } from './verifier';
  * The verdict message to store: its code (translated for each reader) plus the English text for the
  * logs and the admin panel.
  */
-function verdictMessage(code: SubmissionMessage, word: { label: string }) {
+export function verdictMessage(code: SubmissionMessage, word: { label: string }) {
   return { messageCode: code, message: translate(SUBMISSION_MESSAGES[code], { word: word.label }, 'en') };
 }
 
@@ -59,6 +61,44 @@ export function passes(verdict: Verdict, threshold: number) {
   return verdict.detected && (verdict.confidence ?? 1) >= threshold;
 }
 
+/**
+ * Make a submission a valid find: points by when it was received, the next finder rank, and its combo
+ * credit. Only from status `from` (another verdict may have got there first): false if it wasn't.
+ * Throws a unique violation if the player already has a valid find for the word.
+ */
+export async function markValid(
+  ctx: Ctx,
+  sub: { id: string; userId: string; dailyWordId: string; receivedAt: Date },
+  word: { date: string; difficulty: Difficulty },
+  from: 'pending' | 'invalid',
+  extra: { confidence?: number | null } = {},
+): Promise<boolean> {
+  return ctx.db.transaction(async (tx) => {
+    // Lock the word so concurrent verdicts get distinct ranks.
+    await tx.select({ id: dailyWords.id }).from(dailyWords).where(eq(dailyWords.id, sub.dailyWordId)).for('update');
+    const [before] = await tx
+      .select({ n: count() })
+      .from(submissions)
+      .where(and(eq(submissions.dailyWordId, sub.dailyWordId), eq(submissions.status, 'valid')));
+    const [row] = await tx
+      .update(submissions)
+      .set({
+        status: 'valid',
+        ...(extra.confidence !== undefined && { confidence: extra.confidence }),
+        points: pointsFor(word.difficulty, sub.receivedAt),
+        rank: (before?.n ?? 0) + 1,
+        message: null,
+        messageCode: null,
+        decidedAt: ctx.clock.now(),
+      })
+      .where(and(eq(submissions.id, sub.id), eq(submissions.status, from)))
+      .returning({ id: submissions.id });
+    if (!row) return false;
+    await creditCombo(tx, sub.userId, word.date, sub.id);
+    return true;
+  });
+}
+
 /** Run the verifier on a pending submission and record the verdict. */
 export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Promise<void> {
   const [sub] = await ctx.db.select().from(submissions).where(eq(submissions.id, submissionId));
@@ -88,27 +128,7 @@ export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Pr
   }
 
   try {
-    await ctx.db.transaction(async (tx) => {
-      // Lock the word so concurrent verdicts get distinct ranks.
-      await tx.select({ id: dailyWords.id }).from(dailyWords).where(eq(dailyWords.id, sub.dailyWordId)).for('update');
-      const [before] = await tx
-        .select({ n: count() })
-        .from(submissions)
-        .where(and(eq(submissions.dailyWordId, sub.dailyWordId), eq(submissions.status, 'valid')));
-      await tx
-        .update(submissions)
-        .set({
-          status: 'valid',
-          confidence: verdict.confidence,
-          points: pointsFor(word.difficulty, sub.receivedAt),
-          rank: (before?.n ?? 0) + 1,
-          message: null,
-          messageCode: null,
-          decidedAt: ctx.clock.now(),
-        })
-        .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')));
-      await creditCombo(tx, sub.userId, word.date, submissionId);
-    });
+    if (!(await markValid(ctx, sub, word, 'pending', { confidence: verdict.confidence }))) return;
     invalidateStandings(ctx);
     // The find is saved; a failed push check must not undo or retry it.
     await notifyPassed(ctx, sub.userId, submissionId).catch((err: unknown) =>

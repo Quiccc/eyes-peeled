@@ -38,3 +38,17 @@ export const cleanText = (v: string) => v.replace(UNSAFE_CHARS, '').replace(/\s+
 
 /** Free text from a player: unsafe characters removed, then trimmed and capped. */
 export const zCleanText = (max: number) => z.string().max(1000).transform((v) => cleanText(v).slice(0, max));
+
+/**
+ * An optional note a player adds to a report: unicode-normalized, unsafe characters removed, at most
+ * `max` characters after cleaning (longer is a 400). Empty means no note (null).
+ */
+export const zNote = (max = 500) =>
+  z
+    .string()
+    .max(4 * max)
+    // Line breaks become spaces first, so cleanText doesn't glue the words on either side together.
+    .transform((v) => cleanText(v.normalize('NFC').replace(/\s+/g, ' ')))
+    .pipe(z.string().max(max, `Keep the note under ${max} characters.`))
+    .transform((v) => v || null)
+    .optional();

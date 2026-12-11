@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { useMyReports } from '@/api/queries';
 import type { FeedItem } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -15,7 +16,7 @@ import { ReactionBar } from '@/components/reaction-bar';
 import { Block, Bone } from '@/components/skeleton';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, Radius, Spacing } from '@/constants/theme';
-import { openSafetyMenu } from '@/features/safety/safety-menu';
+import { openPlayerMenu } from '@/features/safety/safety-menu';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
@@ -34,6 +35,8 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare, onMore }: Props
   const fmt = useFormat();
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  // Keeps what the player already reported in the cache, so the ⋯ menu shows it as reported.
+  useMyReports();
   // The bare card shows the whole photo at its own width-to-height ratio, learned once it loads.
   const [ratio, setRatio] = useState<number>();
 
@@ -60,7 +63,15 @@ export function FeedCard({ item, hideAuthor, onBlocked, onShare, onMore }: Props
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('user.moreOptions')}
-            onPress={() => openSafetyMenu({ user: item.user, submissionId: item.submissionId, onBlocked })}
+            onPress={() =>
+              // The friends feed only shows friends' finds.
+              openPlayerMenu({
+                user: item.user,
+                friend: true,
+                photo: { submissionId: item.submissionId, imageUrl: item.imageUrl, word: item.word },
+                onBlocked,
+              })
+            }
             style={({ pressed }) => [styles.more, { opacity: pressed ? 0.6 : 1 }]}>
             <Icon name="more" size={22} color={theme.textSecondary} />
           </Pressable>

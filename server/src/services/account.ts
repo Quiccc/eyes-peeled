@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, gt } from 'drizzle-orm';
 
 import type { Ctx } from '../context';
-import { usernameHolds, users, type UserRow } from '../db/schema';
+import { bugReports, usernameHolds, users, type UserRow } from '../db/schema';
 import { HttpError, notFound } from '../lib/errors';
 import { isUniqueViolation } from '../lib/sql';
 import { revokeAppleToken } from './apple-revoke';
@@ -118,6 +118,8 @@ export async function deleteAccount(
   await deleteCustomer(ctx, user);
   // Keep the name out of reach for a while, so invite links to the deleted player can't be taken over.
   if (user.username) await holdUsername(ctx.db, user.username, null, ctx.clock.now());
+  // Bug reports stay (without the reporter), but their screenshots are deleted with the folder below.
+  await ctx.db.update(bugReports).set({ screenshotKey: null }).where(eq(bugReports.reporterId, user.id));
   // Cascades to submissions, tokens, friendships, requests and blocks.
   await ctx.db.delete(users).where(eq(users.id, user.id));
   invalidateStandings(ctx);

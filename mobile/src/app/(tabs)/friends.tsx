@@ -246,8 +246,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.two,
   },
+  // flex: 1 rather than flexShrink: see the label in components/action-sheet.tsx.
   title: {
-    flexShrink: 1,
+    flex: 1,
   },
   emptyActions: {
     alignSelf: 'stretch',
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   },
   // Long translations wrap instead of pushing the finds count off-screen.
   feedLabelText: {
-    flexShrink: 1,
+    flex: 1,
   },
   inlineLoader: {
     marginVertical: Spacing.four,

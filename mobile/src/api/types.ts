@@ -207,8 +207,42 @@ export type UserProfile = {
   today: FeedItem[];
 };
 
-/** `wrong_result`: the player says the photo checker got their own photo wrong. */
-export type ReportReason = 'inappropriate' | 'spam' | 'cheating' | 'other' | 'wrong_result';
+/**
+ * `wrong_result`: the player says the photo checker got their own photo wrong.
+ * `offensive_name` / `offensive_picture`: about a player's username or profile picture.
+ */
+export type ReportReason =
+  | 'inappropriate'
+  | 'spam'
+  | 'cheating'
+  | 'other'
+  | 'wrong_result'
+  | 'offensive_name'
+  | 'offensive_picture';
+
+/** POST /reports. `note`: optional, at most 500 characters. */
+export type ReportRequest = { submissionId?: string; userId?: string; reason: ReportReason; note?: string };
+
+/**
+ * GET /reports/mine: what the player has open reports about, so the app shows "Reported" instead of
+ * offering the same report again. `submissionIds`: photos (any reason, `wrong_result` too); `userIds`:
+ * players reported as players (no photo). Once an admin closes a report it leaves the list.
+ */
+export type MyReports = { submissionIds: string[]; userIds: string[] };
+
+/**
+ * POST /bug-reports (multipart): this JSON in the `report` field, plus an optional JPEG in `screenshot`.
+ * `description`: 10 to 2000 characters. The device fields are free text, at most 100 characters each.
+ */
+export type BugReportRequest = {
+  description: string;
+  appVersion?: string;
+  build?: string;
+  platform?: string;
+  osVersion?: string;
+  deviceModel?: string;
+  locale?: string;
+};
 
 export type ApiErrorBody = {
   code: string;

@@ -108,6 +108,8 @@ function RootNavigator() {
         <Stack.Screen name="language" options={{ title: t('language.title') }} />
         <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />
         <Stack.Screen name="premium" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="report" options={{ presentation: 'modal', title: t('safety.report') }} />
+        <Stack.Screen name="bug-report" options={{ presentation: 'modal', title: t('bugReport.title') }} />
       </Stack.Protected>
     </Stack>
   );

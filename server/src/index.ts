@@ -7,8 +7,10 @@ import { openDatabase } from './db/client';
 import { loadEnv } from './env';
 import { systemClock } from './lib/clock';
 import { logger } from './lib/logger';
+import { mailerFor } from './lib/mailer';
 import { seedWords } from './seed/words';
 import { runPushJobs } from './services/push-jobs';
+import { sendReportAlerts } from './services/report-alerts';
 import { expoPushSender } from './services/push-sender';
 import { sharpNormalizer } from './services/images';
 import { createQueue } from './services/queue';
@@ -42,7 +44,12 @@ const ctx: Ctx = {
   queue: createQueue(2),
   push: expoPushSender(env.EXPO_ACCESS_TOKEN),
   translator: translatorFor(env),
+  mailer: mailerFor(env),
 };
+
+if (!ctx.mailer && env.NODE_ENV === 'production') {
+  logger.warn('report alert emails are off: set SMTP_URL, MAIL_FROM and REPORT_ALERT_TO');
+}
 
 const requeued = await requeuePending(ctx);
 
@@ -80,6 +87,20 @@ if (env.PUSH_ENABLED) {
   pushTimer.unref();
 }
 
+// Every minute: email the admins about new reports and reports close to the 24-hour deadline.
+let alertTimer: NodeJS.Timeout | undefined;
+if (ctx.mailer) {
+  let alerting = false;
+  const runAlerts = () => {
+    if (alerting) return;
+    alerting = true;
+    void sendReportAlerts(ctx).finally(() => (alerting = false));
+  };
+  runAlerts();
+  alertTimer = setInterval(runAlerts, 60_000);
+  alertTimer.unref();
+}
+
 let stopping = false;
 const shutdown = (signal: string) => {
   if (stopping) return;
@@ -87,6 +108,7 @@ const shutdown = (signal: string) => {
   logger.info({ signal }, 'shutting down');
   clearInterval(autoTimer);
   clearInterval(pushTimer);
+  clearInterval(alertTimer);
   // Don't let a stuck connection or photo check hold `docker stop` until it SIGKILLs us;
   // pending photos are re-checked on the next start anyway.
   setTimeout(() => {

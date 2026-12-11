@@ -14,7 +14,11 @@ export type PushKind =
   | 'streak'
   | 'friend_done'
   | 'monthly'
-  | 'monthly_won';
+  | 'monthly_won'
+  | 'report_actioned'
+  | 'review_accepted'
+  | 'review_rejected'
+  | 'review_kept';
 
 type Text = { title: string; body: string };
 
@@ -156,6 +160,66 @@ export const PUSH_MESSAGES: Record<PushKind, Record<Locale, Text>> = {
     ja: { title: '先月は1位でした！🏆', body: 'フレンド{total}人中1位！王座を守れるかな？' },
     ko: { title: '지난달 1등이에요! 🏆', body: '친구 {total}명 중 1위를 했어요. 왕관을 지킬 수 있을까요?' },
     'zh-Hans': { title: '你赢得了上个月！🏆', body: '你在 {total} 位好友中排名第一。能卫冕吗？' },
+  },
+  report_actioned: {
+    en: { title: 'Thanks for your report', body: 'We looked into something you reported and took action.' },
+    es: { title: 'Gracias por tu reporte', body: 'Revisamos algo que reportaste y tomamos medidas.' },
+    'pt-BR': { title: 'Obrigado pela denúncia', body: 'Analisamos algo que você denunciou e tomamos providências.' },
+    fr: { title: 'Merci pour ton signalement', body: 'Nous avons examiné un contenu que tu as signalé et avons agi.' },
+    de: { title: 'Danke für deine Meldung', body: 'Wir haben uns etwas angesehen, das du gemeldet hast, und gehandelt.' },
+    it: { title: 'Grazie per la segnalazione', body: 'Abbiamo esaminato qualcosa che hai segnalato e siamo intervenuti.' },
+    tr: { title: 'Bildirimin için teşekkürler', body: 'Bildirdiğin bir şeyi inceledik ve gereğini yaptık.' },
+    ru: { title: 'Спасибо за жалобу', body: 'Мы проверили то, на что ты пожаловался, и приняли меры.' },
+    id: { title: 'Terima kasih atas laporanmu', body: 'Kami telah memeriksa sesuatu yang kamu laporkan dan mengambil tindakan.' },
+    hi: { title: 'रिपोर्ट के लिए धन्यवाद', body: 'आपने जो रिपोर्ट किया था, हमने उसकी जाँच की और कार्रवाई की।' },
+    ja: { title: '報告ありがとうございます', body: 'あなたが報告した内容を確認し、対応しました。' },
+    ko: { title: '신고해 주셔서 감사해요', body: '신고하신 내용을 확인하고 조치했어요.' },
+    'zh-Hans': { title: '感谢你的举报', body: '我们查看了你举报的内容，并已采取措施。' },
+  },
+  review_accepted: {
+    en: { title: 'Your photo counts! 🎉', body: 'We checked the photo you asked us to look at: it counts now, points included.' },
+    es: { title: '¡Tu foto cuenta! 🎉', body: 'Revisamos la foto que nos pediste: ahora cuenta, con sus puntos.' },
+    'pt-BR': { title: 'Sua foto conta! 🎉', body: 'Verificamos a foto que você pediu: agora ela conta, com os pontos.' },
+    fr: { title: 'Ta photo compte ! 🎉', body: 'Nous avons vérifié la photo que tu nous as signalée : elle compte maintenant, points compris.' },
+    de: { title: 'Dein Foto zählt! 🎉', body: 'Wir haben das Foto geprüft, das du gemeldet hast: Es zählt jetzt, samt Punkten.' },
+    it: { title: 'La tua foto vale! 🎉', body: 'Abbiamo controllato la foto che ci hai segnalato: ora vale, punti compresi.' },
+    tr: { title: 'Fotoğrafın sayıldı! 🎉', body: 'Bakmamızı istediğin fotoğrafı inceledik: artık sayılıyor, puanlarıyla birlikte.' },
+    ru: { title: 'Фото засчитано! 🎉', body: 'Мы проверили фото, о котором ты сообщил: теперь оно засчитано вместе с очками.' },
+    id: { title: 'Fotomu dihitung! 🎉', body: 'Kami memeriksa foto yang kamu minta: sekarang dihitung, lengkap dengan poinnya.' },
+    hi: { title: 'आपकी फ़ोटो गिनी गई! 🎉', body: 'आपने जो फ़ोटो जाँचने को कहा था, वह अब गिनी जाएगी, पॉइंट समेत।' },
+    ja: { title: '写真がカウントされました！🎉', body: '確認を依頼された写真をチェックしました。ポイント付きでカウントされます。' },
+    ko: { title: '사진이 인정됐어요! 🎉', body: '확인을 요청한 사진을 검토했어요. 이제 점수와 함께 인정돼요.' },
+    'zh-Hans': { title: '你的照片算数啦！🎉', body: '我们检查了你让我们看的照片：现在算数了，分数也加上了。' },
+  },
+  review_rejected: {
+    en: { title: 'We checked your photo', body: "On a second look, the photo you reported doesn't count. Try another one!" },
+    es: { title: 'Revisamos tu foto', body: 'Tras revisarla de nuevo, la foto que reportaste no cuenta. ¡Prueba con otra!' },
+    'pt-BR': { title: 'Verificamos sua foto', body: 'Olhando de novo, a foto que você denunciou não conta. Tente outra!' },
+    fr: { title: 'Nous avons vérifié ta photo', body: 'Après un second examen, la photo que tu as signalée ne compte pas. Essaie-en une autre !' },
+    de: { title: 'Wir haben dein Foto geprüft', body: 'Beim zweiten Hinsehen zählt das gemeldete Foto nicht. Versuch ein anderes!' },
+    it: { title: 'Abbiamo controllato la tua foto', body: 'A un secondo controllo, la foto che hai segnalato non vale. Provane un’altra!' },
+    tr: { title: 'Fotoğrafını kontrol ettik', body: 'Tekrar baktık: bildirdiğin fotoğraf sayılmıyor. Başka bir tane dene!' },
+    ru: { title: 'Мы проверили твоё фото', body: 'При повторной проверке фото, о котором ты сообщил, не засчитано. Попробуй другое!' },
+    id: { title: 'Kami memeriksa fotomu', body: 'Setelah dilihat lagi, foto yang kamu laporkan tidak dihitung. Coba foto lain!' },
+    hi: { title: 'हमने आपकी फ़ोटो जाँची', body: 'दोबारा देखने पर, आपकी रिपोर्ट की गई फ़ोटो नहीं गिनी जाएगी। दूसरी आज़माएँ!' },
+    ja: { title: '写真を確認しました', body: '再確認の結果、報告された写真はカウントされません。別の写真で試してね！' },
+    ko: { title: '사진을 확인했어요', body: '다시 확인해 보니 신고한 사진은 인정되지 않아요. 다른 사진으로 해 보세요!' },
+    'zh-Hans': { title: '我们检查了你的照片', body: '再次检查后，你反馈的照片不算数。换一张试试吧！' },
+  },
+  review_kept: {
+    en: { title: 'We checked your photo', body: 'We looked at the photo you reported: the result stays as it was.' },
+    es: { title: 'Revisamos tu foto', body: 'Revisamos la foto que reportaste: el resultado se mantiene.' },
+    'pt-BR': { title: 'Verificamos sua foto', body: 'Analisamos a foto que você denunciou: o resultado continua o mesmo.' },
+    fr: { title: 'Nous avons vérifié ta photo', body: 'Nous avons examiné la photo que tu as signalée : le résultat reste le même.' },
+    de: { title: 'Wir haben dein Foto geprüft', body: 'Wir haben uns das gemeldete Foto angesehen: Das Ergebnis bleibt, wie es war.' },
+    it: { title: 'Abbiamo controllato la tua foto', body: 'Abbiamo esaminato la foto che hai segnalato: il risultato resta invariato.' },
+    tr: { title: 'Fotoğrafını kontrol ettik', body: 'Bildirdiğin fotoğrafa baktık: sonuç olduğu gibi kalıyor.' },
+    ru: { title: 'Мы проверили твоё фото', body: 'Мы посмотрели фото, о котором ты сообщил: результат остаётся прежним.' },
+    id: { title: 'Kami memeriksa fotomu', body: 'Kami sudah melihat foto yang kamu laporkan: hasilnya tetap sama.' },
+    hi: { title: 'हमने आपकी फ़ोटो जाँची', body: 'हमने आपकी रिपोर्ट की गई फ़ोटो देखी: नतीजा वही रहेगा।' },
+    ja: { title: '写真を確認しました', body: '報告された写真を確認しました。結果は変わりません。' },
+    ko: { title: '사진을 확인했어요', body: '신고한 사진을 확인했어요. 결과는 그대로예요.' },
+    'zh-Hans': { title: '我们检查了你的照片', body: '我们查看了你反馈的照片：结果保持不变。' },
   },
 };
 

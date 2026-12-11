@@ -379,6 +379,28 @@ table.schedule select {
   gap: 6px;
   flex-wrap: wrap;
 }
+.chips {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.report-list {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  font-size: 13px;
+}
+.report-list li + li {
+  margin-top: 6px;
+}
+.report .note {
+  margin: 2px 0 0;
+  padding: 4px 8px;
+  border-left: 3px solid var(--border);
+  background: var(--bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .translations {
   display: grid;
@@ -398,4 +420,22 @@ table.schedule select {
   grid-column: 1 / -1;
   display: flex;
   gap: 8px;
+}
+
+/* Bugs page: the description and the device details under it. */
+.report .bug-text {
+  margin: 4px 0 8px;
+}
+.bug-device {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px 12px;
+  margin: 0 0 8px;
+}
+.bug-device dt {
+  font-size: 12px;
+}
+.bug-device dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

@@ -39,5 +39,6 @@ export const queryKeys = {
   profile: (userId: string) => ['users', 'profile', userId] as const,
   myProfile: ['me', 'profile'] as const,
   notificationPrefs: ['me', 'notifications'] as const,
+  myReports: ['me', 'reports'] as const,
   premiumOffer: ['premium', 'offer'] as const,
 };

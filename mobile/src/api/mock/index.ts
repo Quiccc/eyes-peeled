@@ -262,7 +262,16 @@ export const mockApi: Api = {
     return profileFor(u, false);
   },
 
-  async report() {
+  async report({ submissionId, userId }) {
+    await latency();
+    if (submissionId) state.reportedSubmissions.add(submissionId);
+    else if (userId) state.reportedUsers.add(userId);
+  },
+  async getMyReports() {
+    await latency();
+    return { submissionIds: [...state.reportedSubmissions], userIds: [...state.reportedUsers] };
+  },
+  async reportBug() {
     await latency();
   },
   async getUserByUsername(username) {

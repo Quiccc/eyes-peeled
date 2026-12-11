@@ -211,6 +211,13 @@
     "reportWhy": "報告する理由は何ですか？",
     "reasonInappropriate": "不適切なコンテンツ",
     "reasonCheating": "本物の発見ではない / 不正",
+    "reasonSpam": "スパム",
+    "reasonOther": "その他",
+    "reasonOffensivePicture": "不快なプロフィール写真",
+    "reasonOffensiveName": "不快なユーザー名",
+    "noteLabel": "補足があれば（任意）",
+    "notePlaceholder": "何がありましたか？チームが確認します。",
+    "send": "報告を送信",
     "blockTitle": "{{name}}をブロックしますか？",
     "blockBody": "相手はあなたの写真を見られなくなり、あなたも相手の写真を見られなくなります。",
     "block": "ブロック",
@@ -220,9 +227,13 @@
     "reportWrongResult": "判定の誤りを報告",
     "wrongResultTitle": "判定の誤りを報告しますか？",
     "wrongResultBody": "この写真とお題をスタッフが確認します。修正しない限りポイントは変わりません。",
-    "reportUser": "ユーザーを報告",
-    "unblockUser": "ユーザーのブロックを解除",
-    "blockUser": "ユーザーをブロック"
+    "reportName": "{{name}}を報告",
+    "reportPhotoBy": "{{name}}の写真",
+    "reportPlayerHint": "{{name}}のユーザー名またはプロフィール写真を報告します。写真を報告するには、写真の⋯をタップしてください。",
+    "reportPlayerHintFriend": "{{name}}のユーザー名、プロフィール写真、または不正を報告します。写真を報告するには、写真の⋯をタップしてください。",
+    "photoReported": "写真を報告済み",
+    "nameReported": "{{name}}を報告済み",
+    "reportThanksBlock": "{{name}}をもう見たくない場合は、ブロックすることもできます。"
   },
   "user": {
     "removeFriend": "フレンドを解除",
@@ -427,5 +438,20 @@
     "channelDaily": "新しいワード",
     "channelSocial": "フレンド",
     "loadFailed": "設定を読み込めませんでした"
+  },
+  "bugReport": {
+    "title": "不具合を報告",
+    "intro": "うまく動かないところがありますか？何が起きたか教えてください。確認します。",
+    "descriptionLabel": "何が起きましたか？",
+    "descriptionPlaceholder": "何をしていて、何がうまくいきませんでしたか？",
+    "screenshotLabel": "スクリーンショット（任意）",
+    "addScreenshot": "スクリーンショットを追加",
+    "removeScreenshot": "削除",
+    "screenshotFailed": "スクリーンショットを追加できませんでした",
+    "deviceLabel": "報告と一緒に送信される情報",
+    "send": "不具合を報告する",
+    "thanksTitle": "報告ありがとうございます",
+    "thanksBody": "確認します。",
+    "failed": "不具合の報告を送信できませんでした"
   }
 }

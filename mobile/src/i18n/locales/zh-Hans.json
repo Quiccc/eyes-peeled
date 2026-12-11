@@ -211,6 +211,13 @@
     "reportWhy": "你为什么要举报？",
     "reasonInappropriate": "不当内容",
     "reasonCheating": "不是真实发现 / 作弊",
+    "reasonSpam": "垃圾信息",
+    "reasonOther": "其他",
+    "reasonOffensivePicture": "冒犯性的头像",
+    "reasonOffensiveName": "冒犯性的用户名",
+    "noteLabel": "还有要补充的吗？（可选）",
+    "notePlaceholder": "发生了什么？我们的团队会查看。",
+    "send": "提交举报",
     "blockTitle": "屏蔽 {{name}}？",
     "blockBody": "对方将看不到你的照片，你也看不到对方的照片。",
     "block": "屏蔽",
@@ -220,9 +227,13 @@
     "reportWrongResult": "报告判定错误",
     "wrongResultTitle": "报告判定错误？",
     "wrongResultBody": "我们会人工核对这张照片和词语。除非我们更正，你的积分不会变化。",
-    "reportUser": "举报用户",
-    "unblockUser": "解除屏蔽用户",
-    "blockUser": "屏蔽用户"
+    "reportName": "举报 {{name}}",
+    "reportPhotoBy": "{{name}} 的照片",
+    "reportPlayerHint": "这将举报 {{name}} 的用户名或头像。要举报照片，请点按照片上的 ⋯。",
+    "reportPlayerHintFriend": "这将举报 {{name}} 的用户名、头像或作弊行为。要举报照片，请点按照片上的 ⋯。",
+    "photoReported": "已举报照片",
+    "nameReported": "已举报 {{name}}",
+    "reportThanksBlock": "不想再看到 {{name}}？你也可以屏蔽对方。"
   },
   "user": {
     "removeFriend": "删除好友",
@@ -427,5 +438,20 @@
     "channelDaily": "新词",
     "channelSocial": "好友",
     "loadFailed": "无法加载你的设置"
+  },
+  "bugReport": {
+    "title": "报告问题",
+    "intro": "有什么地方不正常吗？告诉我们发生了什么，我们会去查看。",
+    "descriptionLabel": "发生了什么？",
+    "descriptionPlaceholder": "你当时在做什么，出了什么问题？",
+    "screenshotLabel": "截图（可选）",
+    "addScreenshot": "添加截图",
+    "removeScreenshot": "移除",
+    "screenshotFailed": "无法添加截图",
+    "deviceLabel": "随报告一起发送",
+    "send": "提交问题报告",
+    "thanksTitle": "感谢你的报告",
+    "thanksBody": "我们会去查看。",
+    "failed": "无法发送问题报告"
   }
 }

@@ -377,7 +377,7 @@ describe('account and moderation', () => {
 
       const reports = await mod.http().get('/admin/reports').set({ Authorization: 'Bearer admin-secret' });
       expect(reports.body).toHaveLength(1);
-      expect(reports.body[0]).toMatchObject({ reason: 'wrong_result', reporterId: a.id, submission: { id: sub.id } });
+      expect(reports.body[0]).toMatchObject({ reports: [{ reason: 'wrong_result', reporter: 'alex' }], submission: { id: sub.id } });
     } finally {
       await mod.close();
     }

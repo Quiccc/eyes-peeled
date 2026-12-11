@@ -1,6 +1,7 @@
 import type { Db } from './db/client';
 import type { Env } from './env';
 import type { Clock } from './lib/clock';
+import type { Mailer } from './lib/mailer';
 import type { ImageNormalizer } from './services/images';
 import type { PushSender } from './services/push-sender';
 import type { VerificationQueue } from './services/queue';
@@ -22,4 +23,6 @@ export type Ctx = {
   push: PushSender;
   /** Null without ANTHROPIC_API_KEY: words are then translated by hand in the admin panel. */
   translator: WordTranslator | null;
+  /** Null when email isn't set up (no SMTP_URL / MAIL_FROM): report alerts are then skipped. */
+  mailer: Mailer | null;
 };

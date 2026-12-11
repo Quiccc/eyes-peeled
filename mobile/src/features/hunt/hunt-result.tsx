@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,6 +22,7 @@ import {
 } from '@/features/hunt/hunt-layout';
 import { ScoreCard } from '@/features/hunt/score-card';
 import { maybeAskForPush } from '@/features/notifications/push';
+import { useDisputed } from '@/features/safety/reported';
 import { reportWrongResult } from '@/features/safety/safety-menu';
 import type { HuntPhase } from '@/features/hunt/use-hunt-session';
 import { useTheme } from '@/hooks/use-theme';
@@ -53,7 +54,7 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
   const failed = phase.kind === 'error';
   const checking = phase.kind === 'analyzing';
   // Which rejected photo was reported, so the link goes away for it (and comes back for the next try).
-  const [reportedId, setReportedId] = useState<string | null>(null);
+  const disputed = useDisputed(submission?.id);
 
   // A find is a good moment to offer notifications (after the celebration has played).
   useEffect(() => {
@@ -177,12 +178,12 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
               </ThemedText>
             )}
             <Button title={t('hunt.giveUp')} variant="ghost" onPress={onClose} />
-            {rejected && submission && reportedId !== submission.id && (
+            {rejected && submission && !disputed && (
               <Button
                 title={t('hunt.wrongResult')}
                 variant="ghost"
                 size="small"
-                onPress={() => reportWrongResult(submission.id, () => setReportedId(submission.id))}
+                onPress={() => reportWrongResult(submission.id)}
               />
             )}
           </HuntActions>

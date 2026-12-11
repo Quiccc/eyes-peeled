@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { invalidateSocial, useFriendsList } from '@/api/queries';
+import { invalidateSocial, useFriendsList, useMyReports } from '@/api/queries';
 import type { FriendRequest, User } from '@/api/types';
 import { Avatar } from '@/components/avatar';
 import { Button } from '@/components/button';
@@ -16,7 +16,7 @@ import { RaceFriendsArt } from '@/components/illustrations/ranks-art';
 import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, Radius, Spacing } from '@/constants/theme';
-import { startBlock } from '@/features/safety/safety-menu';
+import { openPlayerMenu } from '@/features/safety/safety-menu';
 import { RequestRow } from '@/features/social/friend-request-row';
 import { useRemoveFriend, useRespondFriendRequest } from '@/features/social/use-friend-mutations';
 import { useTheme } from '@/hooks/use-theme';
@@ -37,6 +37,8 @@ export function FriendsList({ requests: incoming, onFindHunters, onInvite }: Pro
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const list = useFriendsList();
+  // Keeps what the player already reported in the cache, so the ⋯ menu shows it as reported.
+  useMyReports();
   const respond = useRespondFriendRequest();
   const remove = useRemoveFriend();
 
@@ -71,29 +73,18 @@ export function FriendsList({ requests: incoming, onFindHunters, onInvite }: Pro
     );
   }
 
-  const openMenu = (user: User) => {
-    const name = fmt.displayName(user);
-    dialog.menu({
-      title: name,
-      items: [
-        {
-          label: t('user.removeFriend'),
-          icon: 'person-remove',
-          onPress: () =>
-            dialog.alert(t('user.removeTitle', { name }), t('friends.removeBody'), [
-              { text: t('common.cancel'), style: 'cancel' },
-              { text: t('user.remove'), style: 'destructive', onPress: () => remove.mutate(user.id) },
-            ]),
-        },
-        {
-          label: t('safety.blockName', { name }),
-          icon: 'block',
-          destructive: true,
-          onPress: () => startBlock(user, () => invalidateSocial(queryClient)),
-        },
-      ],
+  /** The shared player menu (features/safety/safety-menu.ts), for a friend. */
+  const openMenu = (user: User) =>
+    openPlayerMenu({
+      user,
+      friend: true,
+      onRemoveFriend: () =>
+        dialog.alert(t('user.removeTitle', { name: fmt.displayName(user) }), t('friends.removeBody'), [
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('user.remove'), style: 'destructive', onPress: () => remove.mutate(user.id) },
+        ]),
+      onBlocked: () => invalidateSocial(queryClient),
     });
-  };
 
   return (
     <View style={styles.root}>

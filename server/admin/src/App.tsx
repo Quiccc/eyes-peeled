@@ -3,6 +3,7 @@ import { Navigate, NavLink, Route, Routes, useNavigate } from 'react-router';
 
 import { checkToken, signOut, token } from './api';
 import { message } from './hooks';
+import { Bugs } from './pages/Bugs';
 import { Login } from './pages/Login';
 import { Moderation } from './pages/Moderation';
 import { Schedule } from './pages/Schedule';
@@ -13,6 +14,7 @@ const PAGES = [
   { path: '/schedule', label: 'Schedule' },
   { path: '/words', label: 'Words' },
   { path: '/moderation', label: 'Moderation' },
+  { path: '/bugs', label: 'Bugs' },
   { path: '/stats', label: 'Stats' },
 ];
 
@@ -73,6 +75,7 @@ export function App() {
           <Route path="/schedule" element={<Schedule />} />
           <Route path="/words" element={<Words />} />
           <Route path="/moderation" element={<Moderation />} />
+          <Route path="/bugs" element={<Bugs />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="*" element={<Navigate to="/schedule" replace />} />
         </Routes>
