@@ -61,6 +61,14 @@ const schema = z.object({
     .optional()
     .transform((v) => v === 'true'),
   MIN_APP_VERSION: optional,
+  /**
+   * Report alert emails (new reports, and reports close to Apple's 24-hour deadline). All three or none:
+   * SMTP_URL like smtps://user:app-password@smtp.gmail.com:465, MAIL_FROM the sender address,
+   * REPORT_ALERT_TO one or more comma-separated recipients. Without them no alerts are sent.
+   */
+  SMTP_URL: optional,
+  MAIL_FROM: optional,
+  REPORT_ALERT_TO: optional,
   /** Expo access token, only needed when "enhanced push security" is on for the Expo project. */
   EXPO_ACCESS_TOKEN: optional,
   /** Send push notifications (the daily one, friend requests, reactions...). Off in tests. */
@@ -111,6 +119,8 @@ export function loadEnv(source: Record<string, string | undefined> = process.env
     throw new Error(`Invalid environment:\n${issues}\nCopy server/.env.example to server/.env and fill it in.`);
   }
   const env = parsed.data;
+  const mail = [env.SMTP_URL, env.MAIL_FROM, env.REPORT_ALERT_TO].filter(Boolean).length;
+  if (mail !== 0 && mail !== 3) throw new Error('Invalid environment: set all of SMTP_URL, MAIL_FROM and REPORT_ALERT_TO, or none.');
   if (env.NODE_ENV === 'production') {
     const problems = productionProblems(env);
     if (problems.length) {

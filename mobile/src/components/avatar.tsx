@@ -16,7 +16,8 @@ export function hueFor(id: string) {
 }
 
 type Props = {
-  user: User;
+  /** Only what the avatar shows, so screens can pass a player they know just by id, name and picture. */
+  user: Pick<User, 'id' | 'username' | 'displayName' | 'avatarUrl'>;
   size?: number;
   /**
    * A 4px ring for profile headers. true: orange on a soft-orange face (the signed-in user's own).

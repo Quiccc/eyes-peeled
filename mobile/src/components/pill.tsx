@@ -27,6 +27,9 @@ function Pill({ label, bg, color, style, maxFontSizeMultiplier, textStyle }: Pil
         type="smallBold"
         style={[styles.label, { color }, textStyle]}
         numberOfLines={1}
+        // In a tight row (a find tile) a long tier name shrinks before it is cut.
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
         maxFontSizeMultiplier={maxFontSizeMultiplier}>
         {label.toLocaleUpperCase(i18n.language)}
       </ThemedText>

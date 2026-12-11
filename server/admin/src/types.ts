@@ -3,9 +3,13 @@
 
 import type { Difficulty, Locale } from '@shared/types';
 
+import type { AdminReportItem } from '@server/dto/admin';
+
 export type { Difficulty };
 export type {
-  AdminReport as Report,
+  AdminBugReport as BugReport,
+  AdminReportGroup as ReportGroup,
+  AdminReportItem as ReportItem,
   AdminWord,
   MonthSchedule,
   TranslateResult,
@@ -39,3 +43,16 @@ export const LEVEL: Record<Difficulty, string> = {
   hard: 'Ranger',
   expert: 'Premium',
 };
+
+export type ReportReason = AdminReportItem['reason'];
+
+/** For the reason filter, in the order the menu shows them. */
+export const REPORT_REASONS: ReportReason[] = [
+  'inappropriate',
+  'offensive_picture',
+  'offensive_name',
+  'cheating',
+  'spam',
+  'other',
+  'wrong_result',
+];

@@ -193,12 +193,16 @@ Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-live
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/reports` | `{ submissionId?, userId?, reason: 'inappropriate'\|'spam'\|'cheating'\|'other'\|'wrong_result' }` | 204. `wrong_result` is a player saying the photo checker got their own photo wrong (accepted or rejected); it needs `submissionId`. Players can report what the app shows them (their own photos, friends' finds, players they can see); other reports, repeats of an open report and more than 20 a day are accepted (204) but not stored. |
+| POST | `/reports` | `{ submissionId?, userId?, reason, note? }`. `reason`: `'inappropriate'\|'spam'\|'cheating'\|'other'\|'wrong_result'\|'offensive_name'\|'offensive_picture'` | 204. `wrong_result` is the photo's owner saying the checker got it wrong (accepted or rejected); it needs `submissionId`, and only the owner's are kept. `offensive_name` and `offensive_picture` are about a player: they need `userId` and no `submissionId`. `cheating` about a player (no `submissionId`) is kept only from a friend, since only friends see a player's finds; anyone can report a photo they see for cheating. `note` is optional free text: line breaks become spaces, control, zero-width and bidi characters are removed, and more than 500 characters after that is a 400. Players can report what the app shows them (their own photos, friends' finds, players they can see); other reports, repeats of an open report and more than 20 a day are accepted (204) but not stored. A photo that 3 different players report (any reason but `wrong_result`) is hidden from everyone but its owner until an admin looks; its points stay. |
+| GET | `/reports/mine` | | `MyReports`: `{ submissionIds, userIds }`, what the player has open reports about. `submissionIds`: photos (any reason); `userIds`: players reported without a photo. The app shows these as already reported; a report leaves the list when an admin closes it. |
+| POST | `/bug-reports` | multipart: field `report` = JSON `{ description, appVersion?, build?, platform?, osVersion?, deviceModel?, locale? }`, optional field `screenshot` (JPEG, up to 4 MB) | 204. A bug in the app, for the admin panel's Bugs page and the admin alert emails. `description` is cleaned like a report note and must be 10 to 2000 characters; the device fields are one line of at most 100 characters each. The screenshot is re-encoded (EXIF removed, at most 1600 px) and deleted with the account. 400 for a missing or bad `report`, or a screenshot that isn't a JPEG; more than 5 a day are accepted (204) but not stored. |
 | POST | `/blocks` | `{ userId }` | 204. Also removes any friendship and pending requests. |
 | GET | `/blocks` | — | `BlockedUser[]`: players I blocked, newest first. |
 | DELETE | `/blocks/:userId` | — | 204, also when they weren't blocked. The friendship doesn't come back. |
 
-Apple expects a way to act on reports within 24 hours, such as an admin queue that can remove photos and ban users.
+Bug reports are separate from reports about players and photos: they never hide anything, and admins read them on the panel's Bugs page (`GET /admin/bugs?status=open|closed&before=`, `POST /admin/bugs/:id/status` with `{ status: 'open'|'closed' }`). New ones are listed in the same alert email as new reports.
+
+Apple expects a way to act on reports within 24 hours. The admin panel's queue groups reports by photo or player; the server emails the admins about new reports (`REPORT_ALERT_TO`) and again about reports still open after 20 hours. A player hears back by push when a report is handled (see [Push notifications](#push-notifications)).
 
 ## Infrastructure
 
@@ -260,5 +264,7 @@ The server sends through Expo's push service (FCM on Android, APNs on iOS). Each
 | Streak reminder | You have a streak of 2+ days and nothing valid or pending today. Sent 3 h before the reset, or at 21:00 in the device's time zone before that when 3 h before would be between 21:00 and 08:00 there | `streak` | once per day | `/` |
 | Friend finished the day | A friend finds the last of today's words (easy, medium, hard; the premium word doesn't count) | `friendActivity` | one per friend per day | `/user/:id` |
 | Monthly results | 1 h after the month's first reset (skipped if the server was down for 3 h after that): your place on last month's friends board ("#1" gets its own text). Only players with points last month and at least one friend | `leaderboard` | once per month | `/leaderboard` |
+| Thanks for your report | An admin acts on a photo or player you reported (removes it, bans, or marks it handled). Never says what was done | always on | once per photo or player | `/` |
+| Your photo was reviewed | An admin decides on a result you disputed (`wrong_result`): accepted (it counts, with its points), rejected (it no longer counts), or kept | always on | once per photo | `/` |
 
 Banned players get none. Android channels: `daily` for the daily push and the streak reminder, `social` for the rest. Devices Expo reports as `DeviceNotRegistered` (on the ticket, or on the receipt checked 15 minutes later) are forgotten.

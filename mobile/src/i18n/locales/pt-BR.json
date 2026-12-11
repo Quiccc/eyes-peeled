@@ -237,6 +237,13 @@
     "reportWhy": "Por que você está denunciando?",
     "reasonInappropriate": "Conteúdo impróprio",
     "reasonCheating": "Não é um achado real / trapaça",
+    "reasonSpam": "Spam",
+    "reasonOther": "Outra coisa",
+    "reasonOffensivePicture": "Foto de perfil ofensiva",
+    "reasonOffensiveName": "Nome de usuário ofensivo",
+    "noteLabel": "Algo a acrescentar? (opcional)",
+    "notePlaceholder": "O que aconteceu? Nossa equipe vai ler.",
+    "send": "Enviar denúncia",
     "blockTitle": "Bloquear {{name}}?",
     "blockBody": "Essa pessoa não vai ver suas fotos e você não verá as dela.",
     "block": "Bloquear",
@@ -246,9 +253,13 @@
     "reportWrongResult": "Denunciar resultado errado",
     "wrongResultTitle": "Denunciar um resultado errado?",
     "wrongResultBody": "Vamos conferir esta foto com a palavra manualmente. Seus pontos só mudam se corrigirmos.",
-    "reportUser": "Denunciar usuário",
-    "unblockUser": "Desbloquear usuário",
-    "blockUser": "Bloquear usuário"
+    "reportName": "Denunciar {{name}}",
+    "reportPhotoBy": "Foto de {{name}}",
+    "reportPlayerHint": "Isto denuncia o nome de usuário ou a foto de perfil de {{name}}. Para denunciar uma foto, toque em ⋯ na foto.",
+    "reportPlayerHintFriend": "Isto denuncia o nome de usuário, a foto de perfil ou a trapaça de {{name}}. Para denunciar uma foto, toque em ⋯ na foto.",
+    "photoReported": "Foto denunciada",
+    "nameReported": "Você denunciou {{name}}",
+    "reportThanksBlock": "Não quer mais ver {{name}}? Você também pode bloquear {{name}}."
   },
   "user": {
     "removeFriend": "Remover amigo",
@@ -481,5 +492,20 @@
     "channelDaily": "Palavras novas",
     "channelSocial": "Amigos",
     "loadFailed": "Não foi possível carregar suas configurações"
+  },
+  "bugReport": {
+    "title": "Relatar um bug",
+    "intro": "Algo não está funcionando direito? Conte o que aconteceu e vamos verificar.",
+    "descriptionLabel": "O que aconteceu?",
+    "descriptionPlaceholder": "O que você estava fazendo e o que deu errado?",
+    "screenshotLabel": "Captura de tela (opcional)",
+    "addScreenshot": "Adicionar captura de tela",
+    "removeScreenshot": "Remover",
+    "screenshotFailed": "Não foi possível adicionar a captura de tela",
+    "deviceLabel": "Enviado com o seu relato",
+    "send": "Enviar relato de bug",
+    "thanksTitle": "Obrigado pelo relato",
+    "thanksBody": "Vamos verificar.",
+    "failed": "Não foi possível enviar o relato de bug"
   }
 }

@@ -24,6 +24,7 @@ import { Edge, MaxContentHeight, MaxContentWidth, Radius, Spacing } from '@/cons
 import { usePremiumPurchase } from '@/features/premium/use-premium-purchase';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
+import { goBack } from '@/lib/navigation';
 
 /** The hero artwork's box: the crowned mascot and the error badge both fill it, so the title never moves. */
 const HERO = { width: 140, height: 112 };
@@ -102,7 +103,7 @@ export default function PremiumScreen() {
           <View style={styles.frame}>
         <View style={styles.topBarWrap}>
           <View style={styles.topBar}>
-            <CloseButton onPress={() => router.back()} />
+            <CloseButton onPress={goBack} />
           </View>
         </View>
 
@@ -144,7 +145,7 @@ export default function PremiumScreen() {
                     </ThemedText>
                   </View>
                 </View>
-                <Button title={t('common.done')} height={56} onPress={() => router.back()} />
+                <Button title={t('common.done')} height={56} onPress={goBack} />
               </>
             ) : (
               <>

@@ -1,5 +1,5 @@
 import { useCameraPermissions } from 'expo-camera';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useDaily } from '@/api/queries';
@@ -15,14 +15,14 @@ import { useHuntSession } from '@/features/hunt/use-hunt-session';
 import { useStartHunt } from '@/features/hunt/use-start-hunt';
 import { useShareFind } from '@/features/share/share-find-sheet';
 import { fromSubmission } from '@/features/share/types';
+import { goBack } from '@/lib/navigation';
 
 export default function HuntScreen() {
   const { t } = useTranslation();
   const { wordId } = useLocalSearchParams<{ wordId: string }>();
-  const router = useRouter();
   const { data: daily } = useDaily();
   const word = daily?.words.find((w) => w.id === wordId);
-  const close = () => router.back();
+  const close = goBack;
 
   if (!daily) return <HuntLoading />;
 

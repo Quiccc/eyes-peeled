@@ -1,12 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { invalidateSocial, useUserProfile } from '@/api/queries';
+import { invalidateSocial, useMyReports, useUserProfile } from '@/api/queries';
 import type { FeedItem, UserProfile } from '@/api/types';
-import type { ActionSheetItem } from '@/components/action-sheet';
 import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
 import { EmptyState } from '@/components/empty-state';
@@ -20,46 +19,39 @@ import { SectionLabel } from '@/components/section-label';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { startBlock, startReport, startUnblock } from '@/features/safety/safety-menu';
+import { openPlayerMenu } from '@/features/safety/safety-menu';
 import { useFriendAction, useRespondFriendRequest } from '@/features/social/use-friend-mutations';
 import { usePressGuard } from '@/hooks/use-press-guard';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
+import { goBack } from '@/lib/navigation';
 
 export default function UserProfileScreen() {
   const fmt = useFormat();
   const { t } = useTranslation();
   const { userId } = useLocalSearchParams<{ userId: string }>();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const profile = useUserProfile(userId);
   const p = profile.data;
+  // Keeps what the player already reported in the cache, so the ⋯ menu shows it as reported.
+  useMyReports();
 
   const refresh = () => invalidateSocial(queryClient);
 
-  const menuItems = (p: UserProfile): ActionSheetItem[] => {
-    const name = fmt.displayName(p.user);
-    const items: ActionSheetItem[] = [];
-    if (p.friendStatus === 'friends') {
-      items.push({ label: t('user.removeFriend'), icon: 'person-remove', onPress: () => confirmRemove(p) });
-    }
-    items.push(
-      p.friendStatus === 'blocked'
-        ? { label: t('safety.unblockName', { name }), icon: 'unblock', onPress: () => startUnblock(p.user, refresh) }
-        : {
-            label: t('safety.blockName', { name }),
-            icon: 'block',
-            destructive: true,
-            onPress: () =>
-              startBlock(p.user, () => {
-                refresh();
-                router.back();
-              }),
-          },
-      { label: t('safety.report'), icon: 'flag', destructive: true, onPress: () => startReport(p.user) },
-    );
-    return items;
-  };
+  /** The shared player menu (features/safety/safety-menu.ts); with `photo` for one of their finds. */
+  const openMenu = (p: UserProfile, photo?: FeedItem) =>
+    openPlayerMenu({
+      user: p.user,
+      friend: p.friendStatus === 'friends',
+      blocked: p.friendStatus === 'blocked',
+      photo: photo && { submissionId: photo.submissionId, imageUrl: photo.imageUrl, word: photo.word },
+      onRemoveFriend: p.friendStatus === 'friends' ? () => confirmRemove(p) : undefined,
+      onBlocked: () => {
+        refresh();
+        goBack();
+      },
+      onUnblocked: refresh,
+    });
 
   const action = useFriendAction();
   const confirmRemove = (p: UserProfile) =>
@@ -73,9 +65,9 @@ export default function UserProfileScreen() {
       <SafeAreaView edges={['top']} style={[styles.flex, styles.page]}>
         {/* The app's own header bar: back and the options menu. The hunter's name sits in the hero below. */}
         <View style={styles.header}>
-          <HeaderButton icon="chevron-left" label={t('common.back')} size={24} onPress={() => router.back()} />
+          <HeaderButton icon="chevron-left" label={t('common.back')} size={24} onPress={goBack} />
           {p ? (
-            <HeaderButton icon="more" label={t('user.moreOptions')} size={22} onPress={() => p && dialog.menu({ title: fmt.displayName(p.user), items: menuItems(p) })} />
+            <HeaderButton icon="more" label={t('user.moreOptions')} size={22} onPress={() => p && openMenu(p)} />
           ) : (
             <View style={styles.headerButton} />
           )}
@@ -114,7 +106,7 @@ export default function UserProfileScreen() {
                 ) : p.today.length === 0 ? (
                   <EmptyState boxed art={<SleepyBinocularsArt />} title={t('user.nothingYet')} />
                 ) : (
-                  <FindsGrid items={p.today} />
+                  <FindsGrid items={p.today} onMore={(item) => openMenu(p, item)} />
                 )}
               </View>
             </ScrollView>
@@ -196,7 +188,8 @@ function RelationshipAction({ profile: p }: { profile: UserProfile }) {
 }
 
 /** Today's finds two to a row. */
-function FindsGrid({ items }: { items: FeedItem[] }) {
+function FindsGrid({ items, onMore }: { items: FeedItem[]; onMore: (item: FeedItem) => void }) {
+  const { t } = useTranslation();
   const rows: FeedItem[][] = [];
   for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
   return (
@@ -204,7 +197,7 @@ function FindsGrid({ items }: { items: FeedItem[] }) {
       {rows.map((row) => (
         <View key={row[0].submissionId} style={styles.gridRow}>
           {row.map((item) => (
-            <FindTile key={item.submissionId} item={item} />
+            <FindTile key={item.submissionId} item={item} onMore={() => onMore(item)} moreLabel={t('user.moreOptions')} />
           ))}
           {row.length === 1 && <View style={styles.flex} />}
         </View>

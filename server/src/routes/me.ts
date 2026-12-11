@@ -1,14 +1,16 @@
 import { Router } from 'express';
 import { z } from 'zod';
 
-import type { DeleteAccountRequest, NotificationPrefs, User, UserProfile } from '@shared/types';
+import type { BugReportRequest, DeleteAccountRequest, NotificationPrefs, User, UserProfile } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { badRequest } from '../lib/errors';
 import { toSelf } from '../lib/present';
-import { isJpeg, jpegUpload } from '../lib/upload';
+import { isJpeg, jpegUpload, jpegWithFieldUpload } from '../lib/upload';
+import { zCleanText, zNote } from '../lib/validation';
 import { me, requireAuth } from '../middleware/auth';
 import { clearAvatar, deleteAccount, setAvatar, setUsername } from '../services/account';
+import { fileBugReport } from '../services/bug-reports';
 import { localeOf } from '../i18n/locale';
 import { profileOf } from '../services/profile';
 import { getPrefs, registerToken, removeToken, updatePrefs } from '../services/push';
@@ -18,6 +20,26 @@ import { syncPremium } from '../services/revenuecat';
 export const MAX_AVATAR_BYTES = 1024 * 1024;
 
 const avatarUpload = jpegUpload(MAX_AVATAR_BYTES);
+
+/** Largest bug-report screenshot accepted. The app sends JPEGs of at most 1600px, usually under 500 KB. */
+export const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024;
+
+const bugUpload = jpegWithFieldUpload(MAX_SCREENSHOT_BYTES);
+
+/** A device detail from the app: one line, at most 100 characters; empty means unknown. */
+const zDevice = zCleanText(100)
+  .transform((v) => v || undefined)
+  .optional();
+
+const zBugReport = z.object({
+  description: zNote(2000).pipe(z.string().min(10, 'Describe the bug in at least 10 characters.')),
+  appVersion: zDevice,
+  build: zDevice,
+  platform: zDevice,
+  osVersion: zDevice,
+  deviceModel: zDevice,
+  locale: zDevice,
+}) satisfies z.ZodType<BugReportRequest, unknown>;
 
 export function meRoutes(ctx: Ctx) {
   const r = Router();
@@ -83,6 +105,20 @@ export function meRoutes(ctx: Ctx) {
 
   r.delete('/me/avatar', auth, async (req, res) => {
     res.json(toSelf(await clearAvatar(ctx, me(req).id), ctx.storage) satisfies User);
+  });
+
+  r.post('/bug-reports', auth, bugUpload.single('screenshot'), async (req, res) => {
+    const raw = (req.body as Record<string, unknown> | undefined)?.report;
+    let json: unknown;
+    try {
+      json = JSON.parse(typeof raw === 'string' ? raw : '');
+    } catch {
+      throw badRequest('Put the report as JSON in the "report" field.');
+    }
+    const report = zBugReport.parse(json);
+    if (req.file && !isJpeg(req.file.buffer)) throw badRequest('The screenshot must be a JPEG.');
+    await fileBugReport(ctx, me(req), report, req.file?.buffer);
+    res.status(204).end();
   });
 
   r.get('/me/profile', auth, async (req, res) => {

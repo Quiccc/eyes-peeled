@@ -107,7 +107,9 @@ describe('profile pictures', () => {
     expect((await t.http().post(`/admin/users/${b.id}/remove-avatar`).set(ADMIN)).status).toBe(204);
     expect(stored(url)).toBe(false);
     expect(((await t.http().get('/me').set(b.auth)).body as User).avatarUrl).toBeNull();
-    const [after] = (await t.http().get('/admin/reports').set(ADMIN)).body;
+    // Removing the picture closes the report about it.
+    expect((await t.http().get('/admin/reports').set(ADMIN)).body).toEqual([]);
+    const [after] = (await t.http().get('/admin/reports?status=actioned').set(ADMIN)).body;
     expect(after.target.avatarUrl).toBeNull();
 
     expect((await t.http().post(`/admin/users/${b.id}/remove-avatar`)).status).not.toBe(204);

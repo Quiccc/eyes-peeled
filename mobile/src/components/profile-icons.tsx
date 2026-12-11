@@ -23,6 +23,7 @@ export const SETTINGS_TILE = {
   signOut: '#FFF1DC',
   language: '#E8E3FB',
   notifications: '#FFE4B8',
+  bug: '#D9F2F0',
 } as const;
 
 function Frame({ size = 24, children }: { size?: number; children: ReactNode }) {
@@ -96,6 +97,22 @@ export function BlockedIcon() {
       <Circle cx={12} cy={12} r={8.5} fill={WHITE} />
       <Path d="M6.2 6.2l11.6 11.6" strokeWidth={4.4} />
       <Path d="M6.2 6.2l11.6 11.6" stroke={RED} strokeWidth={2.2} />
+    </Frame>
+  );
+}
+
+/** "Report a bug": a white beetle with a centre seam, red spots and ink legs. */
+export function BugIcon() {
+  return (
+    <Frame>
+      <Path d="M8 7.5l-2-2M16 7.5l2-2M4 12h3M17 12h3M5 18l2.5-1.8M19 18l-2.5-1.8" />
+      <Circle cx={12} cy={6.8} r={2.6} fill={INK} />
+      <Path d="M12 8.5c3.6 0 5.5 2.8 5.5 6.2 0 3.4-2.4 5.8-5.5 5.8s-5.5-2.4-5.5-5.8c0-3.4 1.9-6.2 5.5-6.2z" fill={WHITE} />
+      <Path d="M12 9v11.4" />
+      <Circle cx={9.4} cy={13.4} r={1.1} fill={RED} stroke="none" />
+      <Circle cx={14.6} cy={13.4} r={1.1} fill={RED} stroke="none" />
+      <Circle cx={9.8} cy={17.2} r={1} fill={RED} stroke="none" />
+      <Circle cx={14.2} cy={17.2} r={1} fill={RED} stroke="none" />
     </Frame>
   );
 }

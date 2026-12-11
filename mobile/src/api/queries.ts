@@ -46,6 +46,11 @@ export function useUserProfile(userId: string) {
   return useQuery({ queryKey: queryKeys.profile(userId), queryFn: () => api.getUserProfile(userId) });
 }
 
+/** What the player has open reports about: shown as "Reported" in the ⋯ menu (features/safety/reported.ts). */
+export function useMyReports() {
+  return useQuery({ queryKey: queryKeys.myReports, queryFn: api.getMyReports });
+}
+
 export function usePremiumOffer() {
   return useQuery({ queryKey: queryKeys.premiumOffer, queryFn: getPremiumOffer, staleTime: Infinity });
 }

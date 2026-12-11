@@ -224,6 +224,13 @@
     "reportWhy": "Bunu neden bildiriyorsun?",
     "reasonInappropriate": "Uygunsuz içerik",
     "reasonCheating": "Gerçek bir bulgu değil / hile",
+    "reasonSpam": "Spam",
+    "reasonOther": "Başka bir şey",
+    "reasonOffensivePicture": "Rahatsız edici profil fotoğrafı",
+    "reasonOffensiveName": "Rahatsız edici kullanıcı adı",
+    "noteLabel": "Eklemek istediğin bir şey var mı? (isteğe bağlı)",
+    "notePlaceholder": "Ne oldu? Ekibimiz bunu okuyacak.",
+    "send": "Bildirimi gönder",
     "blockTitle": "{{name}} engellensin mi?",
     "blockBody": "Bu kişi fotoğraflarını göremez, sen de onunkileri göremezsin.",
     "block": "Engelle",
@@ -233,9 +240,13 @@
     "reportWrongResult": "Yanlış sonucu bildir",
     "wrongResultTitle": "Yanlış bir sonucu bildirmek ister misin?",
     "wrongResultBody": "Bu fotoğrafı kelimeyle elle kontrol edeceğiz. Düzeltmediğimiz sürece puanların değişmez.",
-    "reportUser": "Kullanıcıyı bildir",
-    "unblockUser": "Kullanıcının engelini kaldır",
-    "blockUser": "Kullanıcıyı engelle"
+    "reportName": "{{name}} kullanıcısını bildir",
+    "reportPhotoBy": "{{name}} tarafından",
+    "reportPlayerHint": "Bu, {{name}} kullanıcısının adını veya profil fotoğrafını bildirir. Bir fotoğrafı bildirmek için fotoğraftaki ⋯ simgesine dokun.",
+    "reportPlayerHintFriend": "Bu, {{name}} kullanıcısının adını, profil fotoğrafını veya hile yapmasını bildirir. Bir fotoğrafı bildirmek için fotoğraftaki ⋯ simgesine dokun.",
+    "photoReported": "Fotoğraf bildirildi",
+    "nameReported": "{{name}} bildirildi",
+    "reportThanksBlock": "{{name}} kullanıcısını artık görmek istemiyor musun? Onu engelleyebilirsin de."
   },
   "user": {
     "removeFriend": "Arkadaşlıktan çıkar",
@@ -454,5 +465,20 @@
     "channelDaily": "Yeni kelimeler",
     "channelSocial": "Arkadaşlar",
     "loadFailed": "Ayarların yüklenemedi"
+  },
+  "bugReport": {
+    "title": "Hata bildir",
+    "intro": "Bir şey düzgün çalışmıyor mu? Ne olduğunu anlat, inceleyelim.",
+    "descriptionLabel": "Ne oldu?",
+    "descriptionPlaceholder": "Ne yapıyordun ve ne ters gitti?",
+    "screenshotLabel": "Ekran görüntüsü (isteğe bağlı)",
+    "addScreenshot": "Ekran görüntüsü ekle",
+    "removeScreenshot": "Kaldır",
+    "screenshotFailed": "Ekran görüntüsü eklenemedi",
+    "deviceLabel": "Bildiriminle birlikte gönderilir",
+    "send": "Hata bildirimini gönder",
+    "thanksTitle": "Bildirimin için teşekkürler",
+    "thanksBody": "İnceleyeceğiz.",
+    "failed": "Hata bildirimi gönderilemedi"
   }
 }

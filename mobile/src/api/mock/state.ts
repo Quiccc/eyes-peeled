@@ -17,6 +17,9 @@ export const state = {
   me: null as User | null,
   friends: new Set(['u1', 'u2', 'u3']),
   blocked: new Set<string>(),
+  /** Open reports: photos, and players reported without a photo. */
+  reportedSubmissions: new Set<string>(),
+  reportedUsers: new Set<string>(),
   /** userId -> requestId */
   outgoing: new Map<string, string>(),
   incoming: [{ id: 'r1', from: others[4], createdAt: new Date().toISOString() }] as FriendRequest[],

@@ -6,6 +6,7 @@ import type {
   AuthRequest,
   AuthResponse,
   BlockedUser,
+  BugReportRequest,
   Daily,
   DeleteAccountRequest,
   FeedItem,
@@ -13,11 +14,12 @@ import type {
   FriendsList,
   Leaderboard,
   LeaderboardScope,
+  MyReports,
   NotificationPrefs,
   PushTokenRequest,
   ReactionKind,
   Reactions,
-  ReportReason,
+  ReportRequest,
   Submission,
   User,
   UserProfile,
@@ -74,7 +76,11 @@ export type Api = {
   clearReaction(submissionId: string): Promise<Reactions>;
 
   // safety
-  report(params: { submissionId?: string; userId?: string; reason: ReportReason }): Promise<void>;
+  report(params: ReportRequest): Promise<void>;
+  /** What the player has open reports about, so the app shows them as already reported. */
+  getMyReports(): Promise<MyReports>;
+  /** Report a bug in the app, with an optional screenshot (a JPEG). */
+  reportBug(report: BugReportRequest, screenshot?: PhotoFile): Promise<void>;
   blockUser(userId: string): Promise<void>;
   unblockUser(userId: string): Promise<void>;
   getBlockedUsers(): Promise<BlockedUser[]>;
@@ -132,6 +138,14 @@ const httpApi: Api = {
     request(`/submissions/${encodeURIComponent(submissionId)}/reaction`, { method: 'DELETE' }),
 
   report: (params) => request('/reports', { method: 'POST', body: params }),
+  getMyReports: () => request('/reports/mine'),
+  reportBug: (report, screenshot) => {
+    const form = new FormData();
+    form.append('report', JSON.stringify(report));
+    // An expo-file-system File, like submitPhoto (Expo's fetch rejects { uri, name, type }).
+    if (screenshot) form.append('screenshot', new File(screenshot.uri) as unknown as Blob, screenshot.name);
+    return request('/bug-reports', { method: 'POST', form });
+  },
   blockUser: (userId) => request('/blocks', { method: 'POST', body: { userId } }),
   unblockUser: (userId) => request(`/blocks/${encodeURIComponent(userId)}`, { method: 'DELETE' }),
   getBlockedUsers: () => request('/blocks'),

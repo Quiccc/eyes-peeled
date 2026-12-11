@@ -14,6 +14,8 @@ export type ActionSheetItem = {
   icon: IconName;
   /** Red label and icon for actions that cut someone off (block, report, remove). */
   destructive?: boolean;
+  /** Shown greyed out and can't be tapped, e.g. "Photo reported" once a report is sent. */
+  disabled?: boolean;
   onPress: () => void;
 };
 
@@ -51,11 +53,13 @@ export function ActionSheetPanel({ title, items, onSelect, onCancel }: Props) {
         {title}
       </ThemedText>
       {items.map((item) => {
-        const color = item.destructive ? theme.dangerText : theme.text;
+        const color = item.disabled ? theme.textSecondary : item.destructive ? theme.dangerText : theme.text;
         return (
           <Pressable
             key={item.label}
             accessibilityRole="menuitem"
+            accessibilityState={{ disabled: !!item.disabled }}
+            disabled={item.disabled}
             onPress={() => {
               tap();
               onSelect(item);
@@ -101,8 +105,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderRadius: Radius.md,
   },
+  // flex: 1, not just flexShrink: sized to its own measured width, Android sometimes comes up a fraction
+  // of a pixel short, wraps the last word and clips it ("Arkadaşlıktan çıkar" showed as "Arkadaşlıktan").
   label: {
-    flexShrink: 1,
+    flex: 1,
     fontWeight: 900,
   },
   cancel: {

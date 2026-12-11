@@ -238,6 +238,13 @@
     "reportWhy": "Pourquoi signales-tu ceci ?",
     "reasonInappropriate": "Contenu inapproprié",
     "reasonCheating": "Pas une vraie trouvaille / triche",
+    "reasonSpam": "Spam",
+    "reasonOther": "Autre chose",
+    "reasonOffensivePicture": "Photo de profil choquante",
+    "reasonOffensiveName": "Nom d’utilisateur choquant",
+    "noteLabel": "Quelque chose à ajouter ? (facultatif)",
+    "notePlaceholder": "Que s’est-il passé ? Notre équipe le lira.",
+    "send": "Envoyer le signalement",
     "blockTitle": "Bloquer {{name}} ?",
     "blockBody": "Cette personne ne pourra pas voir tes photos et tu ne verras pas les siennes.",
     "block": "Bloquer",
@@ -247,9 +254,13 @@
     "reportWrongResult": "Signaler un résultat erroné",
     "wrongResultTitle": "Signaler un résultat erroné ?",
     "wrongResultBody": "Nous vérifierons cette photo avec le mot à la main. Tes points ne changent que si nous corrigeons.",
-    "reportUser": "Signaler l'utilisateur",
-    "unblockUser": "Débloquer l'utilisateur",
-    "blockUser": "Bloquer l'utilisateur"
+    "reportName": "Signaler {{name}}",
+    "reportPhotoBy": "Photo de {{name}}",
+    "reportPlayerHint": "Ceci signale le nom d'utilisateur ou la photo de profil de {{name}}. Pour signaler une photo, touche ⋯ sur la photo.",
+    "reportPlayerHintFriend": "Ceci signale le nom d'utilisateur, la photo de profil ou la triche de {{name}}. Pour signaler une photo, touche ⋯ sur la photo.",
+    "photoReported": "Photo signalée",
+    "nameReported": "Tu as signalé {{name}}",
+    "reportThanksBlock": "Tu ne veux plus voir {{name}} ? Tu peux aussi bloquer {{name}}."
   },
   "user": {
     "removeFriend": "Retirer l'ami",
@@ -482,5 +493,20 @@
     "channelDaily": "Nouveaux mots",
     "channelSocial": "Amis",
     "loadFailed": "Impossible de charger tes réglages"
+  },
+  "bugReport": {
+    "title": "Signaler un bug",
+    "intro": "Quelque chose ne marche pas ? Dis-nous ce qui s'est passé et on regarde ça.",
+    "descriptionLabel": "Que s'est-il passé ?",
+    "descriptionPlaceholder": "Que faisais-tu, et qu'est-ce qui n'a pas marché ?",
+    "screenshotLabel": "Capture d'écran (facultatif)",
+    "addScreenshot": "Ajouter une capture",
+    "removeScreenshot": "Retirer",
+    "screenshotFailed": "Impossible d'ajouter la capture",
+    "deviceLabel": "Envoyé avec ton signalement",
+    "send": "Envoyer le rapport de bug",
+    "thanksTitle": "Merci pour le signalement",
+    "thanksBody": "On va regarder ça.",
+    "failed": "Impossible d'envoyer le rapport de bug"
   }
 }

@@ -14,19 +14,42 @@ export const difficulties = ['easy', 'medium', 'hard', 'expert'] as const satisf
  */
 export const submissionStatuses = ['pending', 'valid', 'invalid', 'error', 'removed'] as const;
 
-/** Why a photo didn't count. English text in src/i18n/messages.ts (SUBMISSION_MESSAGES). */
-export const submissionMessages = ['not_spotted', 'check_failed', 'already_found', 'duplicate_photo'] as const;
+/**
+ * Why a photo didn't count. English text in src/i18n/messages.ts (SUBMISSION_MESSAGES).
+ * 'rejected_on_review': the checker accepted it, but an admin overturned that after a wrong-result report.
+ */
+export const submissionMessages = ['not_spotted', 'check_failed', 'already_found', 'duplicate_photo', 'rejected_on_review'] as const;
 export type SubmissionMessage = (typeof submissionMessages)[number];
 
 /** Emoji reactions on a friend's find, stored by key. */
 export const reactionKinds = ['fire', 'eyes', 'laugh', 'wow', 'clap'] as const satisfies readonly ReactionKind[];
 
-/** `wrong_result`: a player says the photo checker got their own photo wrong. */
-export const reportReasons = ['inappropriate', 'spam', 'cheating', 'other', 'wrong_result'] as const;
+/**
+ * `wrong_result`: a player says the photo checker got their own photo wrong.
+ * `offensive_name` / `offensive_picture`: about a player's username or profile picture.
+ */
+export const reportReasons = [
+  'inappropriate',
+  'spam',
+  'cheating',
+  'other',
+  'wrong_result',
+  'offensive_name',
+  'offensive_picture',
+] as const;
 export type ReportReason = (typeof reportReasons)[number];
 
-export const reportStatuses = ['open', 'resolved'] as const;
+/** 'dismissed': looked at, nothing wrong. 'actioned': something was done (photo removed, ban, verdict changed...). */
+export const reportStatuses = ['open', 'dismissed', 'actioned'] as const;
 export type ReportStatus = (typeof reportStatuses)[number];
+
+/** A bug report is open until an admin has read it and closes it. */
+export const bugReportStatuses = ['open', 'closed'] as const;
+export type BugReportStatus = (typeof bugReportStatuses)[number];
+
+/** An admin's decision on a wrong-result report: accept the photo, reject it, or keep the checker's verdict. */
+export const reviewDecisions = ['accept', 'reject', 'keep'] as const;
+export type ReviewDecision = (typeof reviewDecisions)[number];
 
 /** Sort comparator: easy → expert. */
 export const byDifficulty = (a: { difficulty: Difficulty }, b: { difficulty: Difficulty }) =>

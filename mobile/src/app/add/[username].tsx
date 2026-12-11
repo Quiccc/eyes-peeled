@@ -13,6 +13,7 @@ import { SquintSearchArt } from '@/components/illustrations/friends-art';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { takePendingInvite } from '@/features/social/pending-invite';
+import { goBack } from '@/lib/navigation';
 import { queryKeys } from '@/lib/query-client';
 import { useFormat } from '@/lib/format';
 
@@ -40,7 +41,7 @@ export default function InviteScreen() {
   }, [router, userId]);
 
   const notFound = lookup.error instanceof ApiError && lookup.error.status === 404;
-  const home = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const home = goBack;
 
   return (
     <ThemedView style={styles.flex}>

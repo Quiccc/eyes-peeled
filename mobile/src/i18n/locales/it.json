@@ -238,6 +238,13 @@
     "reportWhy": "Perché lo segnali?",
     "reasonInappropriate": "Contenuto inappropriato",
     "reasonCheating": "Non è un vero ritrovamento / imbroglio",
+    "reasonSpam": "Spam",
+    "reasonOther": "Altro",
+    "reasonOffensivePicture": "Foto profilo offensiva",
+    "reasonOffensiveName": "Nome utente offensivo",
+    "noteLabel": "Vuoi aggiungere qualcosa? (facoltativo)",
+    "notePlaceholder": "Cos’è successo? Il nostro team lo leggerà.",
+    "send": "Invia segnalazione",
     "blockTitle": "Bloccare {{name}}?",
     "blockBody": "Non potrà vedere le tue foto e tu non vedrai le sue.",
     "block": "Blocca",
@@ -247,9 +254,13 @@
     "reportWrongResult": "Segnala risultato errato",
     "wrongResultTitle": "Segnalare un risultato errato?",
     "wrongResultBody": "Controlleremo questa foto con la parola a mano. I tuoi punti non cambiano a meno che non lo correggiamo.",
-    "reportUser": "Segnala utente",
-    "unblockUser": "Sblocca utente",
-    "blockUser": "Blocca utente"
+    "reportName": "Segnala {{name}}",
+    "reportPhotoBy": "Foto di {{name}}",
+    "reportPlayerHint": "Così segnali il nome utente o l'immagine del profilo di {{name}}. Per segnalare una foto, tocca ⋯ sulla foto.",
+    "reportPlayerHintFriend": "Così segnali il nome utente, l'immagine del profilo o gli imbrogli di {{name}}. Per segnalare una foto, tocca ⋯ sulla foto.",
+    "photoReported": "Foto segnalata",
+    "nameReported": "Hai segnalato {{name}}",
+    "reportThanksBlock": "Non vuoi più vedere {{name}}? Puoi anche bloccare {{name}}."
   },
   "user": {
     "removeFriend": "Rimuovi amico",
@@ -482,5 +493,20 @@
     "channelDaily": "Nuove parole",
     "channelSocial": "Amici",
     "loadFailed": "Impossibile caricare le impostazioni"
+  },
+  "bugReport": {
+    "title": "Segnala un bug",
+    "intro": "Qualcosa non funziona? Raccontaci cosa è successo e ci daremo un'occhiata.",
+    "descriptionLabel": "Cosa è successo?",
+    "descriptionPlaceholder": "Cosa stavi facendo e cosa è andato storto?",
+    "screenshotLabel": "Screenshot (facoltativo)",
+    "addScreenshot": "Aggiungi screenshot",
+    "removeScreenshot": "Rimuovi",
+    "screenshotFailed": "Impossibile aggiungere lo screenshot",
+    "deviceLabel": "Inviato con la tua segnalazione",
+    "send": "Invia segnalazione bug",
+    "thanksTitle": "Grazie per la segnalazione",
+    "thanksBody": "Ci daremo un'occhiata.",
+    "failed": "Impossibile inviare la segnalazione del bug"
   }
 }

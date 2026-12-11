@@ -211,6 +211,13 @@
     "reportWhy": "Kenapa kamu melaporkan ini?",
     "reasonInappropriate": "Konten tidak pantas",
     "reasonCheating": "Bukan temuan asli / curang",
+    "reasonSpam": "Spam",
+    "reasonOther": "Hal lain",
+    "reasonOffensivePicture": "Foto profil yang menyinggung",
+    "reasonOffensiveName": "Nama pengguna yang menyinggung",
+    "noteLabel": "Ada yang ingin ditambahkan? (opsional)",
+    "notePlaceholder": "Apa yang terjadi? Tim kami akan membacanya.",
+    "send": "Kirim laporan",
     "blockTitle": "Blokir {{name}}?",
     "blockBody": "Dia tidak akan bisa melihat fotomu dan kamu tidak akan melihat fotonya.",
     "block": "Blokir",
@@ -220,9 +227,13 @@
     "reportWrongResult": "Laporkan hasil yang salah",
     "wrongResultTitle": "Laporkan hasil yang salah?",
     "wrongResultBody": "Kami akan memeriksa foto ini dengan kata itu secara manual. Poinmu tidak berubah kecuali kami memperbaikinya.",
-    "reportUser": "Laporkan pengguna",
-    "unblockUser": "Buka blokir pengguna",
-    "blockUser": "Blokir pengguna"
+    "reportName": "Laporkan {{name}}",
+    "reportPhotoBy": "Foto oleh {{name}}",
+    "reportPlayerHint": "Ini melaporkan nama pengguna atau foto profil {{name}}. Untuk melaporkan foto, ketuk ⋯ pada foto.",
+    "reportPlayerHintFriend": "Ini melaporkan nama pengguna, foto profil, atau kecurangan {{name}}. Untuk melaporkan foto, ketuk ⋯ pada foto.",
+    "photoReported": "Foto dilaporkan",
+    "nameReported": "{{name}} dilaporkan",
+    "reportThanksBlock": "Tidak mau melihat {{name}} lagi? Kamu juga bisa memblokirnya."
   },
   "user": {
     "removeFriend": "Hapus teman",
@@ -427,5 +438,20 @@
     "channelDaily": "Kata baru",
     "channelSocial": "Teman",
     "loadFailed": "Pengaturanmu tidak bisa dimuat"
+  },
+  "bugReport": {
+    "title": "Laporkan bug",
+    "intro": "Ada yang tidak berfungsi dengan benar? Ceritakan apa yang terjadi dan kami akan memeriksanya.",
+    "descriptionLabel": "Apa yang terjadi?",
+    "descriptionPlaceholder": "Apa yang sedang kamu lakukan, dan apa yang salah?",
+    "screenshotLabel": "Tangkapan layar (opsional)",
+    "addScreenshot": "Tambahkan tangkapan layar",
+    "removeScreenshot": "Hapus",
+    "screenshotFailed": "Tidak dapat menambahkan tangkapan layar",
+    "deviceLabel": "Dikirim bersama laporanmu",
+    "send": "Kirim laporan bug",
+    "thanksTitle": "Terima kasih atas laporannya",
+    "thanksBody": "Kami akan memeriksanya.",
+    "failed": "Tidak dapat mengirim laporan bug"
   }
 }

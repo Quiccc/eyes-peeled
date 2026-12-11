@@ -10,6 +10,7 @@ import { createApp } from '../src/app';
 import type { Ctx } from '../src/context';
 import { openDatabase } from '../src/db/client';
 import { loadEnv } from '../src/env';
+import type { Mail } from '../src/lib/mailer';
 import { seedWords } from '../src/seed/words';
 import { passthroughNormalizer } from '../src/services/images';
 import { pushesIdle } from '../src/services/push';
@@ -61,6 +62,10 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     },
   };
 
+  // Emails are recorded instead of sent. Report alerts only go out when the test sets REPORT_ALERT_TO.
+  const sentMails: Mail[] = [];
+  let mailFails = false;
+
   const ctx: Ctx = {
     db: database.db,
     env,
@@ -72,6 +77,12 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     push,
     // Tests switch it on with setTranslator.
     translator: null as WordTranslator | null,
+    mailer: {
+      async send(mail) {
+        if (mailFails) throw new Error('smtp down');
+        sentMails.push(mail);
+      },
+    },
   };
   const app = createApp(ctx, { rateLimit: false });
 
@@ -109,6 +120,11 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
       await ctx.queue.idle();
       await pushesIdle();
       return sentPushes;
+    },
+    /** Emails sent so far. */
+    mails: sentMails,
+    setMailFails(fails: boolean) {
+      mailFails = fails;
     },
     setPushReply(reply: (m: PushMessage) => PushTicket) {
       pushReply = reply;

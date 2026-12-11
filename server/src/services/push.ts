@@ -22,8 +22,8 @@ const DEFAULT_PREFS: NotificationPrefs = {
   friendActivity: true,
 };
 
-/** The setting that switches each kind of push off. */
-const PREF_FOR: Record<PushKind, keyof NotificationPrefs> = {
+/** The setting that switches each kind of push off. Null: a service message about the player's own reports, always sent. */
+const PREF_FOR: Record<PushKind, keyof NotificationPrefs | null> = {
   daily: 'daily',
   friend_request: 'friendRequests',
   friend_accepted: 'friendRequests',
@@ -33,6 +33,10 @@ const PREF_FOR: Record<PushKind, keyof NotificationPrefs> = {
   friend_done: 'friendActivity',
   monthly: 'leaderboard',
   monthly_won: 'leaderboard',
+  report_actioned: null,
+  review_accepted: null,
+  review_rejected: null,
+  review_kept: null,
 };
 
 /** Android channels the app creates (mobile/src/features/notifications/register.ts). */
@@ -46,6 +50,10 @@ const CHANNEL_FOR: Record<PushKind, string> = {
   friend_done: 'social',
   monthly: 'social',
   monthly_won: 'social',
+  report_actioned: 'social',
+  review_accepted: 'social',
+  review_rejected: 'social',
+  review_kept: 'social',
 };
 
 /** Rows per insert: Postgres allows at most 65,535 parameters in one statement. */
@@ -137,6 +145,7 @@ export async function notify(ctx: Ctx, recipientIds: string[], push: Push): Prom
   try {
     const ids = [...new Set(recipientIds)];
     if (!ids.length) return;
+    const pref = PREF_FOR[push.kind];
     const recipients = await ctx.db
       .select({ id: users.id })
       .from(users)
@@ -145,7 +154,7 @@ export async function notify(ctx: Ctx, recipientIds: string[], push: Push): Prom
         and(
           inArray(users.id, ids),
           isNull(users.bannedAt),
-          or(isNull(notificationPrefs.userId), eq(notificationPrefs[PREF_FOR[push.kind]], true)),
+          pref ? or(isNull(notificationPrefs.userId), eq(notificationPrefs[pref], true)) : undefined,
         ),
       );
     if (!recipients.length) return;

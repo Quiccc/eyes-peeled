@@ -211,6 +211,13 @@
     "reportWhy": "신고하는 이유가 무엇인가요?",
     "reasonInappropriate": "부적절한 콘텐츠",
     "reasonCheating": "진짜 발견이 아님 / 부정행위",
+    "reasonSpam": "스팸",
+    "reasonOther": "기타",
+    "reasonOffensivePicture": "불쾌한 프로필 사진",
+    "reasonOffensiveName": "불쾌한 사용자 이름",
+    "noteLabel": "덧붙일 내용이 있나요? (선택)",
+    "notePlaceholder": "무슨 일이 있었나요? 저희 팀이 읽어요.",
+    "send": "신고 보내기",
     "blockTitle": "{{name}}님을 차단할까요?",
     "blockBody": "상대방은 내 사진을 볼 수 없고, 나도 상대방의 사진을 볼 수 없어요.",
     "block": "차단",
@@ -220,9 +227,13 @@
     "reportWrongResult": "잘못된 결과 신고",
     "wrongResultTitle": "잘못된 결과를 신고할까요?",
     "wrongResultBody": "이 사진을 단어와 직접 비교해 확인할게요. 수정되지 않는 한 점수는 바뀌지 않아요.",
-    "reportUser": "사용자 신고",
-    "unblockUser": "사용자 차단 해제",
-    "blockUser": "사용자 차단"
+    "reportName": "{{name}} 신고",
+    "reportPhotoBy": "{{name}}님의 사진",
+    "reportPlayerHint": "{{name}}님의 사용자 이름 또는 프로필 사진을 신고해요. 사진을 신고하려면 사진의 ⋯을 탭하세요.",
+    "reportPlayerHintFriend": "{{name}}님의 사용자 이름, 프로필 사진 또는 부정행위를 신고해요. 사진을 신고하려면 사진의 ⋯을 탭하세요.",
+    "photoReported": "사진 신고됨",
+    "nameReported": "{{name}} 신고됨",
+    "reportThanksBlock": "{{name}}님을 더 이상 보고 싶지 않나요? 차단할 수도 있어요."
   },
   "user": {
     "removeFriend": "친구 삭제",
@@ -427,5 +438,20 @@
     "channelDaily": "새 단어",
     "channelSocial": "친구",
     "loadFailed": "설정을 불러오지 못했어요"
+  },
+  "bugReport": {
+    "title": "버그 신고",
+    "intro": "제대로 작동하지 않는 게 있나요? 무슨 일이 있었는지 알려 주시면 확인할게요.",
+    "descriptionLabel": "무슨 일이 있었나요?",
+    "descriptionPlaceholder": "무엇을 하고 있었고, 무엇이 잘못됐나요?",
+    "screenshotLabel": "스크린샷 (선택)",
+    "addScreenshot": "스크린샷 추가",
+    "removeScreenshot": "삭제",
+    "screenshotFailed": "스크린샷을 추가하지 못했어요",
+    "deviceLabel": "신고와 함께 전송되는 정보",
+    "send": "버그 신고 보내기",
+    "thanksTitle": "신고해 주셔서 감사해요",
+    "thanksBody": "확인해 볼게요.",
+    "failed": "버그 신고를 보내지 못했어요"
   }
 }

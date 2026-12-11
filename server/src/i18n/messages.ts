@@ -9,6 +9,7 @@ export const SUBMISSION_MESSAGES: Record<SubmissionMessage, string> = {
   check_failed: "We couldn't check your photo right now. Please try again in a moment.",
   already_found: 'You already found this one today.',
   duplicate_photo: "We've seen this exact photo before. Snap a fresh one!",
+  rejected_on_review: "We checked this photo again: it doesn't count. You can try another one.",
 };
 
 /**
@@ -343,6 +344,20 @@ const MESSAGES: Record<string, Translations> = {
     tr: 'Premium kelime, Premium’a dahildir.',
     id: 'Kata Premium adalah bagian dari Premium.',
     hi: 'Premium शब्द Premium का हिस्सा है।',
+  },
+  "We checked this photo again: it doesn't count. You can try another one.": {
+    es: 'Volvimos a revisar esta foto: no cuenta. Puedes intentarlo con otra.',
+    'pt-BR': 'Verificamos esta foto de novo: ela não conta. Você pode tentar outra.',
+    fr: 'Nous avons revérifié cette photo : elle ne compte pas. Tu peux en essayer une autre.',
+    de: 'Wir haben dieses Foto noch einmal geprüft: Es zählt nicht. Du kannst ein anderes versuchen.',
+    ja: 'この写真を再確認しましたが、カウントされません。別の写真で試してみてください。',
+    ko: '이 사진을 다시 확인했어요. 인정되지 않아요. 다른 사진으로 다시 해 보세요.',
+    'zh-Hans': '我们重新检查了这张照片：它不算数。你可以换一张再试。',
+    ru: 'Мы проверили это фото ещё раз: оно не засчитано. Можно попробовать другое.',
+    it: 'Abbiamo ricontrollato questa foto: non vale. Puoi provarne un’altra.',
+    tr: 'Bu fotoğrafı tekrar kontrol ettik: sayılmıyor. Başka bir fotoğraf deneyebilirsin.',
+    id: 'Kami memeriksa ulang foto ini: tidak dihitung. Kamu bisa mencoba foto lain.',
+    hi: 'हमने यह फ़ोटो दोबारा जाँची: यह गिनी नहीं जाएगी। आप दूसरी फ़ोटो आज़मा सकते हैं।',
   },
   'You already found this one today.': {
     es: 'Ya encontraste esta hoy.',

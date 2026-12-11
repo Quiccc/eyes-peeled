@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lt } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm';
 
 import type { FeedItem } from '@shared/types';
 
@@ -18,8 +18,8 @@ export async function feedToday(ctx: Ctx, me: UserRow): Promise<FeedItem[]> {
   return todaysFinds(ctx, me.id, ids);
 }
 
-/** Valid submissions of `userIds` received this game day. */
-function validToday(ctx: Ctx, userIds: string[]): Promise<SubmissionRow[]> {
+/** Valid submissions of `userIds` received this game day, minus photos hidden after reports (only their owner sees those). */
+function validToday(ctx: Ctx, viewerId: string, userIds: string[]): Promise<SubmissionRow[]> {
   const now = ctx.clock.now();
   if (!userIds.length) return Promise.resolve([]);
   return ctx.db
@@ -31,13 +31,14 @@ function validToday(ctx: Ctx, userIds: string[]): Promise<SubmissionRow[]> {
         eq(submissions.status, 'valid'),
         gte(submissions.receivedAt, dayStart(now)),
         lt(submissions.receivedAt, nextDayStart(now)),
+        or(isNull(submissions.hiddenAt), eq(submissions.userId, viewerId)),
       ),
     );
 }
 
 /** Valid finds today by these users, newest first, with reactions as `viewerId` sees them. Banned users' finds are left out. */
 export async function todaysFinds(ctx: Ctx, viewerId: string, userIds: string[]): Promise<FeedItem[]> {
-  const subs = await validToday(ctx, userIds);
+  const subs = await validToday(ctx, viewerId, userIds);
   if (!subs.length) return [];
   const owners = await ctx.db
     .select()

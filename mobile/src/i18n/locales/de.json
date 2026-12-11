@@ -224,6 +224,13 @@
     "reportWhy": "Warum meldest du das?",
     "reasonInappropriate": "Unangemessener Inhalt",
     "reasonCheating": "Kein echter Fund / Schummeln",
+    "reasonSpam": "Spam",
+    "reasonOther": "Etwas anderes",
+    "reasonOffensivePicture": "Anstößiges Profilbild",
+    "reasonOffensiveName": "Anstößiger Benutzername",
+    "noteLabel": "Noch etwas hinzuzufügen? (optional)",
+    "notePlaceholder": "Was ist passiert? Unser Team liest das.",
+    "send": "Meldung senden",
     "blockTitle": "{{name}} blockieren?",
     "blockBody": "Diese Person kann deine Fotos nicht sehen und du ihre nicht.",
     "block": "Blockieren",
@@ -233,9 +240,13 @@
     "reportWrongResult": "Falsches Ergebnis melden",
     "wrongResultTitle": "Falsches Ergebnis melden?",
     "wrongResultBody": "Wir prüfen dieses Foto von Hand mit dem Wort. Deine Punkte ändern sich nur, wenn wir es korrigieren.",
-    "reportUser": "Nutzer melden",
-    "unblockUser": "Nutzer entsperren",
-    "blockUser": "Nutzer blockieren"
+    "reportName": "{{name}} melden",
+    "reportPhotoBy": "Foto von {{name}}",
+    "reportPlayerHint": "Damit meldest du den Benutzernamen oder das Profilbild von {{name}}. Um ein Foto zu melden, tippe beim Foto auf ⋯.",
+    "reportPlayerHintFriend": "Damit meldest du den Benutzernamen, das Profilbild oder Schummeln von {{name}}. Um ein Foto zu melden, tippe beim Foto auf ⋯.",
+    "photoReported": "Foto gemeldet",
+    "nameReported": "{{name}} gemeldet",
+    "reportThanksBlock": "Du willst {{name}} nicht mehr sehen? Du kannst die Person auch blockieren."
   },
   "user": {
     "removeFriend": "Freund entfernen",
@@ -454,5 +465,20 @@
     "channelDaily": "Neue Wörter",
     "channelSocial": "Freunde",
     "loadFailed": "Deine Einstellungen konnten nicht geladen werden"
+  },
+  "bugReport": {
+    "title": "Fehler melden",
+    "intro": "Funktioniert etwas nicht richtig? Erzähl uns, was passiert ist, und wir sehen es uns an.",
+    "descriptionLabel": "Was ist passiert?",
+    "descriptionPlaceholder": "Was hast du gemacht, und was ist schiefgelaufen?",
+    "screenshotLabel": "Screenshot (optional)",
+    "addScreenshot": "Screenshot hinzufügen",
+    "removeScreenshot": "Entfernen",
+    "screenshotFailed": "Screenshot konnte nicht hinzugefügt werden",
+    "deviceLabel": "Wird mit deiner Meldung gesendet",
+    "send": "Fehlerbericht senden",
+    "thanksTitle": "Danke für deine Meldung",
+    "thanksBody": "Wir sehen es uns an.",
+    "failed": "Fehlerbericht konnte nicht gesendet werden"
   }
 }

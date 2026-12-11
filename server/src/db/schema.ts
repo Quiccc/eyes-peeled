@@ -17,7 +17,16 @@ import {
 
 import type { WordTranslations } from '../dto/admin';
 
-import { difficulties, reactionKinds, reportReasons, reportStatuses, submissionMessages, submissionStatuses } from '../domain/enums';
+import {
+  bugReportStatuses,
+  difficulties,
+  reactionKinds,
+  reportReasons,
+  reportStatuses,
+  reviewDecisions,
+  submissionMessages,
+  submissionStatuses,
+} from '../domain/enums';
 
 export type { WordTranslations };
 
@@ -140,6 +149,11 @@ export const submissions = pgTable(
     /** Server receipt time. This decides the score. */
     receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
+    /**
+     * Hidden from everyone but its owner because several players reported it (services/moderation.ts).
+     * Its points stay until an admin decides.
+     */
+    hiddenAt: timestamp('hidden_at', { withTimezone: true }),
   },
   (t) => [
     // At most one valid find per user per word.
@@ -213,15 +227,55 @@ export const blocks = pgTable(
   (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })],
 );
 
-export const reports = pgTable('reports', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
-  submissionId: uuid('submission_id').references(() => submissions.id, { onDelete: 'set null' }),
-  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
-  reason: text('reason', { enum: reportReasons }).notNull(),
-  status: text('status', { enum: reportStatuses }).notNull().default('open'),
-  createdAt: createdAt(),
-});
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    submissionId: uuid('submission_id').references(() => submissions.id, { onDelete: 'set null' }),
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    reason: text('reason', { enum: reportReasons }).notNull(),
+    /** What the reporter wrote (optional, at most 500 characters). Shown to admins only, as plain text. */
+    note: text('note'),
+    status: text('status', { enum: reportStatuses }).notNull().default('open'),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** The admin's decision on a `wrong_result` report. */
+    review: text('review', { enum: reviewDecisions }),
+    /** When the new-report email included it. */
+    alertedAt: timestamp('alerted_at', { withTimezone: true }),
+    /** When the "still open, the 24-hour deadline is near" email included it. */
+    remindedAt: timestamp('reminded_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('reports_status_created_idx').on(t.status, t.createdAt), index('reports_submission_idx').on(t.submissionId)],
+);
+
+/**
+ * Bugs a player reports from the app (Profile, Report a bug). The device fields come from the app and are
+ * shown to admins as plain text. The screenshot lives under the player's storage folder, so it goes with
+ * the account; `screenshotKey` is cleared then too.
+ */
+export const bugReports = pgTable(
+  'bug_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    description: text('description').notNull(),
+    screenshotKey: text('screenshot_key'),
+    appVersion: text('app_version'),
+    build: text('build'),
+    platform: text('platform'),
+    osVersion: text('os_version'),
+    deviceModel: text('device_model'),
+    locale: text('locale'),
+    status: text('status', { enum: bugReportStatuses }).notNull().default('open'),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** When the admin alert email included it. */
+    alertedAt: timestamp('alerted_at', { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('bug_reports_status_created_idx').on(t.status, t.createdAt), index('bug_reports_reporter_idx').on(t.reporterId)],
+);
 
 /** Expo push tokens, one row per device. The app removes a device's token on sign-out; a token stays with the account that registered it. */
 export const pushTokens = pgTable(
