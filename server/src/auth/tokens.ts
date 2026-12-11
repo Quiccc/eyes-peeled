@@ -104,6 +104,15 @@ export async function pruneUsedNonces(ctx: Ctx): Promise<void> {
   await ctx.db.delete(usedNonces).where(lt(usedNonces.expiresAt, ctx.clock.now()));
 }
 
+/** Whose refresh token this is, used or not: so a refresh can say "banned" after a ban revoked it. */
+export async function refreshTokenOwner(ctx: Ctx, token: string): Promise<string | null> {
+  const [row] = await ctx.db
+    .select({ userId: refreshTokens.userId })
+    .from(refreshTokens)
+    .where(eq(refreshTokens.tokenHash, hash(token)));
+  return row?.userId ?? null;
+}
+
 /** Revoke one refresh token, or all of a user's tokens when none is given. */
 export async function revokeRefreshTokens(ctx: Ctx, userId: string, token?: string) {
   const now = ctx.clock.now();

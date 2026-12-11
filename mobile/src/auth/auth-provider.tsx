@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { setAuthFailureListener } from '@/api/client';
 import { api, USE_MOCK_API } from '@/api/endpoints';
+import { dialog } from '@/components/dialog';
 import type { AuthProvider as Provider, User } from '@/api/types';
 import { unregisterForPush } from '@/features/notifications/push';
 import { initPurchases, resetPurchases } from '@/purchases/purchases';
@@ -15,6 +16,8 @@ import {
   signOutOfProviders,
 } from './social-sign-in';
 import { clearTokens, loadSignInProvider, loadTokens, saveSignInProvider, saveTokens } from './token-store';
+
+let bannedAlertAt = 0;
 
 /** Dev only: sign in to a local server as this test user, skipping Apple/Google. Never set it in release builds. */
 export const DEV_LOGIN = __DEV__ ? process.env.EXPO_PUBLIC_DEV_LOGIN?.trim() || null : null;
@@ -59,9 +62,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   };
 
   useEffect(() => {
-    setAuthFailureListener(() => {
+    setAuthFailureListener((banned) => {
       queryClient.clear();
       setState({ status: 'signedOut', user: null });
+      // Several requests fail at once when a ban lands: tell the player once.
+      if (banned && Date.now() - bannedAlertAt > 5_000) {
+        bannedAlertAt = Date.now();
+        dialog.alert(banned.message);
+      }
     });
     (async () => {
       const tokens = await loadTokens();

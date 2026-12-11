@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
 
 import { createApp } from '../src/app';
+import { banUser } from '../src/services/moderation';
 
 import { startTestServer, type TestServer } from './helpers';
 
@@ -31,6 +32,18 @@ describe('auth', () => {
     expect(r1.body.refreshToken).not.toBe(refreshToken);
     const r2 = await t.http().post('/auth/refresh').send({ refreshToken: r1.body.refreshToken });
     expect(r2.status).toBe(200);
+  });
+
+  it('tells a banned player why: refresh and sign-in answer 403 banned, not "session expired"', async () => {
+    const alex = await t.signIn('alex');
+    await banUser(t.ctx, alex.id);
+    const refreshed = await t.http().post('/auth/refresh').send({ refreshToken: alex.refreshToken });
+    expect(refreshed.status).toBe(403);
+    expect(refreshed.body.code).toBe('banned');
+    expect((await t.http().get('/me').set(alex.auth)).body.code).toBe('banned');
+    expect((await t.http().post('/auth/signin').send({ provider: 'google', idToken: 'dev:alex' })).body.code).toBe('banned');
+    // A token nobody issued stays a plain 401.
+    expect((await t.http().post('/auth/refresh').send({ refreshToken: 'made-up' })).status).toBe(401);
   });
 
   it('revokes the whole session when an old refresh token is used again (F7)', async () => {

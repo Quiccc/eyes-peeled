@@ -15,6 +15,7 @@ The mobile app talks to your backend only through the endpoints below. TypeScrip
 - `204 No Content` is fine for endpoints that return nothing.
 - The app gives up after **15 s** for JSON requests and **60 s** for the photo upload. Endpoints should answer well within that; use `status: 'pending'` for slow inference.
 - If `/auth/refresh` itself fails with a network error or a 5xx, the app keeps the session and shows an error. Only a **4xx** from `/auth/refresh` signs the user out, so return 4xx only when the refresh token is truly invalid or revoked.
+- `403 banned` (from any signed-in endpoint, or from `/auth/refresh` with a token the ban revoked) means moderation banned the account: the app signs out and shows the `message`.
 - Every error `code` is listed in [Error codes](#error-codes).
 - **Language.** The app sends `Accept-Language` with its current language on every request (one of `en`, `es`, `pt-BR`, `fr`, `de`, `it`, `tr`, `ru`, `id`, `hi`, `ja`, `ko`, `zh-Hans`; type `Locale` in `mobile/src/api/types.ts`). Word names (`DailyWord.word`, `FeedItem.word`), `Submission.message` and error `message`s come back in that language, falling back to English when a translation is missing. Matching is by language only (`pt-PT` gets `pt-BR`, `zh-Hant` gets `zh-Hans`); anything else gets English. The response carries `Content-Language` and `Vary: Accept-Language`. Error `code`s never change with the language.
 - The reference implementation is in [`server/`](../server/README.md).
@@ -25,7 +26,7 @@ The mobile app talks to your backend only through the endpoints below. TypeScrip
 | Method | Path | Body | Response |
 |---|---|---|---|
 | POST | `/auth/signin` | `AuthRequest` `{ provider: 'apple'\|'google', idToken, fullName?, nonce? }` | `AuthResponse` `{ accessToken, refreshToken, user, isNewUser }` |
-| POST | `/auth/refresh` | `{ refreshToken }` | `AuthTokens` `{ accessToken, refreshToken }` |
+| POST | `/auth/refresh` | `{ refreshToken }` | `AuthTokens` `{ accessToken, refreshToken }`. 401 for an invalid or revoked token; 403 `banned` when it belongs to a banned account. |
 | POST | `/auth/signout` | — | 204 (revoke the refresh token) |
 
 - **Apple:** verify `idToken` against Apple's JWKS (`https://appleid.apple.com/auth/keys`), with `aud` = the iOS bundle id (`com.eyespeeled.app`). The stable user id is the `sub` claim. Apple sends `fullName` only on the first sign-in, so store it then. **Nonce (required for Apple):** the app makes a random `nonce` (16–128 characters of `A-Za-z0-9_-`), passes its SHA-256 (hex) to Apple and sends the nonce itself here. The token's `nonce` claim must equal that hash, and each nonce is accepted once (kept until the token expires), so a copied sign-in can't be replayed. A missing or wrong nonce is a 401 `invalid_token`.
