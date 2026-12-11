@@ -38,7 +38,16 @@ export class ApiError extends Error {
   }
 }
 
+/** Fired after any change the admin made (not reads), so the sidebar's counts can refresh. */
+export const CHANGED_EVENT = 'admin-data-changed';
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const result = await send<T>(method, path, body);
+  if (method !== 'GET' && !path.startsWith('/admin/session')) window.dispatchEvent(new Event(CHANGED_EVENT));
+  return result;
+}
+
+async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {

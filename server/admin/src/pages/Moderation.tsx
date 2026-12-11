@@ -1,12 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 
 import { api } from '../api';
-import { message } from '../hooks';
-import { REPORT_REASONS, type ReportGroup, type ReportReason } from '../types';
+import { Avatar } from '../components/Avatar';
+import { LoadMore } from '../components/LoadMore';
+import { PageHeader } from '../components/PageHeader';
+import { Segmented } from '../components/Segmented';
+import { message, useAutoRefresh, useLoad } from '../hooks';
+import type { PlayerDetail, ReportCounts, ReportGroup, ReportReason } from '../types';
 
 type Status = ReportGroup['status'];
+type Kind = keyof ReportCounts;
 
+const PAGE = 50;
 const STATUS_LABEL: Record<Status, string> = { open: 'Open', dismissed: 'Dismissed', actioned: 'Actioned' };
+const KIND_LABEL: Record<Kind, string> = { all: 'All', disputed: 'Disputed results', photo: 'Photos', player: 'Names & pictures' };
 const REASON_LABEL: Record<ReportReason, string> = {
   inappropriate: 'inappropriate',
   spam: 'spam',
@@ -16,7 +24,10 @@ const REASON_LABEL: Record<ReportReason, string> = {
   offensive_name: 'offensive name',
   offensive_picture: 'offensive picture',
 };
-/** Apple expects action within 24 hours; the age badge turns red at 20. */
+const severe = (r: ReportReason) => r === 'inappropriate' || r.startsWith('offensive');
+
+/** Apple expects action within 24 hours: the age turns gold at 12 and red at 20. */
+const WARN_HOURS = 12;
 const LATE_HOURS = 20;
 
 const hoursSince = (iso: string) => (Date.now() - new Date(iso).getTime()) / 3_600_000;
@@ -24,118 +35,232 @@ const ago = (iso: string) => {
   const h = hoursSince(iso);
   return h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : h < 48 ? `${Math.floor(h)} h` : `${Math.floor(h / 24)} days`;
 };
+const ageTone = (iso: string) => (hoursSince(iso) >= LATE_HOURS ? 'bad' : hoursSince(iso) >= WARN_HOURS ? 'warn' : '');
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+/** The reasons in a group, most frequent first. */
+function reasonsOf(g: ReportGroup): [ReportReason, number][] {
+  const counts = new Map<ReportReason, number>();
+  for (const r of g.reports) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1]);
+}
+
+type Act = (confirmText: string | null, run: () => Promise<unknown>) => Promise<void>;
 
 /**
- * The report queue, one card per reported photo or player. Everything players wrote (notes, usernames)
- * is rendered as React text, which escapes it: never as HTML.
+ * The report queue as an inbox: the list on the left (open reports oldest first, so the 24-hour deadline
+ * comes first), the chosen report on the right with everything needed to decide. After an action the next
+ * report opens. Everything players wrote (notes, usernames) is rendered as React text, never as HTML.
  */
 export function Moderation() {
   const [status, setStatus] = useState<Status>('open');
-  const [reason, setReason] = useState<ReportReason | ''>('');
+  const [kind, setKind] = useState<Kind>('all');
   const [groups, setGroups] = useState<ReportGroup[]>([]);
+  const [counts, setCounts] = useState<ReportCounts | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
+  const oldestFirst = status === 'open';
   const page = useCallback(
-    (before?: string) => {
-      const q = new URLSearchParams({ status });
-      if (reason) q.set('reason', reason);
-      if (before) q.set('before', before);
+    (shown: ReportGroup[]) => {
+      const q = new URLSearchParams({ status, kind, order: oldestFirst ? 'oldest' : 'newest' });
+      if (oldestFirst) q.set('offset', String(shown.length));
+      else if (shown.length) q.set('before', shown[shown.length - 1]!.lastAt);
       return api.get<ReportGroup[]>(`/admin/reports?${q}`);
     },
-    [status, reason],
+    [status, kind, oldestFirst],
   );
 
-  const reload = useCallback(async () => {
-    setLoading(true);
-    try {
-      const first = await page();
-      setGroups(first);
-      setMore(first.length >= 50);
-      setError(null);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [page]);
+  /**
+   * Reload the list. `keepAt`: the position to select if the selected report left the list (the next one).
+   * `quiet`: a background refresh, with no loading state and no error message if it fails.
+   */
+  const reload = useCallback(
+    async (keepAt?: number, quiet = false) => {
+      if (!quiet) setLoading(true);
+      try {
+        const [first, c] = await Promise.all([page([]), api.get<ReportCounts>(`/admin/reports/counts?status=${status}`)]);
+        setGroups(first);
+        setCounts(c);
+        setMore(first.length >= PAGE);
+        setSelected((current) => {
+          if (current && first.some((g) => g.key === current)) return current;
+          if (keepAt !== undefined && first.length) return first[Math.min(keepAt, first.length - 1)]!.key;
+          // On a wide screen, open the first report straight away.
+          return first.length && window.matchMedia('(min-width: 1000px)').matches ? first[0]!.key : null;
+        });
+        if (!quiet) setError(null);
+      } catch (e) {
+        if (!quiet) setError(message(e));
+      } finally {
+        if (!quiet) setLoading(false);
+      }
+    },
+    [page, status],
+  );
 
   useEffect(() => {
+    setSelected(null);
     void reload();
   }, [reload]);
 
+  // New reports show up without leaving the page: every minute, when you come back to the tab, and when
+  // you click Moderation in the sidebar. Skipped during an action, and after "Load more" (it would drop
+  // the extra pages).
+  const busy = useRef(false);
+  const shown = useRef({ count: 0, index: -1 });
+  const refresh = useCallback(() => {
+    if (busy.current || shown.current.count > PAGE) return;
+    const at = shown.current.index;
+    void reload(at >= 0 ? at : undefined, true);
+  }, [reload]);
+  useAutoRefresh(refresh);
+  const navKey = useLocation().key;
+  const firstVisit = useRef(true);
+  useEffect(() => {
+    if (firstVisit.current) {
+      firstVisit.current = false;
+      return;
+    }
+    refresh();
+  }, [navKey, refresh]);
+
   async function loadMore() {
-    const last = groups[groups.length - 1];
-    if (!last) return;
     try {
-      const next = await page(last.lastAt);
+      const next = await page(groups);
       setGroups((g) => [...g, ...next]);
-      setMore(next.length >= 50);
+      setMore(next.length >= PAGE);
     } catch (e) {
       setError(message(e));
     }
   }
 
-  async function act(confirmText: string | null, run: () => Promise<unknown>) {
+  const index = groups.findIndex((g) => g.key === selected);
+  const current = index >= 0 ? groups[index]! : null;
+  useEffect(() => {
+    shown.current = { count: groups.length, index };
+  }, [groups.length, index]);
+
+  const act: Act = async (confirmText, run) => {
     if (confirmText && !window.confirm(confirmText)) return;
     setError(null);
+    busy.current = true;
+    let failed: string | null = null;
     try {
       await run();
     } catch (e) {
-      setError(message(e));
+      failed = message(e);
     }
-    await reload();
+    // The handled report usually leaves the list: the one after it takes its place.
+    if (current) setSelected(null);
+    await reload(index >= 0 ? index : undefined);
+    busy.current = false;
+    // After the reload, which clears old errors, so the admin sees why an action failed.
+    if (failed) setError(failed);
+  };
+
+  function open(key: string) {
+    setSelected(key);
+    if (!window.matchMedia('(min-width: 1000px)').matches) {
+      requestAnimationFrame(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
   return (
     <section>
-      <div className="toolbar">
-        <h2>Moderation</h2>
-        <div className="tabs">
-          {(['open', 'dismissed', 'actioned'] as const).map((s) => (
-            <button key={s} className={s === status ? 'active' : ''} onClick={() => setStatus(s)}>
-              {STATUS_LABEL[s]}
-            </button>
-          ))}
-        </div>
-        <select value={reason} onChange={(e) => setReason(e.target.value as ReportReason | '')} aria-label="Reason">
-          <option value="">All reasons</option>
-          {REPORT_REASONS.map((r) => (
-            <option key={r} value={r}>
-              {REASON_LABEL[r]}
-            </option>
-          ))}
-        </select>
-      </div>
-      <p className="muted">Apple expects reports to be handled within 24 hours.</p>
-      {error && <p className="error">{error}</p>}
-      {!loading && groups.length === 0 && <p className="muted">No {STATUS_LABEL[status].toLowerCase()} reports.</p>}
+      <PageHeader title="Moderation" sub="Reports from players. Apple expects each to be handled within 24 hours: the oldest are on top.">
+        <Segmented
+          label="Status"
+          value={status}
+          onChange={setStatus}
+          options={(['open', 'dismissed', 'actioned'] as const).map((s) => [s, STATUS_LABEL[s]] as const)}
+        />
+      </PageHeader>
 
-      <div className="cards">
-        {groups.map((g) => (
-          <GroupCard key={g.key} group={g} act={act} />
+      <div className="kind-tabs" role="tablist" aria-label="Report type">
+        {(Object.keys(KIND_LABEL) as Kind[]).map((k) => (
+          <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? 'active' : ''} onClick={() => setKind(k)}>
+            {KIND_LABEL[k]}
+            {counts && <span className="count">{counts[k]}</span>}
+          </button>
         ))}
       </div>
-      {more && (
-        <p>
-          <button onClick={() => void loadMore()}>Load more</button>
+      {error && <p className="error">{error}</p>}
+
+      {!loading && groups.length === 0 ? (
+        <p className="empty-state">
+          {status === 'open' ? 'Nothing to moderate here. All caught up!' : `No ${STATUS_LABEL[status].toLowerCase()} reports.`}
         </p>
+      ) : (
+        <div className="inbox">
+          <div className="queue card" ref={listRef}>
+            {groups.map((g) => (
+              <QueueRow key={g.key} group={g} active={g.key === selected} onOpen={() => open(g.key)} />
+            ))}
+            <LoadMore show={more} onClick={() => void loadMore()} />
+          </div>
+          <div className="detail" ref={detailRef}>
+            {current ? (
+              <Detail
+                key={current.key}
+                group={current}
+                position={`${index + 1} of ${groups.length}${more ? '+' : ''}`}
+                act={act}
+                onBack={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              />
+            ) : (
+              <p className="empty-state">Select a report from the list.</p>
+            )}
+          </div>
+        </div>
       )}
     </section>
   );
 }
 
-function GroupCard({ group: g, act }: { group: ReportGroup; act: (confirm: string | null, run: () => Promise<unknown>) => Promise<void> }) {
+function QueueRow({ group: g, active, onOpen }: { group: ReportGroup; active: boolean; onOpen: () => void }) {
+  const sub = g.submission;
+  const [top] = reasonsOf(g);
+  const thumb = sub && sub.status !== 'removed' ? sub.imageUrl : null;
+  return (
+    <button className={`queue-row ${active ? 'active' : ''}`} onClick={onOpen} aria-current={active}>
+      {thumb ? (
+        <img className="thumb" src={thumb} alt="" loading="lazy" />
+      ) : sub ? (
+        <span className="thumb thumb-empty">{sub.status === 'removed' ? 'removed' : 'no photo'}</span>
+      ) : (
+        <Avatar url={g.target?.avatarUrl ?? null} name={g.target?.username ?? null} size="md" />
+      )}
+      <span className="queue-main">
+        <span className="queue-title">
+          {sub ? (sub.word ?? 'photo') : g.target ? `@${g.target.username ?? 'no username'}` : 'deleted'}
+        </span>
+        <span className="pills">
+          {top && <span className={`pill ${severe(top[0]) ? 'bad' : ''}`}>{REASON_LABEL[top[0]]}</span>}
+          {g.reports.length > 1 && <span className="muted">×{g.reports.length}</span>}
+          {sub?.hiddenAt && <span className="pill bad">hidden</span>}
+        </span>
+      </span>
+      {g.status === 'open' ? (
+        <span className={`pill age ${ageTone(g.firstAt)}`}>{ago(g.firstAt)}</span>
+      ) : (
+        <span className="muted age">{ago(g.lastAt)} ago</span>
+      )}
+    </button>
+  );
+}
+
+function Detail({ group: g, position, act, onBack }: { group: ReportGroup; position: string; act: Act; onBack: () => void }) {
   const user = g.target;
   const sub = g.submission;
-  const name = user?.username ?? 'this user';
+  const name = user?.username ?? 'this player';
   const open = g.status === 'open';
   const disputed = g.reports.some((r) => r.reason === 'wrong_result');
-  const counts = new Map<ReportReason, number>();
-  for (const r of g.reports) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
-  const late = open && hoursSince(g.firstAt) >= LATE_HOURS;
   const close = (outcome: 'dismissed' | 'actioned') =>
     act(null, () =>
       api.post(
@@ -144,71 +269,131 @@ function GroupCard({ group: g, act }: { group: ReportGroup; act: (confirm: strin
       ),
     );
 
-  return (
-    <article className="card report">
-      {sub && sub.status !== 'removed' && sub.imageUrl ? (
-        <a href={sub.imageUrl} target="_blank" rel="noreferrer">
-          <img src={sub.imageUrl} alt="Reported photo" loading="lazy" />
-        </a>
-      ) : (
-        <div className="no-photo muted">
-          {g.key === 'deleted'
-            ? 'The photo or player was deleted'
-            : !sub
-              ? 'Player report (no photo)'
-              : sub.status === 'removed'
-                ? 'Photo removed'
-                : 'Duplicate photo (not stored)'}
-        </div>
+  const decisions = open && (disputed && sub ? (
+    <>
+      {sub.status === 'invalid' && sub.imageUrl && (
+        <button
+          className="success"
+          onClick={() => act('Accept this photo? It becomes a find with the points it would have had.', () => api.post(`/admin/submissions/${sub.id}/review`, { decision: 'accept' }))}
+        >
+          Accept photo
+        </button>
       )}
-      <div className="report-body">
-        <p>
-          <span className="pill">{plural(g.reports.length, 'report')}</span>{' '}
-          {g.reporterCount > 1 && <span className="pill">{plural(g.reporterCount, 'player')}</span>}{' '}
-          {sub?.hiddenAt && <span className="pill bad">hidden</span>}{' '}
-          {open && <span className={`pill ${late ? 'bad' : ''}`}>{ago(g.firstAt)} old</span>}
-        </p>
-        <p className="chips">
-          {[...counts].map(([reason, n]) => (
-            <span key={reason} className={`pill ${reason === 'inappropriate' || reason.startsWith('offensive') ? 'bad' : ''}`}>
+      {sub.status === 'valid' && (
+        <button
+          className="danger"
+          onClick={() => act('Reject this photo? Its points leave the leaderboard. The file is kept.', () => api.post(`/admin/submissions/${sub.id}/review`, { decision: 'reject' }))}
+        >
+          Reject photo
+        </button>
+      )}
+      <button onClick={() => act(null, () => api.post(`/admin/submissions/${sub.id}/review`, { decision: 'keep' }))}>Keep result</button>
+    </>
+  ) : (
+    <>
+      <button onClick={() => void close('dismissed')}>Dismiss</button>
+      <button className="primary" onClick={() => void close('actioned')}>
+        Mark handled
+      </button>
+    </>
+  ));
+
+  const content = (
+    <>
+      {sub?.hiddenAt && sub.status !== 'removed' && (
+        <button onClick={() => act('Show this photo again and dismiss the reports that hid it?', () => api.post(`/admin/submissions/${sub.id}/unhide`))}>Show again</button>
+      )}
+      {sub && sub.status !== 'removed' && (
+        <button
+          className="danger"
+          onClick={() => act('Remove this photo? Its points leave the leaderboard and the file is deleted.', () => api.post(`/admin/submissions/${sub.id}/remove`))}
+        >
+          Remove photo
+        </button>
+      )}
+      {user?.avatarUrl && (
+        <button className="danger" onClick={() => act(`Remove ${name}'s profile picture? The file is deleted.`, () => api.post(`/admin/users/${user.id}/remove-avatar`))}>
+          Remove picture
+        </button>
+      )}
+    </>
+  );
+
+  const playerAction =
+    user &&
+    (user.bannedAt ? (
+      <button onClick={() => act(`Unban ${name}?`, () => api.post(`/admin/users/${user.id}/unban`))}>Unban</button>
+    ) : (
+      <button
+        className="danger"
+        onClick={() =>
+          act(`Ban ${name}? They're signed out and hidden everywhere, and every report about them is closed.`, () => api.post(`/admin/users/${user.id}/ban`))
+        }
+      >
+        Ban player
+      </button>
+    ));
+
+  return (
+    <article className="card detail-card">
+      <div className="detail-top">
+        <button className="link back" onClick={onBack}>
+          ← List
+        </button>
+        <span className="muted">{position}</span>
+      </div>
+
+      {sub ? (
+        sub.status !== 'removed' && sub.imageUrl ? (
+          <a className="detail-media" href={sub.imageUrl} target="_blank" rel="noreferrer">
+            <img src={sub.imageUrl} alt="Reported photo" />
+          </a>
+        ) : (
+          <div className="detail-media media-empty">{sub.status === 'removed' ? 'Photo removed' : 'Duplicate photo (not stored)'}</div>
+        )
+      ) : user ? (
+        <div className="detail-media detail-player">
+          {user.avatarUrl ? (
+            <a href={user.avatarUrl} target="_blank" rel="noreferrer">
+              <img className="detail-avatar" src={user.avatarUrl} alt="Reported profile picture" />
+            </a>
+          ) : (
+            <Avatar url={null} name={user.username} size="lg" />
+          )}
+          <strong className="detail-name">@{user.username ?? 'no username'}</strong>
+        </div>
+      ) : null}
+
+      <div className="detail-body">
+        <div className="pills">
+          {reasonsOf(g).map(([reason, n]) => (
+            <span key={reason} className={`pill ${severe(reason) ? 'bad' : ''}`}>
               {REASON_LABEL[reason]}
               {n > 1 ? ` ×${n}` : ''}
             </span>
           ))}
-        </p>
+          {sub?.hiddenAt && <span className="pill bad">hidden from players</span>}
+          {open && <span className={`pill ${ageTone(g.firstAt) || 'warn'}`}>waiting {ago(g.firstAt)}</span>}
+          {g.reporterCount > 1 && <span className="pill">{plural(g.reporterCount, 'player')} reported</span>}
+        </div>
         {sub && (
           <p className="muted">
-            {sub.word ? `Word: ${sub.word} · ` : ''}checker {sub.status === 'valid' ? 'accepted' : sub.status === 'invalid' ? 'rejected' : sub.status}
-            {sub.confidence != null ? ` (${Math.round(sub.confidence * 100)}%)` : ''}
+            {sub.word && (
+              <>
+                Word <strong className="text">{sub.word}</strong> ·{' '}
+              </>
+            )}
+            the checker {sub.status === 'valid' ? 'accepted' : sub.status === 'invalid' ? 'rejected' : sub.status} it
+            {sub.confidence != null ? ` (${Math.round(sub.confidence * 100)}%)` : ''} · sent {when(sub.receivedAt)}
           </p>
         )}
 
-        <div className="report-user">
-          {user?.avatarUrl && (
-            <a href={user.avatarUrl} target="_blank" rel="noreferrer">
-              <img className="report-avatar" src={user.avatarUrl} alt="Profile picture" loading="lazy" />
-            </a>
-          )}
-          {user ? (
-            <span>
-              <strong>{user.username ?? 'no username'}</strong> {user.bannedAt && <span className="pill bad">banned</span>}
-              <br />
-              <span className="muted">
-                {plural(g.history.reports, 'report')} in total · {plural(g.history.removedPhotos, 'photo')} removed
-              </span>
-              <br />
-              <code className="muted">{user.id}</code>
-            </span>
-          ) : (
-            <span className="muted">User deleted</span>
-          )}
-        </div>
-
+        <h3 className="detail-label">Reports</h3>
         <ul className="report-list">
           {g.reports.map((r) => (
             <li key={r.id}>
               <span className="muted">
-                {REASON_LABEL[r.reason]} · {r.reporter ?? 'deleted player'} · {new Date(r.createdAt).toLocaleString()}
+                <strong className="text">{r.reporter ?? 'deleted player'}</strong> · {REASON_LABEL[r.reason]} · {when(r.createdAt)}
                 {r.review ? ` · reviewed: ${r.review}` : ''}
               </span>
               {r.note && <blockquote className="note">{r.note}</blockquote>}
@@ -216,84 +401,52 @@ function GroupCard({ group: g, act }: { group: ReportGroup; act: (confirm: strin
           ))}
         </ul>
 
-        <div className="actions">
-          {open && disputed && sub && (
+        {user ? <PlayerContext target={user} history={g.history} /> : <p className="muted">The player deleted their account.</p>}
+
+        <div className="action-groups">
+          {decisions && <ActionGroup label="Decision">{decisions}</ActionGroup>}
+          {(sub?.status !== 'removed' && sub) || user?.avatarUrl ? <ActionGroup label="Content">{content}</ActionGroup> : null}
+          {playerAction && <ActionGroup label="Player">{playerAction}</ActionGroup>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ActionGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="action-group">
+      <span className="detail-label">{label}</span>
+      <div className="actions">{children}</div>
+    </div>
+  );
+}
+
+/** The reported player's record, so a decision doesn't need another page. */
+function PlayerContext({ target, history }: { target: NonNullable<ReportGroup['target']>; history: ReportGroup['history'] }) {
+  const { data: p } = useLoad(() => api.get<PlayerDetail>(`/admin/players/${target.id}`), [target.id]);
+  return (
+    <div className="player-context">
+      <Avatar url={target.avatarUrl} name={target.username} size="md" />
+      <div className="player-context-main">
+        <Link to={`/players/${target.id}`} className="text">
+          <strong>@{target.username ?? 'no username'}</strong>
+        </Link>{' '}
+        {target.bannedAt && <span className="pill bad">banned</span>}
+        {p?.isPremium && <span className="pill premium">premium</span>}
+        <div className="muted">
+          {plural(history.reports, 'report')} ever · {plural(history.removedPhotos, 'photo')} removed
+          {p && (
             <>
-              {sub.status === 'invalid' && (
-                <button
-                  className="primary"
-                  onClick={() =>
-                    act('Accept this photo? It becomes a find with the points it would have had.', () =>
-                      api.post(`/admin/submissions/${sub.id}/review`, { decision: 'accept' }),
-                    )
-                  }
-                >
-                  Accept photo
-                </button>
-              )}
-              {sub.status === 'valid' && (
-                <button
-                  className="danger"
-                  onClick={() =>
-                    act('Reject this photo? Its points leave the leaderboard. The file is kept.', () =>
-                      api.post(`/admin/submissions/${sub.id}/review`, { decision: 'reject' }),
-                    )
-                  }
-                >
-                  Reject photo
-                </button>
-              )}
-              <button onClick={() => act(null, () => api.post(`/admin/submissions/${sub.id}/review`, { decision: 'keep' }))}>Keep result</button>
-            </>
-          )}
-          {sub?.hiddenAt && sub.status !== 'removed' && (
-            <button onClick={() => act('Show this photo again and dismiss the reports that hid it?', () => api.post(`/admin/submissions/${sub.id}/unhide`))}>
-              Show again
-            </button>
-          )}
-          {sub && sub.status !== 'removed' && (
-            <button
-              className="danger"
-              onClick={() =>
-                act('Remove this photo? Its points leave the leaderboard and the file is deleted.', () =>
-                  api.post(`/admin/submissions/${sub.id}/remove`),
-                )
-              }
-            >
-              Remove photo
-            </button>
-          )}
-          {user?.avatarUrl && (
-            <button
-              className="danger"
-              onClick={() => act(`Remove ${name}'s profile picture? The file is deleted.`, () => api.post(`/admin/users/${user.id}/remove-avatar`))}
-            >
-              Remove picture
-            </button>
-          )}
-          {user &&
-            (user.bannedAt ? (
-              <button onClick={() => act(`Unban ${name}?`, () => api.post(`/admin/users/${user.id}/unban`))}>Unban</button>
-            ) : (
-              <button
-                className="danger"
-                onClick={() =>
-                  act(`Ban ${name}? They're signed out and hidden everywhere, and every report about them is closed.`, () =>
-                    api.post(`/admin/users/${user.id}/ban`),
-                  )
-                }
-              >
-                Ban user
-              </button>
-            ))}
-          {open && !disputed && (
-            <>
-              <button onClick={() => void close('dismissed')}>Dismiss</button>
-              <button onClick={() => void close('actioned')}>Mark handled</button>
+              {' '}
+              · {plural(p.finds, 'find')} · joined {new Date(p.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
             </>
           )}
         </div>
       </div>
-    </article>
+      <Link to={`/players/${target.id}`} className="player-context-link">
+        Open player →
+      </Link>
+    </div>
   );
 }

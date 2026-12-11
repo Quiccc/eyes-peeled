@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError } from './api';
 
@@ -52,3 +52,30 @@ export const addMonths = (month: string, n: number) => {
 
 export const formatDay = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/**
+ * Calls `refresh` every `everyMs` while the tab is visible, and when you come back to the tab, so a page
+ * left open shows new data. Runs at most once every few seconds (coming back fires both focus and visibility).
+ */
+export function useAutoRefresh(refresh: () => void, everyMs = 60_000) {
+  const latest = useRef(refresh);
+  useEffect(() => {
+    latest.current = refresh;
+  }, [refresh]);
+  useEffect(() => {
+    let last = Date.now();
+    const run = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 3_000) return;
+      last = Date.now();
+      latest.current();
+    };
+    const timer = window.setInterval(run, everyMs);
+    document.addEventListener('visibilitychange', run);
+    window.addEventListener('focus', run);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', run);
+      window.removeEventListener('focus', run);
+    };
+  }, [everyMs]);
+}

@@ -9,7 +9,7 @@ import { createApp } from '../src/app';
 
 import type { Daily, FriendsList } from '@shared/types';
 
-import type { AdminWord, WordDayStats } from '../src/dto/admin';
+import type { AdminSummary, AdminWord, WordDayStats } from '../src/dto/admin';
 import { jpeg, startTestServer, type TestServer } from './helpers';
 
 const ADMIN = { Authorization: 'Bearer test-admin-token' };
@@ -55,6 +55,25 @@ describe('admin rate limit', () => {
     for (let i = 0; i < 15; i++) {
       expect((await admin.get('/admin/check').set(ADMIN)).status).toBe(204);
     }
+  });
+
+  it("doesn't lock out a signed-in admin who opens missing records", async () => {
+    await start();
+    const app = request(createApp(t.ctx));
+    for (let i = 0; i < 15; i++) {
+      const missing = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+      expect((await app.get(`/admin/players/${missing}`).set(ADMIN)).status).toBe(404);
+    }
+    expect((await app.get('/admin/check').set(ADMIN)).status).toBe(204);
+  });
+
+  it('still counts failed sign-ins', async () => {
+    await start();
+    const app = request(createApp(t.ctx));
+    for (let i = 0; i < 10; i++) {
+      expect((await app.post('/admin/session').send({ token: `wrong-${i}` })).status).toBe(404);
+    }
+    expect((await app.post('/admin/session').send({ token: 'wrong' })).status).toBe(429);
   });
 });
 
@@ -200,5 +219,47 @@ describe('word translations', () => {
     expect(res.body).toEqual({ translated: 1, failed: ['broken'] });
     // Hand edits win over Claude's suggestions.
     expect((await words()).find((w) => w.id === lamp.id)!.translations).toEqual({ es: 'lámpara', de: 'lamp-de' });
+  });
+});
+
+describe('dashboard summary', () => {
+  it('counts open reports, bugs, players and the last week', async () => {
+    await start();
+    expect((await t.http().get('/admin/summary')).status).toBe(404);
+
+    const a = await t.signIn('alex');
+    const b = await t.signIn('bob');
+    const c = await t.signIn('cara');
+    const easy = ((await t.http().get('/daily').set(b.auth)).body as Daily).words[0]!;
+    const photo = await t.http().post(`/words/${easy.id}/submissions`).set(b.auth).attach('photo', jpeg(), 'p.jpg');
+    await t.http().post('/friends/requests').set(a.auth).send({ userId: b.id });
+    await t.http().post('/friends/requests').set(b.auth).send({ userId: a.id });
+    // Two reports about one photo are one group; a report about a player is another.
+    await t.http().post('/reports').set(a.auth).send({ submissionId: photo.body.id, reason: 'cheating' });
+    await t.http().post('/reports').set(c.auth).send({ userId: b.id, reason: 'offensive_name' });
+    await t.http().post('/bug-reports').set(a.auth).field('report', JSON.stringify({ description: 'Something broke here' }));
+    await t.http().post(`/admin/users/${c.id}/ban`).set(ADMIN);
+
+    const s = (await t.http().get('/admin/summary').set(ADMIN)).body as AdminSummary;
+    expect(s).toMatchObject({
+      openReports: 2,
+      openBugs: 1,
+      players: { total: 3, newLast7: 3, banned: 1, premium: 0 },
+      last7: { attempts: 1, finds: 1, passRate: 1, finders: 1 },
+    });
+    expect(s.oldestOpenReportAt).not.toBeNull();
+    expect(s.today.date).toBe('2026-11-14');
+    expect(s.today.words.easy).toBe(easy.word);
+  });
+
+  it('counts empty schedule slots in the next two weeks', async () => {
+    await start();
+    const before = ((await t.http().get('/admin/summary').set(ADMIN)).body as AdminSummary).emptySlots;
+    // Planning the rest of the month (and the next) fills every slot in the window.
+    await t.http().post('/admin/schedule').set(ADMIN).send({ month: '2026-11' });
+    await t.http().post('/admin/schedule').set(ADMIN).send({ month: '2026-12' });
+    const after = ((await t.http().get('/admin/summary').set(ADMIN)).body as AdminSummary).emptySlots;
+    expect(after).toBe(0);
+    expect(before).toBeGreaterThanOrEqual(after);
   });
 });

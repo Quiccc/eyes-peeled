@@ -5,9 +5,12 @@ with the server's `ADMIN_TOKEN`.
 
 | Page | What it does |
 |---|---|
+| **Dashboard** | The start page: open reports (and how old the oldest is), open bugs, empty word slots in the next 14 days, today's words, the last 7 days and player counts. |
 | **Schedule** | A month at a time: fill empty days, change any future day's word. Today and past days are locked. |
 | **Words** | Add any object as a word, retire words (enabled off), set a per-word pass threshold. |
 | **Moderation** | Reports with the photo: resolve, remove the photo, ban or unban the user. |
+| **Bugs** | Bugs players reported from the app, with screenshot and device details: close or reopen. |
+| **Players** | Search players by username, name or id; see a player's finds, points, reports and recent photos; ban or unban, reset the username, remove the picture or a photo. |
 | **Stats** | Per day and word: attempts, finds, pass rate, finders. Low pass rates point to unfair words. |
 
 ## Run it

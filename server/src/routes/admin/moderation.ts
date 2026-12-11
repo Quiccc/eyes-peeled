@@ -2,8 +2,8 @@ import { type RequestHandler, Router } from 'express';
 import { z } from 'zod';
 
 import type { Ctx } from '../../context';
-import { bugReportStatuses, reportReasons, reportStatuses, reviewDecisions } from '../../domain/enums';
-import type { AdminBugReport, AdminReportGroup } from '../../dto/admin';
+import { bugReportStatuses, reportKinds, reportReasons, reportStatuses, reviewDecisions } from '../../domain/enums';
+import type { AdminBugReport, AdminReportCounts, AdminReportGroup } from '../../dto/admin';
 import { listBugReports, setBugReportStatus } from '../../services/bug-reports';
 import {
   banUser,
@@ -11,6 +11,7 @@ import {
   listReportGroups,
   removeAvatar,
   removeSubmission,
+  reportCounts,
   reviewSubmission,
   unbanUser,
   unhideSubmission,
@@ -31,15 +32,26 @@ export function moderationRoutes(ctx: Ctx, admin: RequestHandler) {
       .object({
         status: z.enum(reportStatuses).default('open'),
         reason: z.enum(reportReasons).optional(),
+        kind: z.enum(reportKinds).default('all'),
+        order: z.enum(['newest', 'oldest']).default('newest'),
         before: z.iso.datetime().optional(),
+        offset: z.coerce.number().int().min(0).max(100_000).default(0),
       })
       .parse(req.query);
     const groups = await listReportGroups(ctx, {
       status: q.status,
       reason: q.reason,
+      kind: q.kind,
+      order: q.order,
       before: q.before ? new Date(q.before) : undefined,
+      offset: q.offset,
     });
     res.json(groups satisfies AdminReportGroup[]);
+  });
+
+  r.get('/admin/reports/counts', admin, async (req, res) => {
+    const { status } = z.object({ status: z.enum(reportStatuses).default('open') }).parse(req.query);
+    res.json((await reportCounts(ctx, status)) satisfies AdminReportCounts);
   });
 
   r.post('/admin/report-groups/close', admin, async (req, res) => {

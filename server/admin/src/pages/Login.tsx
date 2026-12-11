@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 
 import { signIn } from '../api';
+import { Logo } from '../components/Logo';
 import { message } from '../hooks';
 
 export function Login({ onSignedIn, initialError }: { onSignedIn: () => void; initialError: string | null }) {
@@ -30,27 +31,35 @@ export function Login({ onSignedIn, initialError }: { onSignedIn: () => void; in
   }
 
   return (
-    <form className="login card" onSubmit={submit}>
-      <h1>Eyes Peeled Admin</h1>
-      <label>
-        Admin token
-        <input type="password" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
-      </label>
-      <label>
-        Authenticator code
-        <input
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={7}
-          placeholder="123456"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-        />
-      </label>
-      {error && <p className="error">{error}</p>}
-      <button className="primary" disabled={busy || !value.trim()}>
-        {busy ? 'Checking…' : 'Sign in'}
-      </button>
-    </form>
+    <div className="login-wrap">
+      <form className="login card" onSubmit={submit}>
+        <div className="login-brand">
+          <Logo size={52} />
+          <div>
+            <h1>Eyes Peeled</h1>
+            <span className="muted">Admin panel</span>
+          </div>
+        </div>
+        <label>
+          Admin token
+          <input type="password" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+        </label>
+        <label>
+          Authenticator code
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={7}
+            placeholder="123456"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button className="primary" disabled={busy || !value.trim()}>
+          {busy ? 'Checking…' : 'Sign in'}
+        </button>
+      </form>
+    </div>
   );
 }

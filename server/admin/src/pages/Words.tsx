@@ -1,6 +1,7 @@
 import { Fragment, useState, type FormEvent } from 'react';
 
 import { api } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { formatDay, message, useLoad } from '../hooks';
 import {
   DIFFICULTIES,
@@ -60,23 +61,18 @@ export function Words() {
 
   return (
     <section>
-      <div className="toolbar">
-        <h2>Words</h2>
+      <PageHeader
+        title="Words"
+        sub="Any physical object works as a word: Claude judges the photos. Words are entered in English; players in other languages see the translation, or the English word when there is none. Retire a word instead of deleting it. A threshold overrides the default for that word only (higher = stricter)."
+      >
         <button disabled={translating || !incomplete} onClick={() => autoTranslate()}>
           {translating ? 'Translating…' : `Auto-translate missing (${incomplete})`}
         </button>
-      </div>
-      <p className="muted">
-        Retire a word instead of deleting it: it stays in history but is never scheduled again. A threshold overrides
-        the server's default for that word only (higher = stricter). Any physical object works as a word: Claude
-        judges the photos. Words are entered in English, which is what Claude looks for; players in other languages
-        see the translation (or the English word when there is none). New words are translated automatically when the
-        server has an API key. Check the drafts under Languages.
-      </p>
+      </PageHeader>
 
-      <form className="inline-form card" onSubmit={add}>
-        <input placeholder="New word, e.g. cup" value={label} onChange={(e) => setLabel(e.target.value)} />
-        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
+      <form className="card add-word" onSubmit={add}>
+        <input placeholder="New word, e.g. cup" value={label} onChange={(e) => setLabel(e.target.value)} aria-label="New word" />
+        <select value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)} aria-label="Level">
           {DIFFICULTIES.map((d) => (
             <option key={d} value={d}>
               {LEVEL[d]} ({d})
@@ -92,7 +88,7 @@ export function Words() {
       {notice && <p className="notice">{notice}</p>}
 
       {words.data && (
-        <div className="table-wrap">
+        <div className="card table-wrap">
           <table>
             <thead>
               <tr>
@@ -109,8 +105,12 @@ export function Words() {
               {words.data.map((w) => (
                 <Fragment key={w.id}>
                   <tr className={w.enabled ? '' : 'past'}>
-                    <td>{w.label}</td>
-                    <td>{LEVEL[w.difficulty]}</td>
+                    <td>
+                      <strong>{w.label}</strong>
+                    </td>
+                    <td>
+                      <span className={`pill ${w.difficulty}`}>{LEVEL[w.difficulty]}</span>
+                    </td>
                     <td>
                       <input
                         type="checkbox"
@@ -134,7 +134,7 @@ export function Words() {
                     <td className="nowrap">{w.nextUse ? formatDay(w.nextUse) : <span className="muted">–</span>}</td>
                   </tr>
                   {open === w.id && (
-                    <tr>
+                    <tr className="expanded">
                       <td colSpan={7}>
                         <TranslationsEditor
                           key={JSON.stringify(w.translations)}

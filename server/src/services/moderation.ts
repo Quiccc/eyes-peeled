@@ -1,12 +1,12 @@
-import { and, count, countDistinct, desc, eq, gte, inArray, isNull, lt, max, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, countDistinct, desc, eq, gte, inArray, isNotNull, isNull, lt, max, min, ne, or, sql, type SQL } from 'drizzle-orm';
 
 import type { MyReports } from '@shared/types';
 
 import { revokeRefreshTokens } from '../auth/tokens';
 import type { Ctx } from '../context';
 import { dailyWords, reports, submissionReactions, submissions, users, words, type UserRow } from '../db/schema';
-import type { ReportReason, ReportStatus, ReviewDecision } from '../domain/enums';
-import type { AdminReportGroup } from '../dto/admin';
+import type { ReportKind, ReportReason, ReportStatus, ReviewDecision } from '../domain/enums';
+import type { AdminReportCounts, AdminReportGroup } from '../dto/admin';
 import { HttpError, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
 import { isForeignKeyViolation, isUniqueViolation } from '../lib/sql';
@@ -138,22 +138,37 @@ async function maybeHide(ctx: Ctx, submissionId: string): Promise<void> {
 
 // ---- the admin queue ------------------------------------------------------------
 
-/** Open, dismissed or actioned reports, grouped by photo (or by player), most recently reported first. */
+/** Which reports make a group show up under a Moderation tab. */
+function kindFilter(kind: ReportKind): SQL | undefined {
+  if (kind === 'disputed') return eq(reports.reason, 'wrong_result');
+  if (kind === 'photo') return and(isNotNull(reports.submissionId), ne(reports.reason, 'wrong_result'));
+  if (kind === 'player') return isNull(reports.submissionId);
+  return undefined;
+}
+
+/**
+ * Open, dismissed or actioned reports, grouped by photo (or by player), 50 at a time. `newest`: most
+ * recently reported first, paged with `before` (the last group's lastAt). `oldest`: the longest-waiting
+ * first, paged with `offset`.
+ */
 export async function listReportGroups(
   ctx: Ctx,
-  opts: { status: ReportStatus; reason?: ReportReason; before?: Date },
+  opts: { status: ReportStatus; reason?: ReportReason; kind?: ReportKind; order?: 'newest' | 'oldest'; before?: Date; offset?: number },
 ): Promise<AdminReportGroup[]> {
   // A report about a photo belongs to the photo's group; one about a player (no photo) to the player's.
   const playerId = sql<string | null>`case when ${reports.submissionId} is null then ${reports.userId} end`;
   const lastAt = max(reports.createdAt);
+  const firstAt = min(reports.createdAt);
+  const oldest = opts.order === 'oldest';
   const keys = await ctx.db
     .select({ submissionId: reports.submissionId, userId: playerId, lastAt })
     .from(reports)
-    .where(and(eq(reports.status, opts.status), opts.reason ? eq(reports.reason, opts.reason) : undefined))
+    .where(and(eq(reports.status, opts.status), opts.reason ? eq(reports.reason, opts.reason) : undefined, kindFilter(opts.kind ?? 'all')))
     .groupBy(reports.submissionId, playerId)
-    .having(opts.before ? lt(lastAt, opts.before) : undefined)
-    .orderBy(desc(lastAt))
-    .limit(GROUPS_PAGE);
+    .having(!oldest && opts.before ? lt(lastAt, opts.before) : undefined)
+    .orderBy(...(oldest ? [asc(firstAt), asc(reports.submissionId), asc(playerId)] : [desc(lastAt)]))
+    .limit(GROUPS_PAGE)
+    .offset(oldest ? (opts.offset ?? 0) : 0);
   if (!keys.length) return [];
 
   const subIds = keys.flatMap((k) => (k.submissionId ? [k.submissionId] : []));
@@ -409,4 +424,23 @@ export async function reviewSubmission(ctx: Ctx, id: string, decision: ReviewDec
   const owners = closed.flatMap((r) => (r.reporterId ? [r.reporterId] : []));
   const kind = decision === 'accept' ? 'review_accepted' : decision === 'reject' ? 'review_rejected' : 'review_kept';
   notifyLater(ctx, owners, { kind, key: `review:${id}`, url: '/' });
+}
+
+/** How many report groups with this status each Moderation tab holds. */
+export async function reportCounts(ctx: Ctx, status: ReportStatus): Promise<AdminReportCounts> {
+  const group = sql`coalesce(${reports.submissionId}::text, 'u:' || ${reports.userId}::text, 'deleted')`;
+  const counted = (filter?: SQL) =>
+    filter
+      ? sql<number>`(count(distinct ${group}) filter (where ${filter}))::int`.mapWith(Number)
+      : sql<number>`count(distinct ${group})::int`.mapWith(Number);
+  const [row] = await ctx.db
+    .select({
+      all: counted(),
+      disputed: counted(kindFilter('disputed')),
+      photo: counted(kindFilter('photo')),
+      player: counted(kindFilter('player')),
+    })
+    .from(reports)
+    .where(eq(reports.status, status));
+  return { all: row?.all ?? 0, disputed: row?.disputed ?? 0, photo: row?.photo ?? 0, player: row?.player ?? 0 };
 }

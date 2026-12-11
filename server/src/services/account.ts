@@ -104,6 +104,22 @@ export async function clearAvatar(ctx: Ctx, userId: string): Promise<UserRow> {
 }
 
 /**
+ * Admin: take away an unacceptable username. The app sends a player without a username to pick a new
+ * one, with no rename cooldown. Nobody can claim the old name for the hold period: not even its owner.
+ */
+export async function resetUsername(ctx: Ctx, userId: string): Promise<void> {
+  const now = ctx.clock.now();
+  await ctx.db.transaction(async (tx) => {
+    const [old] = await tx.select({ username: users.username }).from(users).where(eq(users.id, userId)).for('update');
+    if (!old) throw notFound('User not found.');
+    if (!old.username) return;
+    await tx.update(users).set({ username: null, usernameChangedAt: null }).where(eq(users.id, userId));
+    await holdUsername(tx, old.username, null, now);
+  });
+  invalidateStandings(ctx);
+}
+
+/**
  * Delete the account and everything it owns. Required by the App Store. Apple accounts also get
  * their Sign in with Apple token revoked, from the fresh authorization code the app sends.
  */

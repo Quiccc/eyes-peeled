@@ -3,9 +3,10 @@ import { z } from 'zod';
 
 import type { Ctx } from '../../context';
 import { difficulties } from '../../domain/enums';
-import type { AdminWord, MonthSchedule, TranslateResult, WordDayStats } from '../../dto/admin';
+import type { AdminSummary, AdminWord, MonthSchedule, TranslateResult, WordDayStats } from '../../dto/admin';
 import { zIsoDate, zMonth } from '../../lib/validation';
 import { wordStats } from '../../services/admin-stats';
+import { adminSummary } from '../../services/admin-summary';
 import { fillMonth, getSchedule, setDay } from '../../services/schedule';
 import { addWord, listWords, translateWords, updateWord } from '../../services/words';
 
@@ -19,6 +20,11 @@ export function panelRoutes(ctx: Ctx, admin: RequestHandler) {
   /** Token check for the panel's login screen. */
   r.get('/admin/check', admin, (_req, res) => {
     res.status(204).end();
+  });
+
+  /** The dashboard: what needs attention, today's words, the last week. */
+  r.get('/admin/summary', admin, async (_req, res) => {
+    res.json((await adminSummary(ctx)) satisfies AdminSummary);
   });
 
   r.get('/admin/schedule', admin, async (req, res) => {

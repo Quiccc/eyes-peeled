@@ -8,8 +8,13 @@ import type { AdminReportItem } from '@server/dto/admin';
 export type { Difficulty };
 export type {
   AdminBugReport as BugReport,
+  AdminPlayerDetail as PlayerDetail,
+  AdminPlayerRow as PlayerRow,
+  AdminPlayerSubmission as PlayerSubmission,
+  AdminReportCounts as ReportCounts,
   AdminReportGroup as ReportGroup,
   AdminReportItem as ReportItem,
+  AdminSummary as Summary,
   AdminWord,
   MonthSchedule,
   TranslateResult,

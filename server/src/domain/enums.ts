@@ -43,6 +43,10 @@ export type ReportReason = (typeof reportReasons)[number];
 export const reportStatuses = ['open', 'dismissed', 'actioned'] as const;
 export type ReportStatus = (typeof reportStatuses)[number];
 
+/** The Moderation page's tabs: disputed results, photo reports, and reports about a player's name or picture. */
+export const reportKinds = ['all', 'disputed', 'photo', 'player'] as const;
+export type ReportKind = (typeof reportKinds)[number];
+
 /** A bug report is open until an admin has read it and closes it. */
 export const bugReportStatuses = ['open', 'closed'] as const;
 export type BugReportStatus = (typeof bugReportStatuses)[number];
@@ -54,3 +58,7 @@ export type ReviewDecision = (typeof reviewDecisions)[number];
 /** Sort comparator: easy → expert. */
 export const byDifficulty = (a: { difficulty: Difficulty }, b: { difficulty: Difficulty }) =>
   difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty);
+
+/** The admin panel's player list filters. */
+export const playerFilters = ['all', 'banned', 'premium', 'reported'] as const;
+export type PlayerFilter = (typeof playerFilters)[number];

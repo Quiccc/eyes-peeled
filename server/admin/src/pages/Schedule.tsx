@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { api } from '../api';
+import { PageHeader } from '../components/PageHeader';
 import { addMonths, formatDay, message, useLoad, gameToday } from '../hooks';
 import { DIFFICULTIES, LEVEL, type AdminWord, type Difficulty, type MonthSchedule } from '../types';
 
@@ -53,79 +54,74 @@ export function Schedule() {
 
   return (
     <section>
-      <div className="toolbar">
-        <h2>Schedule</h2>
+      <PageHeader
+        title="Schedule"
+        sub="Days roll over at 12:00 UTC. Today and past days are locked. Filling never changes a planned day; it picks enabled words, spreading repeats as far apart as possible."
+      >
         <div className="month-picker">
-          <button onClick={() => setMonth(addMonths(month, -1))} aria-label="Previous month">
+          <button className="icon" onClick={() => setMonth(addMonths(month, -1))} aria-label="Previous month">
             ‹
           </button>
-          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
-          <button onClick={() => setMonth(addMonths(month, 1))} aria-label="Next month">
+          <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} aria-label="Month" />
+          <button className="icon" onClick={() => setMonth(addMonths(month, 1))} aria-label="Next month">
             ›
           </button>
         </div>
         <button className="primary" disabled={busy || !data || empty === 0} onClick={fill}>
           Fill {empty || ''} empty slot{empty === 1 ? '' : 's'}
         </button>
-      </div>
-      <p className="muted">
-        Days roll over at 12:00 UTC. Today and past days are locked. Filling never changes a planned day; it only
-        picks enabled words the model knows, spreading repeats as far apart as possible.
-      </p>
+      </PageHeader>
       {notice && <p className="notice">{notice}</p>}
       {(error || schedule.error) && <p className="error">{error ?? schedule.error}</p>}
 
       {data && (
-        <div className="table-wrap">
-          <table className="schedule">
-            <thead>
-              <tr>
-                <th>Day (starts 12:00 UTC)</th>
-                {DIFFICULTIES.map((d) => (
-                  <th key={d}>
-                    {LEVEL[d]} <span className="muted">({d})</span>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.days.map((day) => {
-                const locked = day.date <= data.today;
-                return (
-                  <tr key={day.date} className={day.date === data.today ? 'today' : locked ? 'past' : ''}>
-                    <td className="nowrap">
-                      {formatDay(day.date)}
-                      {day.date === data.today && <span className="badge">today</span>}
-                    </td>
-                    {DIFFICULTIES.map((d) => {
-                      const current = day.words[d];
-                      if (locked) return <td key={d}>{current?.label ?? <span className="muted">–</span>}</td>;
-                      const options = choices[d];
-                      const missing = current && !options.some((w) => w.id === current.wordId);
-                      return (
-                        <td key={d}>
+        <div className="day-grid">
+          {data.days.map((day) => {
+            const isToday = day.date === data.today;
+            const locked = day.date <= data.today;
+            const missing = DIFFICULTIES.filter((d) => !day.words[d]).length;
+            return (
+              <article key={day.date} className={`card day-card ${isToday ? 'today' : locked ? 'past' : ''}`}>
+                <header className="day-head">
+                  <strong>{formatDay(day.date)}</strong>
+                  {isToday && <span className="pill warn">today</span>}
+                  {!locked && missing > 0 && <span className="pill bad">{missing} empty</span>}
+                  {locked && !isToday && <span className="muted">locked</span>}
+                </header>
+                <div className="day-rows">
+                  {DIFFICULTIES.map((d) => {
+                    const current = day.words[d];
+                    const options = choices[d];
+                    const unknown = current && !options.some((w) => w.id === current.wordId);
+                    return (
+                      <div key={d} className="day-row">
+                        <span className={`pill ${d}`}>{LEVEL[d]}</span>
+                        {locked ? (
+                          <span className="day-word">{current?.label ?? <span className="muted">–</span>}</span>
+                        ) : (
                           <select
                             disabled={busy}
                             value={current?.wordId ?? ''}
                             className={current ? '' : 'empty'}
+                            aria-label={`${LEVEL[d]} word for ${day.date}`}
                             onChange={(e) => e.target.value && change(day.date, d, e.target.value)}
                           >
                             {!current && <option value="">– empty –</option>}
-                            {missing && <option value={current.wordId}>{current.label} (retired/unknown)</option>}
+                            {unknown && <option value={current.wordId}>{current.label} (retired/unknown)</option>}
                             {options.map((w) => (
                               <option key={w.id} value={w.id}>
                                 {w.label}
                               </option>
                             ))}
                           </select>
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
