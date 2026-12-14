@@ -323,6 +323,9 @@
   "share": {
     "share": "शेयर करें",
     "shareYourFind": "अपनी खोज शेयर करें",
+    "format": "इमेज का आकार",
+    "post": "पोस्ट",
+    "story": "स्टोरी",
     "nthHunter": "आज इसे खोजने वाला {{rank}} खोजी",
     "foundToday": "आज मिला",
     "unavailableTitle": "शेयर करना उपलब्ध नहीं",

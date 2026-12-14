@@ -8,12 +8,21 @@ import { captureRef, releaseCapture } from 'react-native-view-shot';
 import { Button } from '@/components/button';
 import { dialog } from '@/components/dialog';
 import { ShareIcon } from '@/components/hunt-icons';
+import { SegmentedControl } from '@/components/segmented-control';
 import { ThemedText } from '@/components/themed-text';
 import { Edge, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFormat } from '@/lib/format';
 
-import { SHARE_CAPTURE_WIDTH, SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, ShareCard } from './share-card';
+import {
+  SHARE_CAPTURE_WIDTH,
+  SHARE_CARD_HEIGHT,
+  SHARE_CARD_WIDTH,
+  SHARE_STORY_HEIGHT,
+  SHARE_STORY_WIDTH,
+  ShareCard,
+  ShareStory,
+} from './share-card';
 import type { ShareFind } from './types';
 
 type Props = {
@@ -28,17 +37,25 @@ function ShareFindSheet({ find, onClose }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
+  const [format, setFormat] = useState<ShareFormat>('post');
   // Shrink the preview to fit narrow or short windows (small phones, landscape, split-screen), so the buttons
-  // under it stay on screen. The capture is unaffected (it renders the card at its own size).
-  const widthFit = (screenWidth - Spacing.three * 4 - SHEET_BORDER * 2) / SHARE_CARD_WIDTH;
-  const heightFit =
-    (screenHeight - insets.top - insets.bottom - Spacing.three * 2 - sheetChrome(fontScale)) / SHARE_CARD_HEIGHT;
-  const scale = Math.max(MIN_PREVIEW_SCALE, Math.min(1, widthFit, heightFit));
-  const sheetWidth = SHARE_CARD_WIDTH * scale + Spacing.three * 2 + SHEET_BORDER * 2;
+  // under it stay on screen. The capture is unaffected (it renders the image at its own size).
+  const availWidth = screenWidth - Spacing.three * 4 - SHEET_BORDER * 2;
+  const availHeight = screenHeight - insets.top - insets.bottom - Spacing.three * 2 - sheetChrome(fontScale);
+  const scaleOf = (f: ShareFormat) =>
+    Math.max(MIN_PREVIEW_SCALE, Math.min(1, availWidth / SIZES[f].width, availHeight / SIZES[f].height));
+  const size = SIZES[format];
+  const scale = scaleOf(format);
+  // As wide as the wider of the two previews, so switching formats doesn't resize the sheet sideways.
+  const previewWidth = Math.max(...FORMATS.map((f) => SIZES[f].width * scaleOf(f)));
+  const sheetWidth = previewWidth + Spacing.three * 2 + SHEET_BORDER * 2;
   const cardRef = useRef<ComponentRef<typeof View>>(null);
-  const [loadedUri, setLoadedUri] = useState<string | null>(null);
+  // Each format mounts its own photo, so wait for the one on screen before capturing it.
+  const [loaded, setLoaded] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
-  const ready = !!find && loadedUri === find.imageUri;
+  const loadKey = find ? `${format}:${find.imageUri}` : null;
+  const ready = !!find && loaded === loadKey;
+  const ShareImage = format === 'post' ? ShareCard : ShareStory;
 
   const share = async () => {
     if (!cardRef.current || !ready) return;
@@ -90,9 +107,15 @@ function ShareFindSheet({ find, onClose }: Props) {
             <ThemedText type="subtitle" accessibilityRole="header" style={styles.title}>
               {t('share.shareYourFind')}
             </ThemedText>
-            <View style={{ width: SHARE_CARD_WIDTH * scale, height: SHARE_CARD_HEIGHT * scale }}>
+            <SegmentedControl
+              options={FORMATS.map((f) => ({ value: f, label: t(`share.${f}`) }))}
+              value={format}
+              onChange={setFormat}
+              accessibilityLabel={t('share.format')}
+            />
+            <View style={[styles.preview, { width: size.width * scale, height: size.height * scale }]}>
               <View style={{ transform: [{ scale }], transformOrigin: 'top left' }}>
-                <ShareCard ref={cardRef} find={find} onImageLoad={() => setLoadedUri(find.imageUri)} />
+                <ShareImage key={format} ref={cardRef} find={find} onImageLoad={() => setLoaded(`${format}:${find.imageUri}`)} />
               </View>
               {!ready && <ActivityIndicator style={StyleSheet.absoluteFill} color={theme.textSecondary} />}
             </View>
@@ -118,20 +141,32 @@ export function useShareFind() {
   };
 }
 
+/** Post: the 4:5 card (feeds). Story: 9:16 (Instagram / WhatsApp Stories). */
+type ShareFormat = 'post' | 'story';
+const FORMATS: readonly ShareFormat[] = ['post', 'story'];
+const SIZES: Record<ShareFormat, { width: number; height: number }> = {
+  post: { width: SHARE_CARD_WIDTH, height: SHARE_CARD_HEIGHT },
+  story: { width: SHARE_STORY_WIDTH, height: SHARE_STORY_HEIGHT },
+};
+
 const SHEET_BORDER = 2;
 const SHEET_GAP = 14;
+/** The Post / Story switch: SegmentedControl's 44px segments plus its 4px padding and 2px border. */
+const FORMAT_SWITCH_HEIGHT = 56;
 /** Below this the preview is too small to be worth showing; the sheet would rather overflow a tiny window. */
 const MIN_PREVIEW_SCALE = 0.4;
 
 /**
- * The sheet's height without the card: its padding and borders, the title (one subtitle line) and the two
- * buttons (52px faces plus edge, growing with the system text size), with the gaps between them.
+ * The sheet's height without the preview: its padding and borders, the title (one subtitle line), the format
+ * switch and the two buttons (52px faces plus edge, growing with the system text size), with the gaps between them.
  */
 function sheetChrome(fontScale: number) {
   const fs = Math.min(Math.max(fontScale, 1), 2);
   const title = Math.ceil(26 * fs);
   const button = Math.ceil(52 * Math.max(1, fs * 0.85)) + Edge.button;
-  return Spacing.three * 2 + SHEET_BORDER + Edge.card + SHEET_GAP * 2 + title + button * 2 + Spacing.two;
+  return (
+    Spacing.three * 2 + SHEET_BORDER + Edge.card + SHEET_GAP * 3 + title + FORMAT_SWITCH_HEIGHT + button * 2 + Spacing.two
+  );
 }
 
 const styles = StyleSheet.create({
@@ -153,6 +188,10 @@ const styles = StyleSheet.create({
   },
   title: {
     textAlign: 'center',
+  },
+  /** The Story preview is narrower than the sheet: keep it centred. */
+  preview: {
+    alignSelf: 'center',
   },
   actions: {
     gap: Spacing.two,

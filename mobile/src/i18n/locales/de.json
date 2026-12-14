@@ -319,6 +319,9 @@
   "share": {
     "share": "Teilen",
     "shareYourFind": "Teile deinen Fund",
+    "format": "Bildformat",
+    "post": "Beitrag",
+    "story": "Story",
     "nthHunter": "{{rank}} Jäger, der es heute fand",
     "foundToday": "Heute gefunden",
     "unavailableTitle": "Teilen nicht verfügbar",

@@ -322,6 +322,9 @@
   "share": {
     "share": "Share",
     "shareYourFind": "Share your find",
+    "format": "Image size",
+    "post": "Post",
+    "story": "Story",
     "nthHunter": "{{rank}} hunter to find it today",
     "foundToday": "Found it today",
     "unavailableTitle": "Sharing unavailable",

@@ -58,6 +58,8 @@ export function formatter(t: typeof globalT = globalT, locale: Locale = currentL
     friendsSinceLabel: (iso: string) => t('friends.friendsSince', { date: sinceMonth(iso) }),
     /** "09:42" (or "9:42 AM"), in the player's local time and clock style. */
     clockTime: (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+    /** "14 Dec" (or "Dec 14"), in the player's local date style. */
+    shortDate: (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
     errorMessage: (e: unknown) => (e instanceof Error ? e.message : t('errors.generic')),
   };
 }

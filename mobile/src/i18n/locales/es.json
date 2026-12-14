@@ -335,6 +335,9 @@
   "share": {
     "share": "Compartir",
     "shareYourFind": "Comparte tu hallazgo",
+    "format": "Tamaño de imagen",
+    "post": "Publicación",
+    "story": "Historia",
     "nthHunter": "{{rank}} cazador en encontrarla hoy",
     "foundToday": "Encontrada hoy",
     "unavailableTitle": "No se puede compartir",
