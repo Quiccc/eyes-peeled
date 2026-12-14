@@ -304,6 +304,9 @@
   "share": {
     "share": "Bagikan",
     "shareYourFind": "Bagikan temuanmu",
+    "format": "Ukuran gambar",
+    "post": "Postingan",
+    "story": "Story",
     "nthHunter": "Pemburu {{rank}} yang menemukannya hari ini",
     "foundToday": "Ditemukan hari ini",
     "unavailableTitle": "Berbagi tidak tersedia",

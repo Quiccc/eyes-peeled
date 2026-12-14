@@ -319,6 +319,9 @@
   "share": {
     "share": "Paylaş",
     "shareYourFind": "Bulgunu paylaş",
+    "format": "Görsel boyutu",
+    "post": "Gönderi",
+    "story": "Hikâye",
     "nthHunter": "Bugün bulan {{rank}} avcı",
     "foundToday": "Bugün bulundu",
     "unavailableTitle": "Paylaşım kullanılamıyor",
