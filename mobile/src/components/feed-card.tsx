@@ -322,8 +322,10 @@ const styles = StyleSheet.create({
     fontWeight: 900,
     letterSpacing: 0.5,
   },
+  /** Centred like the pill: FitText's box stretches by default, which would pin the word to the top of a row made taller by the two-line score. */
   wordFit: {
     flex: 1,
+    alignSelf: 'center',
   },
   stack: {
     flex: 1,
