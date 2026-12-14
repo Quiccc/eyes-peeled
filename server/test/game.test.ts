@@ -197,10 +197,10 @@ describe('submissions', () => {
     expect(res.body.code).toBe('rate_limited');
   });
 
-  it('refuses uploads with extra form fields', async () => {
+  it('refuses uploads with extra form fields (only `attestation` is allowed)', async () => {
     const a = await t.signIn('alex');
     const word = (await daily(a.auth)).words[0]!;
-    const res = await t.http().post(`/words/${word.id}/submissions`).set(a.auth).field('x', 'y').attach('photo', jpeg(), 'p.jpg');
+    const res = await t.http().post(`/words/${word.id}/submissions`).set(a.auth).field('x', 'y').field('attestation', '').attach('photo', jpeg(), 'p.jpg');
     expect(res.status).toBe(400);
   });
 

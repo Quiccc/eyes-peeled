@@ -30,7 +30,9 @@ type ReportReason =
   | 'other'
   | 'wrong_result'
   | 'offensive_name'
-  | 'offensive_picture';
+  | 'offensive_picture'
+  /** Filed by the server about a find that passed but looks suspicious (no reporter). */
+  | 'auto_flag';
 type ReportStatus = 'open' | 'dismissed' | 'actioned';
 
 /** One report inside a group. `note` is what the reporter wrote: show it as plain text only. */
@@ -58,6 +60,10 @@ export type AdminReportGroup = {
     userId: string;
     status: string;
     confidence: number | null;
+    /** What the photo looks like by Claude's judgement: live, screen, print, internet_or_stock, edited, unsure. */
+    source: string | null;
+    /** Whether the upload proved it came from the real app: verified, verified_weak, missing, failed (null: older or not checked). */
+    attestation: string | null;
     /** The word the photo was for (English label). */
     word: string | null;
     imageUrl: string | null;
@@ -76,7 +82,7 @@ export type AdminReportGroup = {
 };
 
 /** GET /admin/reports/counts: report groups of each kind (the Moderation tabs). A group can be in two kinds. */
-export type AdminReportCounts = { all: number; disputed: number; photo: number; player: number };
+export type AdminReportCounts = { all: number; disputed: number; photo: number; player: number; auto: number };
 
 /** GET /admin/bugs: one bug report. Text fields come from the app: show them as plain text only. */
 export type AdminBugReport = {

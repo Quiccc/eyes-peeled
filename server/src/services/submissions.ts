@@ -6,6 +6,7 @@ import type { Daily, DailyWord, Submission } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { submissions, type SubmissionRow, type UserRow } from '../db/schema';
+import { acceptedAttestations } from '../domain/enums';
 import { SUBMISSION_MESSAGES } from '../i18n/messages';
 import { HttpError, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
@@ -16,6 +17,7 @@ import { dayStart, nextDayStart, gameDate } from '../lib/time';
 import { wordName } from '../lib/words';
 import { dailyWordById, wordsForDate } from './daily-words';
 import { MAX_POINTS } from './scoring';
+import { checkUpload, parseUploadAttestation, requestHashFor } from './attestation';
 import { decide } from './verification';
 
 const MAX_ATTEMPTS_PER_WORD = 10;
@@ -86,7 +88,13 @@ export async function getDaily(ctx: Ctx, user: UserRow): Promise<Daily> {
 
 // ---- POST /words/:wordId/submissions -----------------------------------------
 
-export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: string, upload: Buffer): Promise<Submission> {
+export async function createSubmission(
+  ctx: Ctx,
+  user: UserRow,
+  rawWordId: string,
+  upload: Buffer,
+  attestationField?: unknown,
+): Promise<Submission> {
   // The receipt time decides the score, so take it before any slow work.
   const receivedAt = ctx.clock.now();
   const dailyWordId = existingId(rawWordId, wordGone);
@@ -154,6 +162,21 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
     throw new HttpError(429, 'rate_limited', 'Lots of photos are being checked right now. Try again in a minute.');
   }
 
+  // Did this exact photo come from the real app on a real device? Checked on the bytes as uploaded
+  // (the app hashes what it sends), before any storage or Claude call.
+  const attestation =
+    ctx.env.ATTESTATION_MODE === 'off'
+      ? null
+      : await checkUpload(ctx, user, parseUploadAttestation(attestationField), requestHashFor(upload, dailyWordId));
+  if (ctx.env.ATTESTATION_MODE === 'enforce' && !(attestation && acceptedAttestations.includes(attestation))) {
+    logger.warn({ userId: user.id, attestation }, 'upload refused: attestation not verified');
+    throw new HttpError(
+      403,
+      'attestation_failed',
+      "We couldn't confirm this photo was taken in the Eyes Peeled app. Update the app and take the photo again.",
+    );
+  }
+
   // Only the re-encoded pixels are hashed, stored and checked: junk files are refused here, and
   // metadata never reaches the disk, Claude or other players.
   const photo = await ctx.images.normalize(upload, { maxSide: MAX_PHOTO_SIDE });
@@ -183,6 +206,7 @@ export async function createSubmission(ctx: Ctx, user: UserRow, rawWordId: strin
       messageCode: isDupe ? 'duplicate_photo' : null,
       imageKey,
       imageSha256: sha,
+      attestation,
       receivedAt,
       decidedAt: isDupe ? receivedAt : null,
     })

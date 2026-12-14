@@ -60,4 +60,5 @@ export const REPORT_REASONS: ReportReason[] = [
   'spam',
   'other',
   'wrong_result',
+  'auto_flag',
 ];

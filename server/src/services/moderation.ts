@@ -141,7 +141,10 @@ async function maybeHide(ctx: Ctx, submissionId: string): Promise<void> {
 /** Which reports make a group show up under a Moderation tab. */
 function kindFilter(kind: ReportKind): SQL | undefined {
   if (kind === 'disputed') return eq(reports.reason, 'wrong_result');
-  if (kind === 'photo') return and(isNotNull(reports.submissionId), ne(reports.reason, 'wrong_result'));
+  if (kind === 'photo') {
+    return and(isNotNull(reports.submissionId), ne(reports.reason, 'wrong_result'), ne(reports.reason, 'auto_flag'));
+  }
+  if (kind === 'auto') return eq(reports.reason, 'auto_flag');
   if (kind === 'player') return isNull(reports.submissionId);
   return undefined;
 }
@@ -245,6 +248,8 @@ export async function listReportGroups(
             userId: s.sub.userId,
             status: s.sub.status,
             confidence: s.sub.confidence,
+            source: s.sub.source,
+            attestation: s.sub.attestation,
             word: s.word,
             imageUrl: s.sub.imageKey ? ctx.storage.signedUrl(s.sub.imageKey) : null,
             hiddenAt: s.sub.hiddenAt?.toISOString() ?? null,
@@ -380,7 +385,8 @@ const conflict = (message: string) => new HttpError(409, 'conflict', message);
 /**
  * The admin's decision on a photo whose owner said the checker got it wrong: `accept` makes a rejected
  * photo a find (with the points it would have had), `reject` takes an accepted one out of the game, and
- * `keep` leaves the verdict. Closes the wrong-result reports and tells the owner.
+ * `keep` leaves the verdict. Closes the wrong-result reports and tells the owner. Also the decision on an
+ * automatic flag (a find that passed but looks suspicious): `reject` or `keep`; those have no reporter to tell.
  */
 export async function reviewSubmission(ctx: Ctx, id: string, decision: ReviewDecision): Promise<void> {
   const [sub] = await ctx.db.select().from(submissions).where(eq(submissions.id, id));
@@ -419,7 +425,7 @@ export async function reviewSubmission(ctx: Ctx, id: string, decision: ReviewDec
   const closed = await ctx.db
     .update(reports)
     .set({ status: decision === 'keep' ? 'dismissed' : 'actioned', review: decision, closedAt: ctx.clock.now() })
-    .where(and(eq(reports.submissionId, id), eq(reports.status, 'open'), eq(reports.reason, 'wrong_result')))
+    .where(and(eq(reports.submissionId, id), eq(reports.status, 'open'), inArray(reports.reason, ['wrong_result', 'auto_flag'])))
     .returning({ reporterId: reports.reporterId });
   const owners = closed.flatMap((r) => (r.reporterId ? [r.reporterId] : []));
   const kind = decision === 'accept' ? 'review_accepted' : decision === 'reject' ? 'review_rejected' : 'review_kept';
@@ -439,8 +445,9 @@ export async function reportCounts(ctx: Ctx, status: ReportStatus): Promise<Admi
       disputed: counted(kindFilter('disputed')),
       photo: counted(kindFilter('photo')),
       player: counted(kindFilter('player')),
+      auto: counted(kindFilter('auto')),
     })
     .from(reports)
     .where(eq(reports.status, status));
-  return { all: row?.all ?? 0, disputed: row?.disputed ?? 0, photo: row?.photo ?? 0, player: row?.player ?? 0 };
+  return { all: row?.all ?? 0, disputed: row?.disputed ?? 0, photo: row?.photo ?? 0, player: row?.player ?? 0, auto: row?.auto ?? 0 };
 }

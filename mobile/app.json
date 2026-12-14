@@ -26,6 +26,9 @@
       "bundleIdentifier": "com.eyespeeled.app",
       "associatedDomains": ["applinks:eyespeeled.app"],
       "usesAppleSignIn": true,
+      "entitlements": {
+        "com.apple.developer.devicecheck.appattest-environment": "production"
+      },
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
@@ -72,7 +75,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 13,
+      "versionCode": 14,
       "adaptiveIcon": {
         "backgroundColor": "#FF8A00",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

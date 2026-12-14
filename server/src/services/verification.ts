@@ -4,10 +4,11 @@ import type { Difficulty } from '@shared/types';
 
 import type { Ctx } from '../context';
 import { dailyWords, submissions } from '../db/schema';
-import type { SubmissionMessage } from '../domain/enums';
+import type { PhotoSource, SubmissionMessage } from '../domain/enums';
 import { SUBMISSION_MESSAGES, translate } from '../i18n/messages';
 import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
+import { flagFind, suspicions } from './auto-flags';
 import { creditCombo } from './combos';
 import { invalidateStandings } from './leaderboard';
 import { notifyAllFound, notifyPassed } from './passed';
@@ -26,13 +27,13 @@ export function verdictMessage(code: SubmissionMessage, word: { label: string })
 }
 
 /** Reject a still-pending submission with a message for the player. */
-async function markInvalid(ctx: Ctx, submissionId: string, word: { label: string }, confidence?: number | null) {
+async function markInvalid(ctx: Ctx, submissionId: string, word: { label: string }, verdict?: Verdict) {
   await ctx.db
     .update(submissions)
     .set({
       status: 'invalid',
       ...verdictMessage('not_spotted', word),
-      ...(confidence !== undefined && { confidence }),
+      ...(verdict && { confidence: verdict.confidence, source: verdict.source ?? null }),
       decidedAt: ctx.clock.now(),
     })
     .where(and(eq(submissions.id, submissionId), eq(submissions.status, 'pending')));
@@ -71,7 +72,7 @@ export async function markValid(
   sub: { id: string; userId: string; dailyWordId: string; receivedAt: Date },
   word: { date: string; difficulty: Difficulty },
   from: 'pending' | 'invalid',
-  extra: { confidence?: number | null } = {},
+  extra: { confidence?: number | null; source?: PhotoSource | null } = {},
 ): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
     // Lock the word so concurrent verdicts get distinct ranks.
@@ -85,6 +86,7 @@ export async function markValid(
       .set({
         status: 'valid',
         ...(extra.confidence !== undefined && { confidence: extra.confidence }),
+        ...(extra.source !== undefined && { source: extra.source }),
         points: pointsFor(word.difficulty, sub.receivedAt),
         rank: (before?.n ?? 0) + 1,
         message: null,
@@ -118,18 +120,31 @@ export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Pr
   }
 
   logger.info(
-    { submissionId, word: word.label, detected: verdict.detected, confidence: verdict.confidence, reason: verdict.reason },
+    {
+      submissionId,
+      word: word.label,
+      detected: verdict.detected,
+      confidence: verdict.confidence,
+      reason: verdict.reason,
+      source: verdict.source,
+      sourceReason: verdict.sourceReason,
+    },
     'verdict',
   );
 
-  if (!passes(verdict, word.minConfidence ?? ctx.env.VERIFY_MIN_CONFIDENCE)) {
-    await markInvalid(ctx, submissionId, word, verdict.confidence);
+  const threshold = word.minConfidence ?? ctx.env.VERIFY_MIN_CONFIDENCE;
+  if (!passes(verdict, threshold)) {
+    await markInvalid(ctx, submissionId, word, verdict);
     return;
   }
 
   try {
-    if (!(await markValid(ctx, sub, word, 'pending', { confidence: verdict.confidence }))) return;
+    if (!(await markValid(ctx, sub, word, 'pending', { confidence: verdict.confidence, source: verdict.source ?? null }))) return;
     invalidateStandings(ctx);
+    // A find that passed but looks suspicious goes to the admins; it keeps its points meanwhile.
+    await flagFind(ctx, submissionId, suspicions(verdict, threshold, sub.attestation)).catch((err: unknown) =>
+      logger.error({ err, submissionId }, 'auto flag failed'),
+    );
     // The find is saved; a failed push check must not undo or retry it.
     await notifyPassed(ctx, sub.userId, submissionId).catch((err: unknown) =>
       logger.error({ err, submissionId }, 'passed-you push failed'),

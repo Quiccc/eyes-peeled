@@ -15,6 +15,7 @@ import { logger } from './lib/logger';
 import { ADMIN_AUTHED } from './middleware/admin';
 import { requireAppVersion } from './middleware/app-version';
 import { adminRoutes } from './routes/admin';
+import { attestRoutes } from './routes/attest';
 import { authRoutes } from './routes/auth';
 import { fileRoutes } from './routes/files';
 import { gameRoutes } from './routes/game';
@@ -87,6 +88,8 @@ export function createApp(ctx: Ctx, opts: { rateLimit?: boolean; adminPanelDir?:
     app.use((req, res, next) => (req.path.startsWith('/files/') ? next() : general(req, res, next)));
     // Sign-in and token refresh are cheap to hammer and expensive to serve (provider token checks).
     app.use('/auth', limiter(20));
+    // Key registration runs once per install; a loop asking for challenges is a bug or abuse.
+    app.use('/attest', limiter(10));
     // A wrong admin token gets a 404; only those count, so guessing is slow and real use isn't. A signed-in
     // admin's 404 (a deleted player, say) isn't a guess.
     app.use(
@@ -107,6 +110,7 @@ export function createApp(ctx: Ctx, opts: { rateLimit?: boolean; adminPanelDir?:
   app.use(authRoutes(ctx));
   app.use(meRoutes(ctx));
   app.use(gameRoutes(ctx));
+  app.use(attestRoutes(ctx));
   app.use(socialRoutes(ctx));
   app.use(webhookRoutes(ctx));
   app.use(adminRoutes(ctx));

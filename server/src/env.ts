@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { attestationModes } from './domain/enums';
 import { isTotpSecret } from './lib/totp';
 
 const optional = z
@@ -62,6 +63,17 @@ const schema = z.object({
     .transform((v) => v === 'true'),
   MIN_APP_VERSION: optional,
   /**
+   * Photo uploads must prove they come from the real app on a real device (services/attestation.ts):
+   * `off` doesn't check, `log` records the result on the submission (and flags finds whose proof failed),
+   * `enforce` refuses uploads that aren't verified.
+   */
+  ATTESTATION_MODE: z.enum(attestationModes).default('log'),
+  /** Google service-account key (the JSON file, base64) for decoding Play Integrity tokens. */
+  PLAY_INTEGRITY_SA_JSON: optional,
+  ANDROID_PACKAGE: z.string().default('com.eyespeeled.app'),
+  /** "<Team ID>.<bundle id>": App Attest keys are bound to it. */
+  IOS_APP_ID: z.string().default('PYZMZT25RA.com.eyespeeled.app'),
+  /**
    * Report alert emails (new reports, and reports close to Apple's 24-hour deadline). All three or none:
    * SMTP_URL like smtps://user:app-password@smtp.gmail.com:465, MAIL_FROM the sender address,
    * REPORT_ALERT_TO one or more comma-separated recipients. Without them no alerts are sent.
@@ -94,6 +106,9 @@ function productionProblems(env: z.infer<typeof schema>): string[] {
   if (!env.ANTHROPIC_API_KEY) problems.push('ANTHROPIC_API_KEY: required (without it photos are judged at random)');
   if (!env.REVENUECAT_SECRET_KEY) problems.push('REVENUECAT_SECRET_KEY: required (Premium restores fail without it)');
   if (!env.REVENUECAT_WEBHOOK_AUTH) problems.push('REVENUECAT_WEBHOOK_AUTH: required');
+  if (env.ATTESTATION_MODE === 'enforce' && !env.PLAY_INTEGRITY_SA_JSON) {
+    problems.push('PLAY_INTEGRITY_SA_JSON: required with ATTESTATION_MODE=enforce (no Android upload could pass)');
+  }
   const secrets = ['JWT_SECRET', 'FILE_URL_SECRET', 'ANTHROPIC_API_KEY', 'ADMIN_TOKEN', 'REVENUECAT_WEBHOOK_AUTH'] as const;
   for (const key of secrets) {
     if (env[key]?.includes(PLACEHOLDER)) problems.push(`${key}: still the placeholder from .env.example`);

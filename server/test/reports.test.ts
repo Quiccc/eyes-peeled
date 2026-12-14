@@ -414,11 +414,11 @@ describe('the queue tabs', () => {
     expect((await t.http().get('/admin/reports?kind=nope').set(ADMIN)).status).toBe(400);
 
     const counts = (await t.http().get('/admin/reports/counts').set(ADMIN)).body as AdminReportCounts;
-    expect(counts).toEqual({ all: 3, disputed: 1, photo: 1, player: 1 });
+    expect(counts).toEqual({ all: 3, disputed: 1, photo: 1, player: 1, auto: 0 });
     expect((await t.http().get('/admin/reports/counts')).status).toBe(404);
 
     await t.http().post('/admin/report-groups/close').set(ADMIN).send({ userId: bob.id, outcome: 'dismissed' });
-    expect((await t.http().get('/admin/reports/counts').set(ADMIN)).body).toEqual({ all: 2, disputed: 1, photo: 1, player: 0 });
+    expect((await t.http().get('/admin/reports/counts').set(ADMIN)).body).toEqual({ all: 2, disputed: 1, photo: 1, player: 0, auto: 0 });
     expect((await t.http().get('/admin/reports/counts?status=dismissed').set(ADMIN)).body).toMatchObject({ all: 1, player: 1 });
   });
 });

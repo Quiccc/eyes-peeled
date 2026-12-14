@@ -1,6 +1,7 @@
 import { lt, sql } from 'drizzle-orm';
 
 import { pruneRefreshTokens, pruneUsedNonces } from '../auth/tokens';
+import { pruneAttestChallenges } from './attestation';
 import { pruneAdminSessions } from '../middleware/admin';
 import type { Ctx } from '../context';
 import { jobRuns } from '../db/schema';
@@ -234,6 +235,7 @@ export async function runPushJobs(ctx: Ctx): Promise<void> {
     await prunePushLog(ctx);
     await pruneRefreshTokens(ctx);
     await pruneUsedNonces(ctx);
+    await pruneAttestChallenges(ctx);
     await pruneAdminSessions(ctx);
   } finally {
     running = false;

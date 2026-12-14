@@ -100,6 +100,12 @@ export const mockApi: Api = {
     return { ...state.notificationPrefs };
   },
 
+  // The mock never sends attestations (features/hunt/attestation.ts skips them).
+  async attestChallenge() {
+    return { challenge: 'mock' };
+  },
+  async registerAttestKey() {},
+
   async syncPurchases() {
     await latency();
     // Mock: treat every sync as a successful Premium purchase / restore.

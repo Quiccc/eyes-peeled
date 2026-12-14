@@ -6,6 +6,7 @@ import { showInterstitial } from '@/ads/ads';
 import { ApiError } from '@/api/client';
 import { invalidateAfterVerdict } from '@/api/queries';
 import type { DailyWord, Submission } from '@/api/types';
+import { warmUpAttestation } from '@/features/hunt/attestation';
 import { preparePhoto } from '@/features/hunt/prepare-photo';
 import { submitAndWait, waitForVerdict } from '@/features/hunt/submit';
 import { t } from '@/i18n';
@@ -39,6 +40,9 @@ export function useHuntSession(word: DailyWord | undefined) {
     setPhase({ kind: 'result', previewUri, submission });
     invalidateAfterVerdict(queryClient, submission);
   };
+
+  // Android's integrity token provider takes a moment to prepare: start while the camera opens.
+  useEffect(() => warmUpAttestation(), []);
 
   // A photo from an earlier session is still being checked (the app was closed mid-analysis):
   // skip the camera and pick the wait back up.
