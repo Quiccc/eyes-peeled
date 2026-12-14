@@ -304,6 +304,9 @@
   "share": {
     "share": "分享",
     "shareYourFind": "分享你的发现",
+    "format": "图片尺寸",
+    "post": "帖子",
+    "story": "快拍",
     "nthHunter": "今天{{rank}}找到它的寻宝者",
     "foundToday": "今天找到",
     "unavailableTitle": "无法分享",

@@ -304,6 +304,9 @@
   "share": {
     "share": "공유",
     "shareYourFind": "발견 공유하기",
+    "format": "이미지 크기",
+    "post": "게시물",
+    "story": "스토리",
     "nthHunter": "오늘 {{rank}}로 찾은 헌터",
     "foundToday": "오늘 발견",
     "unavailableTitle": "공유할 수 없음",

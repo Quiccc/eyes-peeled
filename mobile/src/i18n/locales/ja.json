@@ -304,6 +304,9 @@
   "share": {
     "share": "共有",
     "shareYourFind": "発見を共有",
+    "format": "画像サイズ",
+    "post": "投稿",
+    "story": "ストーリー",
     "nthHunter": "今日{{rank}}で見つけたハンター",
     "foundToday": "今日発見",
     "unavailableTitle": "共有できません",

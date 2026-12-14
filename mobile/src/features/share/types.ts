@@ -7,6 +7,8 @@ export type ShareFind = {
   difficulty: Difficulty;
   points: number;
   rank: number | null;
+  /** When the photo was taken in (ISO 8601): the card shows its date. */
+  foundAt: string;
 };
 
 /** Hunt result screen: the local preview photo is used, so sharing works instantly and offline. */
@@ -21,6 +23,7 @@ export function fromSubmission(
     difficulty: word.difficulty,
     points: submission.points,
     rank: submission.rank,
+    foundAt: submission.createdAt,
   };
 }
 
@@ -32,6 +35,7 @@ export function fromFeedItem(item: FeedItem): ShareFind {
     difficulty: item.difficulty,
     points: item.points,
     rank: item.rank,
+    foundAt: item.createdAt,
   };
 }
 
@@ -45,5 +49,6 @@ export function fromDailyWord(word: DailyWord): ShareFind | null {
     difficulty: word.difficulty,
     points: sub.points,
     rank: sub.rank,
+    foundAt: sub.createdAt,
   };
 }
