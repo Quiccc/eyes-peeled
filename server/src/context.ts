@@ -2,6 +2,7 @@ import type { Db } from './db/client';
 import type { Env } from './env';
 import type { Clock } from './lib/clock';
 import type { Mailer } from './lib/mailer';
+import type { PlayIntegrityDecoder } from './services/attestation';
 import type { ImageNormalizer } from './services/images';
 import type { PushSender } from './services/push-sender';
 import type { VerificationQueue } from './services/queue';
@@ -18,6 +19,11 @@ export type Ctx = {
   /** Re-encodes uploads (photos, avatars) before anything else sees them; tests pass them through. */
   images: ImageNormalizer;
   verifier: Verifier;
+  /**
+   * Upload attestation (services/attestation.ts). `playIntegrity` is null without PLAY_INTEGRITY_SA_JSON;
+   * `appleRootPem` is Apple's App Attest root (tests pass their own).
+   */
+  attestation: { playIntegrity: PlayIntegrityDecoder | null; appleRootPem: string };
   queue: VerificationQueue;
   /** Expo's push service; tests record what would be sent. */
   push: PushSender;

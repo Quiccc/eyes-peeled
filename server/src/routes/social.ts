@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import type { Ctx } from '../context';
-import { reactionKinds, reportReasons } from '../domain/enums';
+import { playerReportReasons, reactionKinds } from '../domain/enums';
 import { badRequest } from '../lib/errors';
 import { zNote } from '../lib/validation';
 import { me, requireAuth } from '../middleware/auth';
@@ -86,7 +86,7 @@ export function socialRoutes(ctx: Ctx) {
 
   r.post('/reports', auth, async (req, res) => {
     const body = z
-      .object({ submissionId: z.uuid().optional(), userId: z.uuid().optional(), reason: z.enum(reportReasons), note: zNote() })
+      .object({ submissionId: z.uuid().optional(), userId: z.uuid().optional(), reason: z.enum(playerReportReasons), note: zNote() })
       .parse(req.body);
     if (!body.submissionId && !body.userId) throw badRequest('Say what you are reporting.');
     if (body.reason === 'wrong_result' && !body.submissionId) throw badRequest('Say which photo got the wrong result.');

@@ -28,7 +28,7 @@ export const reactionKinds = ['fire', 'eyes', 'laugh', 'wow', 'clap'] as const s
  * `wrong_result`: a player says the photo checker got their own photo wrong.
  * `offensive_name` / `offensive_picture`: about a player's username or profile picture.
  */
-export const reportReasons = [
+export const playerReportReasons = [
   'inappropriate',
   'spam',
   'cheating',
@@ -37,6 +37,12 @@ export const reportReasons = [
   'offensive_name',
   'offensive_picture',
 ] as const;
+
+/**
+ * Every report reason. `auto_flag` is filed by the server itself (services/auto-flags.ts) about a find
+ * that passed but looks suspicious; its reporter is null, and players can't send it to POST /reports.
+ */
+export const reportReasons = [...playerReportReasons, 'auto_flag'] as const;
 export type ReportReason = (typeof reportReasons)[number];
 
 /** 'dismissed': looked at, nothing wrong. 'actioned': something was done (photo removed, ban, verdict changed...). */
@@ -44,7 +50,7 @@ export const reportStatuses = ['open', 'dismissed', 'actioned'] as const;
 export type ReportStatus = (typeof reportStatuses)[number];
 
 /** The Moderation page's tabs: disputed results, photo reports, and reports about a player's name or picture. */
-export const reportKinds = ['all', 'disputed', 'photo', 'player'] as const;
+export const reportKinds = ['all', 'disputed', 'photo', 'player', 'auto'] as const;
 export type ReportKind = (typeof reportKinds)[number];
 
 /** A bug report is open until an admin has read it and closes it. */
@@ -62,3 +68,23 @@ export const byDifficulty = (a: { difficulty: Difficulty }, b: { difficulty: Dif
 /** The admin panel's player list filters. */
 export const playerFilters = ['all', 'banned', 'premium', 'reported'] as const;
 export type PlayerFilter = (typeof playerFilters)[number];
+
+/** What a checked photo looks like, by Claude's judgement (services/claude-verifier.ts). Only `live` and `unsure` aren't suspicious. */
+export const photoSources = ['live', 'screen', 'print', 'internet_or_stock', 'edited', 'unsure'] as const;
+export type PhotoSource = (typeof photoSources)[number];
+
+/**
+ * Whether an upload proved it came from the real app on a real device (services/attestation.ts).
+ * 'verified_weak': accepted, but an Android device that only passed Google's basic device check (not the
+ * hardware-backed one, which rooted phones can fake), or one where an unknown app could capture or control
+ * the screen. Finds with it go to the admins. 'missing': no attestation sent (old builds, scripts).
+ * 'failed': sent but didn't verify.
+ */
+export const attestationResults = ['verified', 'verified_weak', 'missing', 'failed'] as const;
+export type AttestationResult = (typeof attestationResults)[number];
+
+/** Results an upload is accepted with under ATTESTATION_MODE=enforce. */
+export const acceptedAttestations: readonly AttestationResult[] = ['verified', 'verified_weak'];
+
+/** ATTESTATION_MODE: `log` records the result only; `enforce` refuses uploads that aren't verified. */
+export const attestationModes = ['off', 'log', 'enforce'] as const;

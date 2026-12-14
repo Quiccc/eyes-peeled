@@ -3,6 +3,8 @@ import { File } from 'expo-file-system';
 import { request } from './client';
 import { mockApi } from './mock';
 import type {
+  AttestChallenge,
+  AttestKeyRequest,
   AuthRequest,
   AuthResponse,
   BlockedUser,
@@ -54,8 +56,12 @@ export type Api = {
 
   // game
   getDaily(): Promise<Daily>;
-  submitPhoto(wordId: string, photo: PhotoFile): Promise<Submission>;
+  /** `attestation`: the JSON from features/hunt/attestation.ts, when the device made one. */
+  submitPhoto(wordId: string, photo: PhotoFile, attestation?: string | null): Promise<Submission>;
   getSubmission(id: string): Promise<Submission>;
+  /** iOS App Attest key registration: a one-time challenge, then Apple's attestation of the new key. */
+  attestChallenge(): Promise<AttestChallenge>;
+  registerAttestKey(req: AttestKeyRequest): Promise<void>;
 
   // leaderboard
   getLeaderboard(params: { scope: LeaderboardScope; cursor?: string | null }): Promise<Leaderboard>;
@@ -109,8 +115,9 @@ const httpApi: Api = {
   syncPurchases: () => request('/me/purchases/sync', { method: 'POST' }),
 
   getDaily: () => request('/daily'),
-  submitPhoto: (wordId, photo) => {
+  submitPhoto: (wordId, photo, attestation) => {
     const form = new FormData();
+    if (attestation) form.append('attestation', attestation);
     // Expo's fetch (the global fetch since SDK 58) only sends FormData parts that are strings or
     // Blob-like files with bytes(). React Native's old { uri, name, type } descriptor makes it throw
     // before anything is sent, which surfaced as "You seem to be offline". An expo-file-system File
@@ -119,6 +126,8 @@ const httpApi: Api = {
     return request(`/words/${encodeURIComponent(wordId)}/submissions`, { method: 'POST', form });
   },
   getSubmission: (id) => request(`/submissions/${encodeURIComponent(id)}`),
+  attestChallenge: () => request('/attest/challenge'),
+  registerAttestKey: (req) => request('/attest/ios', { method: 'POST', body: req }),
 
   getLeaderboard: ({ scope, cursor }) => request('/leaderboard', { query: { scope, cursor } }),
 

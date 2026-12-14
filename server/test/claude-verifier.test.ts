@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { claudeVerifier, type ClaudeClient } from '../src/services/claude-verifier';
 import { jpeg } from './helpers';
 
-type Answer = { detected: boolean; confidence: number; reason: string } | null;
+type Answer = { detected: boolean; confidence: number; reason: string; source?: string; sourceReason?: string } | null;
 
 /** A fake SDK client that answers every call with `answer` and remembers what it was asked. */
 function fakeClient(answer: Answer, stop_reason = 'end_turn') {
@@ -25,6 +25,20 @@ describe('claudeVerifier', () => {
     const [image, text] = params.messages[0]!.content as Anthropic.ContentBlockParam[];
     expect(image).toMatchObject({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg' } });
     expect(text).toMatchObject({ type: 'text', text: 'Target word: cup' });
+  });
+
+  it("passes on what the photo looks like, with Claude's reason only when it isn't a live photo", async () => {
+    const screen = fakeClient({ detected: true, confidence: 0.9, reason: 'A cup on a monitor.', source: 'screen', sourceReason: 'Moiré.' });
+    expect(await claudeVerifier({ model: 'm', client: screen.client }).verify(jpeg(), 'cup')).toMatchObject({
+      source: 'screen',
+      sourceReason: 'Moiré.',
+    });
+    const params = screen.parse.mock.calls[0]![0] as Anthropic.MessageCreateParams;
+    expect(params.system).toMatch(/internet_or_stock/);
+    const live = fakeClient({ detected: true, confidence: 0.9, reason: 'A cup.', source: 'live', sourceReason: 'Normal photo.' });
+    const verdict = await claudeVerifier({ model: 'm', client: live.client }).verify(jpeg(), 'cup');
+    expect(verdict.source).toBe('live');
+    expect(verdict.sourceReason).toBeUndefined();
   });
 
   it('detects PNG photos too', async () => {

@@ -1,7 +1,9 @@
 import { useCameraPermissions } from 'expo-camera';
+import { useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { showInterstitial } from '@/ads/ads';
 import { useDaily } from '@/api/queries';
 import type { Daily, DailyWord } from '@/api/types';
 import { Button } from '@/components/button';
@@ -55,6 +57,19 @@ function Hunt({ word, daily, onClose }: { word: DailyWord; daily: Daily; onClose
   const session = useHuntSession(word);
   const { share, sheet: shareSheet } = useShareFind();
   const { startHunt } = useStartHunt();
+  const [finishing, setFinishing] = useState(false);
+
+  // Leaving after a find: an ad on the way back to Today. ("Next word" gets its ad from startHunt.)
+  const finish = async () => {
+    if (finishing) return;
+    setFinishing(true);
+    try {
+      await showInterstitial();
+    } finally {
+      setFinishing(false);
+    }
+    onClose();
+  };
 
   const { phase } = session;
   if (phase.kind === 'camera') {
@@ -86,6 +101,8 @@ function Hunt({ word, daily, onClose }: { word: DailyWord; daily: Daily; onClose
         retrying={session.retrying}
         onRetry={session.retry}
         onClose={onClose}
+        onFinish={() => void finish()}
+        finishing={finishing}
         onNext={(next) => startHunt(next, { replace: true })}
         onShare={(submission, previewUri) => share(fromSubmission(word, submission, previewUri))}
       />

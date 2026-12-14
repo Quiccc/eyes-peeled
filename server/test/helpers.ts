@@ -12,6 +12,7 @@ import { openDatabase } from '../src/db/client';
 import { loadEnv } from '../src/env';
 import type { Mail } from '../src/lib/mailer';
 import { seedWords } from '../src/seed/words';
+import type { PlayIntegrityDecoder } from '../src/services/attestation';
 import { passthroughNormalizer } from '../src/services/images';
 import { pushesIdle } from '../src/services/push';
 import type { PushMessage, PushReceipt, PushSender, PushTicket } from '../src/services/push-sender';
@@ -73,6 +74,8 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     storage: localStorage({ dir, baseUrl: env.PUBLIC_BASE_URL, secret: env.FILE_URL_SECRET, now: clock.now }),
     images: passthroughNormalizer(),
     verifier: stubVerifier((label) => decide(label)),
+    // Tests set a Play Integrity fake and their own App Attest root with setAttestation.
+    attestation: { playIntegrity: null as PlayIntegrityDecoder | null, appleRootPem: '' },
     queue: createQueue(2),
     push,
     // Tests switch it on with setTranslator.
@@ -97,6 +100,9 @@ export async function startTestServer(envOverrides: Record<string, string> = {})
     },
     setTranslator(translator: WordTranslator | null) {
       ctx.translator = translator;
+    },
+    setAttestation(a: Partial<Ctx['attestation']>) {
+      Object.assign(ctx.attestation, a);
     },
     setVerdict(v: Verdict | ((label: string) => Verdict | Promise<Verdict>)) {
       decide = typeof v === 'function' ? v : () => v;

@@ -220,6 +220,12 @@ export type ReportReason =
   | 'offensive_name'
   | 'offensive_picture';
 
+/** GET /attest/challenge: one-time, valid 5 minutes. */
+export type AttestChallenge = { challenge: string };
+
+/** POST /attest/ios: an App Attest key (base64 id) and Apple's attestation of it for the challenge. */
+export type AttestKeyRequest = { keyId: string; attestation: string; challenge: string };
+
 /** POST /reports. `note`: optional, at most 500 characters. */
 export type ReportRequest = { submissionId?: string; userId?: string; reason: ReportReason; note?: string };
 

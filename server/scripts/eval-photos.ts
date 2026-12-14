@@ -165,6 +165,9 @@ async function main() {
         conf: r.verdict.confidence?.toFixed(2) ?? '-',
         pass: passed,
         ok: passed === shouldPass(r.bucket) ? '' : 'WRONG',
+        // What Claude says the photo looks like; anything but live/unsure on a pass is flagged for admins.
+        source: r.verdict.source ?? '-',
+        flag: passed && r.verdict.source && !['live', 'unsure'].includes(r.verdict.source) ? 'FLAG' : '',
         tokens: `${r.usage.inputTokens}/${r.usage.outputTokens}`,
         ms: r.ms,
         reason: r.verdict.reason,
@@ -186,6 +189,12 @@ async function main() {
       errors,
     };
   });
+  // The source signal: screens/prints should be spotted as such, real photos shouldn't be.
+  const screenSpotted = results.filter((r) => r.bucket === 'screen' && r.verdict.source && ['screen', 'print'].includes(r.verdict.source)).length;
+  const liveMisread = results.filter((r) => r.bucket !== 'screen' && r.verdict.source && !['live', 'unsure'].includes(r.verdict.source)).length;
+  console.log(
+    `\nPhoto source: ${screenSpotted}/${count('screen')} screen photos called screen/print; ${liveMisread}/${results.length - count('screen')} real photos called something else`,
+  );
   console.log('\nBy threshold');
   console.table(rows);
   // Fewest errors; ties go to the stricter threshold (a false accept is worse than a retry).

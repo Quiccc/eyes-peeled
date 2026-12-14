@@ -14,7 +14,13 @@ type Kind = keyof ReportCounts;
 
 const PAGE = 50;
 const STATUS_LABEL: Record<Status, string> = { open: 'Open', dismissed: 'Dismissed', actioned: 'Actioned' };
-const KIND_LABEL: Record<Kind, string> = { all: 'All', disputed: 'Disputed results', photo: 'Photos', player: 'Names & pictures' };
+const KIND_LABEL: Record<Kind, string> = {
+  all: 'All',
+  disputed: 'Disputed results',
+  photo: 'Photos',
+  player: 'Names & pictures',
+  auto: 'Auto flags',
+};
 const REASON_LABEL: Record<ReportReason, string> = {
   inappropriate: 'inappropriate',
   spam: 'spam',
@@ -23,6 +29,21 @@ const REASON_LABEL: Record<ReportReason, string> = {
   wrong_result: 'wrong result',
   offensive_name: 'offensive name',
   offensive_picture: 'offensive picture',
+  auto_flag: 'auto flag',
+};
+const SOURCE_LABEL: Record<string, string> = {
+  live: 'looks like a live photo',
+  screen: 'looks like a photo of a screen',
+  print: 'looks like a print or drawing',
+  internet_or_stock: 'looks downloaded or stock',
+  edited: 'looks edited',
+  unsure: 'source unclear',
+};
+const ATTESTATION_LABEL: Record<string, string> = {
+  verified: 'sent from the app on a real device',
+  verified_weak: 'weak device check (no hardware-backed integrity, or a screen-recording app)',
+  missing: 'no device check (older app or script)',
+  failed: 'device check failed',
 };
 const severe = (r: ReportReason) => r === 'inappropriate' || r.startsWith('offensive');
 
@@ -260,7 +281,8 @@ function Detail({ group: g, position, act, onBack }: { group: ReportGroup; posit
   const sub = g.submission;
   const name = user?.username ?? 'this player';
   const open = g.status === 'open';
-  const disputed = g.reports.some((r) => r.reason === 'wrong_result');
+  // A disputed result, or a find the server flagged as suspicious: both get a verdict decision.
+  const disputed = g.reports.some((r) => r.reason === 'wrong_result' || r.reason === 'auto_flag');
   const close = (outcome: 'dismissed' | 'actioned') =>
     act(null, () =>
       api.post(
@@ -385,6 +407,18 @@ function Detail({ group: g, position, act, onBack }: { group: ReportGroup; posit
             )}
             the checker {sub.status === 'valid' ? 'accepted' : sub.status === 'invalid' ? 'rejected' : sub.status} it
             {sub.confidence != null ? ` (${Math.round(sub.confidence * 100)}%)` : ''} · sent {when(sub.receivedAt)}
+            {sub.source && sub.source !== 'live' && (
+              <>
+                {' '}
+                · <span className={sub.source === 'unsure' ? '' : 'bad'}>{SOURCE_LABEL[sub.source] ?? sub.source}</span>
+              </>
+            )}
+            {sub.attestation && (
+              <>
+                {' '}
+                · <span className={sub.attestation === 'verified' ? '' : 'bad'}>{ATTESTATION_LABEL[sub.attestation] ?? sub.attestation}</span>
+              </>
+            )}
           </p>
         )}
 
@@ -393,7 +427,7 @@ function Detail({ group: g, position, act, onBack }: { group: ReportGroup; posit
           {g.reports.map((r) => (
             <li key={r.id}>
               <span className="muted">
-                <strong className="text">{r.reporter ?? 'deleted player'}</strong> · {REASON_LABEL[r.reason]} · {when(r.createdAt)}
+                <strong className="text">{r.reporter ?? (r.reason === 'auto_flag' ? 'Eyes Peeled' : 'deleted player')}</strong> · {REASON_LABEL[r.reason]} · {when(r.createdAt)}
                 {r.review ? ` · reviewed: ${r.review}` : ''}
               </span>
               {r.note && <blockquote className="note">{r.note}</blockquote>}

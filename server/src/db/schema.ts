@@ -18,8 +18,10 @@ import {
 import type { WordTranslations } from '../dto/admin';
 
 import {
+  attestationResults,
   bugReportStatuses,
   difficulties,
+  photoSources,
   reactionKinds,
   reportReasons,
   reportStatuses,
@@ -137,6 +139,10 @@ export const submissions = pgTable(
     comboPoints: integer('combo_points').notNull().default(0),
     rank: integer('rank'),
     confidence: real('confidence'),
+    /** What the photo looks like by Claude's judgement (a live photo, a screen, a print...). Null: not checked, or older rows. */
+    source: text('source', { enum: photoSources }),
+    /** Did the upload prove it came from the real app on a real device? Null for older rows. */
+    attestation: text('attestation', { enum: attestationResults }),
     /**
      * Why the photo didn't count, in English (logs, admin). Older rows have only this. Players get
      * `messageCode` translated into their language when the submission is read.
@@ -353,6 +359,39 @@ export const usedNonces = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [index('used_nonces_expires_idx').on(t.expiresAt)],
+);
+
+/**
+ * iOS App Attest keys (services/attestation.ts). Registered once per app install after Apple's attestation
+ * checks out; each upload then carries an assertion signed with the key. `counter` only goes up, so an
+ * assertion can't be replayed. A key belongs to the player who registered it.
+ */
+export const appAttestKeys = pgTable(
+  'app_attest_keys',
+  {
+    keyId: text('key_id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The key's public key, SPKI DER, base64. */
+    publicKey: text('public_key').notNull(),
+    counter: integer('counter').notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index('app_attest_keys_user_idx').on(t.userId)],
+);
+
+/** One-time challenges for App Attest key registration (GET /attest/challenge), valid for 5 minutes. */
+export const attestChallenges = pgTable(
+  'attest_challenges',
+  {
+    challengeHash: text('challenge_hash').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [index('attest_challenges_expires_idx').on(t.expiresAt)],
 );
 
 /** Admin panel sign-ins (ADMIN_TOKEN plus, when set up, an authenticator code). Only the hash is stored. */

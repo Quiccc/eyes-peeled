@@ -76,16 +76,30 @@ Premium purchase (see [Purchases](#purchases-premium)). The app hides ads and sh
 
 | Method | Path | Body | Response |
 |---|---|---|---|
-| POST | `/words/:wordId/submissions` | multipart, field `photo` (JPEG, ≤1280px long edge, EXIF stripped) | `Submission` |
+| POST | `/words/:wordId/submissions` | multipart, field `photo` (JPEG, ≤1280px long edge, EXIF stripped), optional text field `attestation` (see [Upload attestation](#upload-attestation)) | `Submission` |
 | GET | `/submissions/:id` | — | `Submission` |
+| GET | `/attest/challenge` | — | `{ challenge: string }`, one-time, valid 5 minutes (iOS key registration) |
+| POST | `/attest/ios` | `{ keyId, attestation, challenge }` (base64 key id and attestation from App Attest) | `204`; `400 attestation_failed` if Apple's attestation doesn't check out |
 
 Server flow:
 1. Reject if `wordId` isn't one of today's words (`404 word_not_found`), if it's the `expert` word and the user isn't Premium (`403 premium_required`), if the user already has a valid submission for it (`409 already_found`), if they have one still `pending` for it (`409 submission_pending`), or if they've hit the attempt limit (`429 rate_limited`; say in `message` when they can try again, e.g. *"That's 10 tries for this word today. Try again tomorrow!"*).
+   Then check the upload's attestation. With `ATTESTATION_MODE=enforce`, an upload that isn't proven to come from the app answers `403 attestation_failed` before anything is stored or checked.
 2. **Record the receipt timestamp before running inference.** This timestamp decides the score.
 3. An exact re-upload of a photo already on file (same SHA-256, from any player) is `invalid` straight away. It isn't stored and its `imageUrl` is `null`. Otherwise store the image, then ask Claude whether a real example of the target word is in it.
 4. A detection of the target word at or above your confidence threshold is `valid`. Anything else (including photos of screens or printed pictures) is `invalid` with a helpful `message`, such as *"We couldn't spot a bicycle. Get closer and make sure it's in focus."* `Submission.confidence` is always `null` for players; the verifier's confidence is kept for the admin stats only.
    If the AI service can't be reached or times out, the answer is also `invalid` (*"We couldn't check your photo right now…"*), but it doesn't count toward the attempt limit, and the same photo may be sent again.
 5. Return the verdict synchronously. If inference is slow, return `status: 'pending'` instead: the app polls `GET /submissions/:id` every 1.5 s for up to 45 s.
+
+Claude also says what the photo looks like (`live`, `screen`, `print`, `internet_or_stock`, `edited`, `unsure`). It doesn't change the verdict: a valid find that looks suspicious (not live, a borderline confidence, or a failed attestation) gets an `auto_flag` report for the admins, and keeps its points until they decide. Players never see this.
+
+### Upload attestation
+
+Uploads prove they come from the real app on a real device, bound to the exact photo: `requestHash` = hex SHA-256 of `"<hex SHA-256 of the uploaded photo bytes>:<wordId>"` (`server/src/services/attestation.ts`, `mobile/src/features/hunt/attestation.ts`). The `attestation` field is JSON:
+
+- Android: `{ "platform": "android", "token": "<Play Integrity standard token for requestHash>" }`. The server decodes it with Google and requires `PLAY_RECOGNIZED`, `MEETS_DEVICE_INTEGRITY`, our package, the same `requestHash`, and a token under 5 minutes old. Without `MEETS_STRONG_INTEGRITY` (hardware-backed; rooted phones can fake the basic check but not this one), or with an app not from Play that can record or control the screen (`UNKNOWN_CAPTURING` / `UNKNOWN_CONTROLLING`), the upload is still accepted but recorded as `verified_weak`, and a valid find gets an `auto_flag`.
+- iOS: `{ "platform": "ios", "keyId": "...", "assertion": "<App Attest assertion with requestHash as client data>" }`. The key must be registered first with `GET /attest/challenge` and `POST /attest/ios` (once per install and player). Each assertion's counter must go up.
+
+The server records `verified`, `verified_weak`, `missing` or `failed` on the photo; `enforce` accepts the first two. `ATTESTATION_MODE`: `off`, `log` (record only, the default) or `enforce`.
 
 `Submission.rank` is the order of this valid photo among all valid photos for the word (1 = first finder).
 
@@ -226,6 +240,7 @@ Every response has an `x-request-id` header: the caller's own value if it was a 
 | 401 | `unauthorized` | Missing, invalid or expired access token (the app refreshes once, then signs out); also a bad webhook secret |
 | 401 | `invalid_token` | `POST /auth/signin` with an Apple/Google `idToken` that fails verification |
 | 403 | `premium_required` | Submitting to the `expert` word without Premium |
+| 403 | `attestation_failed` | `ATTESTATION_MODE=enforce` and the photo upload didn't prove it came from the app on a real device; also a refused App Attest key registration (`400`) |
 | 403 | `banned` | The account was banned by moderation |
 | 403 | `forbidden` | A `/files` link with a bad or expired signature |
 | 404 | `word_not_found` | Submitting to a word that isn't one of today's |

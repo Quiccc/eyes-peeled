@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import type { Ctx } from '../context';
 import { badRequest } from '../lib/errors';
-import { isJpeg, jpegUpload } from '../lib/upload';
+import { isJpeg, jpegWithFieldUpload } from '../lib/upload';
 import { me, requireAuth } from '../middleware/auth';
 import { getLeaderboard } from '../services/leaderboard';
 import { createSubmission, getDaily, getSubmissionFor } from '../services/submissions';
@@ -14,7 +14,8 @@ import { createSubmission, getDaily, getSubmissionFor } from '../services/submis
  */
 export const MAX_PHOTO_BYTES = Math.floor(3.75 * 1024 * 1024);
 
-const upload = jpegUpload(MAX_PHOTO_BYTES);
+/** The photo, plus the app's `attestation` field (JSON, see services/attestation.ts). */
+const upload = jpegWithFieldUpload(MAX_PHOTO_BYTES);
 
 const leaderboardQuery = z.object({
   scope: z.enum(['global', 'friends']).default('global'),
@@ -35,7 +36,8 @@ export function gameRoutes(ctx: Ctx) {
     const file = req.file;
     if (!file) throw badRequest('Attach the photo in the "photo" field.');
     if (!isJpeg(file.buffer)) throw badRequest('The photo must be a JPEG.');
-    res.json(await createSubmission(ctx, me(req), String(req.params.wordId), file.buffer));
+    const body = req.body as Record<string, unknown> | undefined;
+    res.json(await createSubmission(ctx, me(req), String(req.params.wordId), file.buffer, body?.attestation));
   });
 
   r.get('/submissions/:id', auth, async (req, res) => {

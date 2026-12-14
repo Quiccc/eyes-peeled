@@ -113,6 +113,13 @@
       "when": 1796989930320,
       "tag": "0015_bug_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797246298467,
+      "tag": "0016_anti-cheat",
+      "breakpoints": true
     }
   ]
 }

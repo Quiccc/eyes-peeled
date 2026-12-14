@@ -18,6 +18,7 @@ import { autoSchedule } from './services/schedule';
 import { localStorage } from './services/storage';
 import { requeuePending } from './services/verification';
 import { verifierFor } from './services/verifier';
+import { APPLE_APP_ATTEST_ROOT_CA, googlePlayIntegrity } from './services/attestation';
 import { translatorFor } from './services/word-translator';
 
 const env = loadEnv();
@@ -41,6 +42,12 @@ const ctx: Ctx = {
   }),
   images: sharpNormalizer(),
   verifier: verifierFor(env),
+  attestation: {
+    playIntegrity: env.PLAY_INTEGRITY_SA_JSON
+      ? googlePlayIntegrity({ serviceAccountJsonBase64: env.PLAY_INTEGRITY_SA_JSON, packageName: env.ANDROID_PACKAGE })
+      : null,
+    appleRootPem: APPLE_APP_ATTEST_ROOT_CA,
+  },
   queue: createQueue(2),
   push: expoPushSender(env.EXPO_ACCESS_TOKEN),
   translator: translatorFor(env),
@@ -60,6 +67,7 @@ const server = createApp(ctx, { adminPanelDir }).listen(env.PORT, '0.0.0.0', () 
       database: env.DATABASE_URL ? 'postgres' : `pglite (${path.join(dataDir, 'db')})`,
       verifier: env.ANTHROPIC_API_KEY ? `claude (${env.VERIFY_MODEL})` : 'stub (random ~60% pass; set ANTHROPIC_API_KEY)',
       devLogin: env.AUTH_DEV_LOGIN,
+      attestation: env.ATTESTATION_MODE,
       adminPanel: env.ADMIN_TOKEN ? `${env.PUBLIC_BASE_URL}/admin-panel/` : 'off',
       requeuedPhotos: requeued,
     },
