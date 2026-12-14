@@ -11,9 +11,10 @@ import MobileAds, {
 } from 'react-native-google-mobile-ads';
 
 /**
- * Full-screen ads only — shown at two moments:
- *  1. when the user picks a word (difficulty) to hunt
+ * Full-screen ads only — shown at three moments, never two in a row:
+ *  1. when the user picks a word (difficulty) to hunt (also "Next word" after a find)
  *  2. when the user retries after a rejected photo
+ *  3. when the user taps "Done" after a find, on the way back to Today
  *
  * showInterstitial() always resolves (after the ad closes, fails, or times out)
  * so an ad problem never blocks the game. Failures are retried on the next call

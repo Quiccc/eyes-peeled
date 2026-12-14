@@ -35,6 +35,10 @@ type Props = {
   retrying: boolean;
   onRetry: () => void;
   onClose: () => void;
+  /** "Done" after a valid find: back to Today, with an ad on the way. */
+  onFinish: () => void;
+  /** The ad before leaving a find is showing: the Done button spins. */
+  finishing: boolean;
   /** Hunt the next word still to find (after a valid find). */
   onNext: (word: DailyWord) => void;
   /** Share a valid find; omitted when there's no photo to share. */
@@ -42,7 +46,7 @@ type Props = {
 };
 
 /** The photo with its verdict: checking, a valid find (score card), a miss, or an upload failure. */
-export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onNext, onShare }: Props) {
+export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onFinish, finishing, onNext, onShare }: Props) {
   const fmt = useFormat();
   const { t } = useTranslation();
   const theme = useTheme();
@@ -139,7 +143,7 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
                     onPress={() => onShare(submission, previewUri)}
                   />
                 ) : null}
-                <Button title={t('common.done')} variant="ghost" onPress={onClose} />
+                <Button title={t('common.done')} variant="ghost" loading={finishing} onPress={onFinish} />
               </>
             ) : (
               <>
@@ -151,7 +155,7 @@ export function HuntResult({ word, daily, phase, retrying, onRetry, onClose, onN
                     onPress={() => onShare(submission, previewUri)}
                   />
                 ) : null}
-                <Button title={t('common.done')} onPress={onClose} />
+                <Button title={t('common.done')} loading={finishing} onPress={onFinish} />
               </>
             )}
           </HuntActions>
