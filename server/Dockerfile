@@ -4,7 +4,7 @@
 # The base image is pinned by digest; Dependabot (.github/dependabot.yml) proposes updates.
 
 # --- Admin panel (Vite + React) -> static files served at /admin-panel ---
-FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS admin
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS admin
 WORKDIR /repo/server/admin
 COPY server/admin/package.json server/admin/package-lock.json ./
 RUN npm ci
@@ -15,7 +15,7 @@ COPY server/admin/ ./
 RUN npm run build
 
 # --- API ---
-FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 ENV NODE_ENV=production \
     DATA_DIR=/data \
     PORT=4000
