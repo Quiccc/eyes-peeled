@@ -177,7 +177,9 @@
     "summaryLocked_other": "{{found}} von {{count}} Wörtern gefunden, Premium-Wort gesperrt",
     "ptsToday": "Pkt. heute",
     "foundOf": "{{found}}/{{total}} gefunden",
-    "untilNewWords": "bis zu neuen Wörtern"
+    "untilNewWords": "bis zu neuen Wörtern",
+    "waitingTitle": "Bald neue Wörter",
+    "waitingHint": "Du hast die Zeitzone gewechselt. Deine nächsten Wörter kommen um {{time}}."
   },
   "leaderboard": {
     "title": "Rangliste",
@@ -445,7 +447,7 @@
   "notifications": {
     "title": "Mitteilungen",
     "daily": "Neue Wörter",
-    "dailyHint": "Wenn die Wörter des Tages um 12:00 UTC erscheinen",
+    "dailyHint": "Wenn die Wörter des Tages erscheinen, gegen Mittag deiner Zeit",
     "friendRequests": "Freundschaftsanfragen",
     "friendRequestsHint": "Neue Anfragen, und wenn jemand deine annimmt",
     "leaderboard": "Freundesrangliste",

@@ -8,7 +8,9 @@ import { DEFAULT_LOCALE, matchLocale } from '../i18n/locale';
 import { pushText, type PushKind } from '../i18n/push-messages';
 import { badRequest } from '../lib/errors';
 import { logger } from '../lib/logger';
-import { dayStart, todayGame } from '../lib/time';
+import { WAVES } from '../domain/waves';
+import { DEFAULT_WAVE, dayStart, gameDate } from '../lib/time';
+import { resolveDay } from './player-day';
 import type { PushMessage, PushTicket } from './push-sender';
 
 /** Push notifications: device tokens, settings, and sending them without spamming anyone. */
@@ -235,14 +237,26 @@ const RECEIPT_DELAY_MS = 15 * 60_000;
 const RECEIPT_BATCH = 1000;
 const KEEP_LOG_MS = 3 * 86_400_000;
 
-/** "New words are live", once per game day, to everyone who wants it. Returns how many devices it went to. */
+/**
+ * "New words are live", once per game day of each release wave, to everyone in the wave who wants it. Returns
+ * how many devices it went to.
+ */
 export async function sendDailyPush(ctx: Ctx): Promise<number> {
   const now = ctx.clock.now();
-  if (now.getTime() - dayStart(now).getTime() > DAILY_WINDOW_MS) return 0;
-  const date = todayGame(ctx.clock);
+  let devices = 0;
+  for (const wave of WAVES) {
+    if (now.getTime() - dayStart(now, wave).getTime() > DAILY_WINDOW_MS) continue;
+    devices += await sendDailyPushTo(ctx, wave, gameDate(now, wave));
+  }
+  return devices;
+}
+
+async function sendDailyPushTo(ctx: Ctx, wave: number, date: string): Promise<number> {
+  // Wave 12 keeps the name the job had before there were waves.
+  const name = wave === DEFAULT_WAVE ? 'daily_push' : `daily_push:${wave}`;
   const claimed = await ctx.db
     .insert(jobRuns)
-    .values({ name: 'daily_push', lastKey: date })
+    .values({ name, lastKey: date })
     .onConflictDoUpdate({
       target: jobRuns.name,
       set: { lastKey: date },
@@ -251,8 +265,9 @@ export async function sendDailyPush(ctx: Ctx): Promise<number> {
     .returning();
   if (!claimed.length) return 0;
 
-  const tokens = await ctx.db
-    .select({ token: pushTokens })
+  const now = ctx.clock.now();
+  const rows = await ctx.db
+    .select({ token: pushTokens, wave: users.wave, pendingWave: users.pendingWave, pendingFrom: users.pendingFrom })
     .from(pushTokens)
     .innerJoin(users, eq(users.id, pushTokens.userId))
     .leftJoin(notificationPrefs, eq(notificationPrefs.userId, users.id))
@@ -260,15 +275,21 @@ export async function sendDailyPush(ctx: Ctx): Promise<number> {
       and(
         isNull(users.bannedAt),
         isNotNull(users.username),
+        or(eq(users.wave, wave), eq(users.pendingWave, wave)),
         or(isNull(notificationPrefs.userId), eq(notificationPrefs.daily, true)),
       ),
     );
+  // Players moving between waves get it from the wave whose words they now get.
+  const tokens = rows.filter((r) => {
+    const day = resolveDay(r, now);
+    return day.wave === wave && !day.waiting && day.date === date;
+  });
   await sendTo(
     ctx,
     tokens.map((t) => t.token),
     { kind: 'daily', key: date, url: '/' },
   );
-  logger.info({ date, devices: tokens.length }, 'daily push sent');
+  logger.info({ date, wave, devices: tokens.length }, 'daily push sent');
   return tokens.length;
 }
 

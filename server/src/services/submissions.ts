@@ -13,13 +13,14 @@ import { logger } from '../lib/logger';
 import { isUniqueViolation } from '../lib/sql';
 import { toSubmission } from '../lib/present';
 import { existingId } from '../lib/validation';
-import { dayStart, nextDayStart, gameDate } from '../lib/time';
 import { wordName } from '../lib/words';
 import { dailyWordById, wordsForDate } from './daily-words';
 import { MAX_POINTS } from './scoring';
 import { checkUpload, parseUploadAttestation, requestHashFor } from './attestation';
+import { playerDay } from './player-day';
 import { decide } from './verification';
 
+const DAY_MS = 86_400_000;
 const MAX_ATTEMPTS_PER_WORD = 10;
 /** Photos the verifier couldn't check, per player per game day (they don't use up tries). */
 const MAX_FAILED_CHECKS_PER_DAY = 20;
@@ -37,8 +38,10 @@ const stillPending = () =>
 // ---- GET /daily ---------------------------------------------------------------
 
 export async function getDaily(ctx: Ctx, user: UserRow): Promise<Daily> {
-  const now = ctx.clock.now();
-  const all = await wordsForDate(ctx);
+  const day = await playerDay(ctx, user);
+  // Just moved to a wave that hasn't reached the player's next date: words come at nextResetAt.
+  if (day.waiting) return { date: day.date, nextResetAt: day.nextResetAt.toISOString(), words: [] };
+  const all = await wordsForDate(ctx, day.date, day.wave);
   const visible = all.filter((w) => w.difficulty !== 'expert' || user.isPremium);
   const ids = visible.map((w) => w.dailyWordId);
 
@@ -83,7 +86,7 @@ export async function getDaily(ctx: Ctx, user: UserRow): Promise<Daily> {
     };
   });
 
-  return { date: gameDate(now), nextResetAt: nextDayStart(now).toISOString(), words };
+  return { date: day.date, nextResetAt: day.nextResetAt.toISOString(), words };
 }
 
 // ---- POST /words/:wordId/submissions -----------------------------------------
@@ -99,7 +102,9 @@ export async function createSubmission(
   const receivedAt = ctx.clock.now();
   const dailyWordId = existingId(rawWordId, wordGone);
 
-  const today = await wordsForDate(ctx, gameDate(receivedAt));
+  const day = await playerDay(ctx, user);
+  if (day.waiting) throw wordGone();
+  const today = await wordsForDate(ctx, day.date, day.wave);
   const word = today.find((w) => w.dailyWordId === dailyWordId);
   if (!word) throw wordGone();
   if (word.difficulty === 'expert' && !user.isPremium) {
@@ -120,7 +125,7 @@ export async function createSubmission(
     throw new HttpError(
       429,
       'rate_limited',
-      "That's {n} tries for this word today. New words arrive at 12:00 UTC!",
+      "That's {n} tries for this word today. New words arrive tomorrow around noon!",
       { n: MAX_ATTEMPTS_PER_WORD },
     );
   }
@@ -129,7 +134,7 @@ export async function createSubmission(
   const [failed] = await ctx.db
     .select({ n: count() })
     .from(submissions)
-    .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'error'), gte(submissions.receivedAt, dayStart(receivedAt))));
+    .where(and(eq(submissions.userId, user.id), eq(submissions.status, 'error'), gte(submissions.receivedAt, day.start)));
   if ((failed?.n ?? 0) >= MAX_FAILED_CHECKS_PER_DAY) {
     throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
   }
@@ -143,18 +148,18 @@ export async function createSubmission(
     throw new HttpError(429, 'rate_limited', 'Lots of photos are being checked right now. Try again in a minute.');
   }
 
-  // A global daily budget for photo checks (duplicates never reach the verifier, so they don't count).
+  // A global daily budget for photo checks over the last 24 hours (duplicates never reach the verifier, so they don't count).
   const [checkedToday] = await ctx.db
     .select({ n: count() })
     .from(submissions)
     .where(
       and(
-        gte(submissions.receivedAt, dayStart(receivedAt)),
+        gte(submissions.receivedAt, new Date(receivedAt.getTime() - DAY_MS)),
         or(isNull(submissions.messageCode), ne(submissions.messageCode, 'duplicate_photo')),
       ),
     );
   if ((checkedToday?.n ?? 0) >= ctx.env.VERIFY_DAILY_BUDGET) {
-    logger.error({ budget: ctx.env.VERIFY_DAILY_BUDGET }, 'daily photo-check budget reached; uploads refused until the next game day');
+    logger.error({ budget: ctx.env.VERIFY_DAILY_BUDGET }, 'daily photo-check budget reached; uploads refused until the last 24 hours fall under it');
     throw new HttpError(429, 'rate_limited', "We couldn't check your photos right now. Please try again later.");
   }
 

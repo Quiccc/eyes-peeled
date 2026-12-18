@@ -8,9 +8,22 @@ export type WordTranslations = Partial<Record<Exclude<Locale, 'en'>, string>>;
  * the server and the panel can't drift apart. Types only: no runtime imports here.
  */
 
-export type ScheduledWord = { dailyWordId: string; wordId: string; label: string };
-export type ScheduleDay = { date: string; words: Record<Difficulty, ScheduledWord | null> };
-export type MonthSchedule = { month: string; today: string; days: ScheduleDay[] };
+export type ScheduledWord = { wordId: string; label: string };
+/**
+ * One of the month's word groups. Each release wave plays it on a different day of the month (players get
+ * their words around local noon, and the waves go through the groups in different orders).
+ */
+export type ScheduleSlot = {
+  slot: number;
+  words: Record<Difficulty, ScheduledWord | null>;
+  /** The first day any wave plays it. */
+  firstPlay: string;
+  /** When a few reference regions play it. */
+  plays: { region: string; date: string }[];
+  /** Some wave has reached it: it can't be changed any more. */
+  locked: boolean;
+};
+export type MonthSchedule = { month: string; slots: ScheduleSlot[] };
 
 export type AdminWord = {
   id: string;
@@ -110,6 +123,8 @@ export type TranslateResult = { translated: number; failed: string[] };
 
 export type WordDayStats = {
   date: string;
+  /** The release wave: the UTC hour its day starts at (12 = 12:00 UTC, -2 = 22:00 UTC the day before). */
+  wave: number;
   difficulty: Difficulty;
   label: string;
   attempts: number;
@@ -179,9 +194,12 @@ export type AdminSummary = {
   /** When the oldest open report was made: Apple expects action within 24 hours. */
   oldestOpenReportAt: string | null;
   openBugs: number;
-  /** Today's game date and its words, easiest first; null for a difficulty nobody scheduled. */
+  /**
+   * Today's game date and its words, easiest first, in the reference wave (days starting 12:00 UTC); null for a
+   * difficulty not planned yet.
+   */
   today: { date: string; words: Record<Difficulty, string | null> };
-  /** Unfilled word slots from today through the next 13 days (4 per day). */
+  /** Unfilled places in the groups some wave plays from today through the next 13 days (4 per group). */
   emptySlots: number;
   /** Photos for words of the last 7 game days, today included. */
   last7: { attempts: number; finds: number; passRate: number | null; finders: number };

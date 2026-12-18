@@ -169,7 +169,9 @@
     "summaryLocked_other": "{{found}} dari {{count}} kata ditemukan, kata Premium terkunci",
     "ptsToday": "poin hari ini",
     "foundOf": "{{found}}/{{total}} ditemukan",
-    "untilNewWords": "sampai kata baru"
+    "untilNewWords": "sampai kata baru",
+    "waitingTitle": "Kata baru segera hadir",
+    "waitingHint": "Zona waktumu berubah. Kata berikutnya hadir pukul {{time}}."
   },
   "leaderboard": {
     "title": "Papan peringkat",
@@ -418,7 +420,7 @@
   "notifications": {
     "title": "Notifikasi",
     "daily": "Kata baru",
-    "dailyHint": "Saat kata hari ini tayang pukul 12.00 UTC",
+    "dailyHint": "Saat kata hari ini tayang, sekitar tengah hari waktumu",
     "friendRequests": "Permintaan teman",
     "friendRequestsHint": "Permintaan baru, dan saat permintaanmu diterima",
     "leaderboard": "Peringkat teman",

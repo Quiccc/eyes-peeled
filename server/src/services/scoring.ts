@@ -1,13 +1,16 @@
 import type { Difficulty } from '@shared/types';
 
-import { dayStart } from '../lib/time';
+import { DEFAULT_WAVE, dayStart } from '../lib/time';
 
 export const MAX_POINTS: Record<Difficulty, number> = { easy: 100, medium: 250, hard: 500, expert: 1000 };
 
-/** Points for a valid photo received at `receivedAt`: full points when the game day starts (12:00 UTC), falling to 20% by its end. */
-export function pointsFor(difficulty: Difficulty, receivedAt: Date): number {
+/**
+ * Points for a valid photo received at `receivedAt` for a word of `wave`: full points when the wave's game day
+ * starts, falling to 20% by its end.
+ */
+export function pointsFor(difficulty: Difficulty, receivedAt: Date, wave = DEFAULT_WAVE): number {
   const max = MAX_POINTS[difficulty];
-  const elapsedH = (receivedAt.getTime() - dayStart(receivedAt).getTime()) / 3_600_000;
+  const elapsedH = (receivedAt.getTime() - dayStart(receivedAt, wave).getTime()) / 3_600_000;
   return Math.max(Math.round(max * 0.2), Math.round(max * (1 - elapsedH / 24)));
 }
 

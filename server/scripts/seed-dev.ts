@@ -20,7 +20,7 @@ import sharp from 'sharp';
 import type { Difficulty } from '@shared/types';
 
 import { openDatabase } from '../src/db/client';
-import { dailyWords, friendRequests, friendships, submissions, users, words, type UserRow } from '../src/db/schema';
+import { dailyWords, friendRequests, friendships, monthGroups, submissions, users, words, type UserRow } from '../src/db/schema';
 import { difficulties } from '../src/domain/enums';
 import { loadEnv } from '../src/env';
 import { pair } from '../src/services/relationships';
@@ -143,14 +143,19 @@ async function ensureSchedule(days: string[]): Promise<Slot[]> {
       const options = pool.filter((w) => w.difficulty === difficulty);
       if (!options.length) continue;
       const word = options[(i * 7 + difficulties.indexOf(difficulty) * 3) % options.length]!;
-      await db.insert(dailyWords).values({ date, difficulty, wordId: word.id }).onConflictDoNothing();
+      // Wave 12 (days starting 12:00 UTC) plays slot N on day N.
+      await db
+        .insert(monthGroups)
+        .values({ month: date.slice(0, 7), slot: Number(date.slice(8)), difficulty, wordId: word.id })
+        .onConflictDoNothing();
+      await db.insert(dailyWords).values({ date, wave: 12, difficulty, wordId: word.id }).onConflictDoNothing();
     }
   }
   return db
     .select({ id: dailyWords.id, date: dailyWords.date, difficulty: dailyWords.difficulty, label: words.label })
     .from(dailyWords)
     .innerJoin(words, eq(words.id, dailyWords.wordId))
-    .where(and(gte(dailyWords.date, days[0]!), lte(dailyWords.date, days.at(-1)!)));
+    .where(and(eq(dailyWords.wave, 12), gte(dailyWords.date, days[0]!), lte(dailyWords.date, days.at(-1)!)));
 }
 
 async function ensureUser(name: string, p: Pick<Player, 'joined' | 'premium' | 'photo'>): Promise<UserRow> {

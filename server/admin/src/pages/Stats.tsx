@@ -4,7 +4,7 @@ import { api } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { Segmented } from '../components/Segmented';
 import { Tile, Tiles } from '../components/Tile';
-import { addDays, formatDay, pct, useLoad, gameToday } from '../hooks';
+import { addDays, formatDay, pct, useLoad, gameToday, waveStart } from '../hooks';
 import { LEVEL, type WordDayStats } from '../types';
 
 /** A word looks unfair when real players mostly fail it. */
@@ -126,9 +126,12 @@ export function Stats() {
                 </thead>
                 <tbody>
                   {d.words.map((r) => (
-                    <tr key={r.difficulty} className={flagged(r) ? 'flagged' : ''}>
-                      <td>
-                        <span className={`pill ${r.difficulty}`}>{LEVEL[r.difficulty]}</span>
+                    <tr key={`${r.wave}:${r.difficulty}`} className={flagged(r) ? 'flagged' : ''}>
+                      <td className="nowrap">
+                        <span className={`pill ${r.difficulty}`}>{LEVEL[r.difficulty]}</span>{' '}
+                        <span className="muted" title="The wave: players whose day starts at this time">
+                          {waveStart(r.wave)}
+                        </span>
                       </td>
                       <td>
                         <strong>{r.label}</strong>

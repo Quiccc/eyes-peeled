@@ -169,7 +169,9 @@
     "summaryLocked_other": "{{count}}개 중 {{found}}개 발견, Premium 단어 잠김",
     "ptsToday": "오늘 점수",
     "foundOf": "{{found}}/{{total}} 발견",
-    "untilNewWords": "새 단어까지"
+    "untilNewWords": "새 단어까지",
+    "waitingTitle": "곧 새 단어가 와요",
+    "waitingHint": "시간대가 바뀌었어요. 다음 단어는 {{time}}에 공개됩니다."
   },
   "leaderboard": {
     "title": "순위표",
@@ -418,7 +420,7 @@
   "notifications": {
     "title": "알림",
     "daily": "새 단어",
-    "dailyHint": "오늘의 단어가 UTC 12:00에 공개될 때",
+    "dailyHint": "오늘의 단어가 공개될 때(현지 시간 정오쯤)",
     "friendRequests": "친구 요청",
     "friendRequestsHint": "새 요청, 그리고 내 요청이 수락될 때",
     "leaderboard": "친구 순위",

@@ -186,7 +186,9 @@
     "summaryLocked_other": "{{found}} mots trouvés sur {{count}}, mot Premium verrouillé",
     "ptsToday": "pts aujourd'hui",
     "foundOf": "{{found}}/{{total}} trouvés",
-    "untilNewWords": "avant les nouveaux mots"
+    "untilNewWords": "avant les nouveaux mots",
+    "waitingTitle": "Bientôt de nouveaux mots",
+    "waitingHint": "Tu as changé de fuseau horaire. Tes prochains mots arrivent à {{time}}."
   },
   "leaderboard": {
     "title": "Classement",
@@ -473,7 +475,7 @@
   "notifications": {
     "title": "Notifications",
     "daily": "Nouveaux mots",
-    "dailyHint": "Quand les mots du jour sortent à 12:00 UTC",
+    "dailyHint": "Quand les mots du jour sortent, vers midi chez toi",
     "friendRequests": "Demandes d’ami",
     "friendRequestsHint": "Nouvelles demandes, et quand on accepte la tienne",
     "leaderboard": "Classement des amis",

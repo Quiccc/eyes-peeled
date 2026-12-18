@@ -1,35 +1,44 @@
-import { eq, gt, inArray, lte, max, min } from 'drizzle-orm';
+import { eq, gte, inArray, max } from 'drizzle-orm';
 
 import type { Difficulty } from '@shared/types';
 
 import type { Ctx } from '../context';
-import { dailyWords, words } from '../db/schema';
+import { dailyWords, monthGroups, words } from '../db/schema';
 import { byDifficulty } from '../domain/enums';
 import type { AdminWord, TranslateResult, WordTranslations } from '../dto/admin';
 import { SUPPORTED_LOCALES } from '../i18n/locale';
 import { HttpError, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
-import { todayGame } from '../lib/time';
+import { playDate, WAVES } from '../domain/waves';
+import { addMonths, gameDate, gameMonth } from '../lib/time';
 
 /** The word catalogue managed in the admin panel (Words page). */
 
 export async function listWords(ctx: Ctx): Promise<AdminWord[]> {
-  const today = todayGame(ctx.clock);
-  const [rows, past, future] = await Promise.all([
+  const now = ctx.clock.now();
+  const [rows, past, planned] = await Promise.all([
     ctx.db.select().from(words),
+    // daily_words rows are made when a wave reaches the day, so every one has been played.
     ctx.db
       .select({ wordId: dailyWords.wordId, at: max(dailyWords.date) })
       .from(dailyWords)
-      .where(lte(dailyWords.date, today))
       .groupBy(dailyWords.wordId),
     ctx.db
-      .select({ wordId: dailyWords.wordId, at: min(dailyWords.date) })
-      .from(dailyWords)
-      .where(gt(dailyWords.date, today))
-      .groupBy(dailyWords.wordId),
+      .select({ wordId: monthGroups.wordId, month: monthGroups.month, slot: monthGroups.slot })
+      .from(monthGroups)
+      .where(gte(monthGroups.month, addMonths(gameMonth(now), -1))),
   ]);
   const lastUsed = new Map(past.map((r) => [r.wordId, r.at]));
-  const nextUse = new Map(future.map((r) => [r.wordId, r.at]));
+  // The next day some wave plays it.
+  const nextUse = new Map<string, string>();
+  for (const g of planned) {
+    for (const wave of WAVES) {
+      const date = playDate(g.month, g.slot, wave);
+      if (date <= gameDate(now, wave)) continue;
+      const known = nextUse.get(g.wordId);
+      if (!known || date < known) nextUse.set(g.wordId, date);
+    }
+  }
   return rows
     .sort((a, b) => byDifficulty(a, b) || a.label.localeCompare(b.label))
     .map((w) => ({

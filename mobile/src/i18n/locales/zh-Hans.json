@@ -169,7 +169,9 @@
     "summaryLocked_other": "已找到 {{found}}/{{count}} 个词，Premium 词未解锁",
     "ptsToday": "今日得分",
     "foundOf": "已找到 {{found}}/{{total}}",
-    "untilNewWords": "后出新词"
+    "untilNewWords": "后出新词",
+    "waitingTitle": "新词即将到来",
+    "waitingHint": "你更换了时区。下一组新词将在 {{time}} 发布。"
   },
   "leaderboard": {
     "title": "排行榜",
@@ -418,7 +420,7 @@
   "notifications": {
     "title": "通知",
     "daily": "新词",
-    "dailyHint": "每日新词在 UTC 12:00 发布时",
+    "dailyHint": "每日新词发布时（当地时间中午前后）",
     "friendRequests": "好友请求",
     "friendRequestsHint": "新的请求，以及你的请求被接受时",
     "leaderboard": "好友榜",

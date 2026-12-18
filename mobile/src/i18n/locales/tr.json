@@ -177,7 +177,9 @@
     "summaryLocked_other": "{{count}} kelimeden {{found}} tanesi bulundu, Premium kelime kilitli",
     "ptsToday": "bugünkü puan",
     "foundOf": "{{found}}/{{total}} bulundu",
-    "untilNewWords": "yeni kelimelere kalan"
+    "untilNewWords": "yeni kelimelere kalan",
+    "waitingTitle": "Yeni kelimeler yakında",
+    "waitingHint": "Saat dilimin değişti. Sıradaki kelimelerin gelme saati: {{time}}."
   },
   "leaderboard": {
     "title": "Sıralama",
@@ -445,7 +447,7 @@
   "notifications": {
     "title": "Bildirimler",
     "daily": "Yeni kelimeler",
-    "dailyHint": "Günün kelimeleri UTC 12.00’de çıktığında",
+    "dailyHint": "Günün kelimeleri çıktığında, senin saatinle öğle saatlerinde",
     "friendRequests": "Arkadaşlık istekleri",
     "friendRequestsHint": "Yeni istekler ve biri isteğini kabul ettiğinde",
     "leaderboard": "Arkadaş sıralaması",

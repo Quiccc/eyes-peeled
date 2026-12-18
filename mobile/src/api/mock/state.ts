@@ -4,8 +4,11 @@ import type { Difficulty, FriendRequest, NotificationPrefs, ReactionKind, Submis
 import { comboForLinks, linksAmong } from '@/lib/combo';
 
 const DAY_MS = 86_400_000;
-/** The game day starts at 12:00 UTC, like the server (DAY_START_HOUR_UTC in server/src/lib/time.ts). */
-export const DAY_OFFSET_MS = 12 * 3_600_000;
+/**
+ * The game day starts at local noon (the server brings each player's words around local noon, see
+ * server/src/domain/waves.ts). As an offset from UTC midnight: 03:00 UTC in Tokyo, 17:00 UTC in New York.
+ */
+export const DAY_OFFSET_MS = (12 * 60 + new Date().getTimezoneOffset()) * 60_000;
 
 /** Seconds per virtual "day" (EXPO_PUBLIC_MOCK_RESET_IN_SECONDS), or 0 for real game days. */
 const resetEverySec = Number(process.env.EXPO_PUBLIC_MOCK_RESET_IN_SECONDS) || 0;

@@ -180,7 +180,9 @@
     "summaryLocked_other": "{{found}} of {{count}} words found, Premium word locked",
     "ptsToday": "pts today",
     "foundOf": "{{found}}/{{total}} found",
-    "untilNewWords": "until new words"
+    "untilNewWords": "until new words",
+    "waitingTitle": "New words soon",
+    "waitingHint": "You changed time zones. Your next words arrive at {{time}}."
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -448,7 +450,7 @@
   "notifications": {
     "title": "Notifications",
     "daily": "New words",
-    "dailyHint": "When the day’s words go live at 12:00 UTC",
+    "dailyHint": "When the day’s words go live, around noon your time",
     "friendRequests": "Friend requests",
     "friendRequestsHint": "New requests, and when someone accepts yours",
     "leaderboard": "Friends board",

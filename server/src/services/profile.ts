@@ -5,9 +5,10 @@ import type { UserProfile } from '@shared/types';
 import type { Ctx } from '../context';
 import { dailyWords, submissions, type UserRow } from '../db/schema';
 import { toSelf, toUser } from '../lib/present';
-import { addDays, todayGame } from '../lib/time';
+import { addDays } from '../lib/time';
 import { todaysFinds } from './feed';
 import { monthStanding } from './leaderboard';
+import { resolveDay } from './player-day';
 import { relation } from './relationships';
 
 /**
@@ -53,7 +54,7 @@ export async function profileOf(ctx: Ctx, viewer: UserRow, subject: UserRow): Pr
     monthRank: standing.monthRank,
     streak: streakFrom(
       dayRows.map((r) => r.day),
-      todayGame(ctx.clock),
+      resolveDay(subject, ctx.clock.now()).date,
     ),
     totalFinds,
     today: isSelf || rel.status === 'friends' ? await todaysFinds(ctx, viewer.id, [subject.id]) : [],

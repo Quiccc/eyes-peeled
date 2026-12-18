@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDaily } from '@/api/queries';
 import type { DailyWord } from '@/api/types';
 import { useAuth } from '@/auth/auth-provider';
+import { EmptyState } from '@/components/empty-state';
 import { QueryState } from '@/components/query-state';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -17,6 +18,7 @@ import { TodayHeader } from '@/features/today/today-header';
 import { TodayScoreboard } from '@/features/today/today-scoreboard';
 import { Trail, TrailSkeleton } from '@/features/today/trail';
 import { usePullRefresh } from '@/hooks/use-pull-refresh';
+import { useFormat } from '@/lib/format';
 
 /**
  * Header, scoreboard and the trail of today's words. The header and scoreboard keep one shape from the first
@@ -24,6 +26,7 @@ import { usePullRefresh } from '@/hooks/use-pull-refresh';
  */
 export default function TodayScreen() {
   const { t } = useTranslation();
+  const fmt = useFormat();
   const router = useRouter();
   const { user, refreshUser } = useAuth();
   const premium = !!user?.isPremium;
@@ -36,7 +39,8 @@ export default function TodayScreen() {
   // The server includes the expert word exactly when it considers the user Premium. If today's words
   // disagree with our copy of the user (a refund or purchase landed since we loaded it), reload the user
   // so ads, the Profile card and the trail all agree. Once per daily response.
-  const dailyHasExpert = daily.data?.words.some((w) => w.difficulty === 'expert');
+  // No words while waiting for a new time zone's day: nothing to compare then.
+  const dailyHasExpert = daily.data?.words.length ? daily.data.words.some((w) => w.difficulty === 'expert') : undefined;
   const premiumMismatch = dailyHasExpert !== undefined && dailyHasExpert !== premium;
   useEffect(() => {
     if (premiumMismatch) void refreshUser();
@@ -63,18 +67,27 @@ export default function TodayScreen() {
               inScrollView
               loading={<TrailSkeleton count={premium ? 4 : 3} locked={!premium} />}
               errorTitle={t('today.loadError')}>
-              {(data) => (
-                <Trail
-                  words={data.words}
-                  locked={!premium}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  openingId={openingId}
-                  onHunt={startHunt}
-                  shareFor={shareFor}
-                  onUnlock={() => router.push('/premium')}
-                />
-              )}
+              {(data) =>
+                data.words.length === 0 ? (
+                  // Just moved to a time zone whose day hasn't reached the player's next date yet.
+                  <EmptyState
+                    icon="clock"
+                    title={t('today.waitingTitle')}
+                    hint={t('today.waitingHint', { time: fmt.clockTime(data.nextResetAt) })}
+                  />
+                ) : (
+                  <Trail
+                    words={data.words}
+                    locked={!premium}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                    openingId={openingId}
+                    onHunt={startHunt}
+                    shareFor={shareFor}
+                    onUnlock={() => router.push('/premium')}
+                  />
+                )
+              }
             </QueryState>
           </View>
         </ScrollView>

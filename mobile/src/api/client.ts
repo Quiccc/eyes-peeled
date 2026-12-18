@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { getCalendars } from 'expo-localization';
 import { Platform } from 'react-native';
 
 import { clearTokens, getTokens, saveTokens } from '@/auth/token-store';
@@ -45,11 +46,18 @@ type RequestOptions = {
  * Sent on every request: the version lets the server reject outdated builds (426 upgrade_required),
  * the language gets words, verdicts and error messages back in the app's language.
  */
+/** The device's IANA time zone. The server uses it to bring the day's words around local noon. */
+function timeZone(): Record<string, string> {
+  const zone = getCalendars()[0]?.timeZone;
+  return zone ? { 'X-Time-Zone': zone } : {};
+}
+
 function clientHeaders() {
   return {
     'X-App-Version': Constants.expoConfig?.version ?? '0.0.0',
     'X-Platform': Platform.OS,
     'Accept-Language': currentLocale(),
+    ...timeZone(),
   };
 }
 

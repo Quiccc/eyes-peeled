@@ -193,7 +193,9 @@
     "summaryLocked_other": "Найдено {{found}} из {{count}}, слово Premium закрыто",
     "ptsToday": "очков сегодня",
     "foundOf": "найдено {{found}}/{{total}}",
-    "untilNewWords": "до новых слов"
+    "untilNewWords": "до новых слов",
+    "waitingTitle": "Скоро новые слова",
+    "waitingHint": "Вы сменили часовой пояс. Следующие слова появятся в {{time}}."
   },
   "leaderboard": {
     "title": "Рейтинг",
@@ -499,7 +501,7 @@
   "notifications": {
     "title": "Уведомления",
     "daily": "Новые слова",
-    "dailyHint": "Когда слова дня выходят в 12:00 UTC",
+    "dailyHint": "Когда выходят слова дня, около полудня по вашему времени",
     "friendRequests": "Заявки в друзья",
     "friendRequestsHint": "Новые заявки и когда принимают твою",
     "leaderboard": "Рейтинг друзей",

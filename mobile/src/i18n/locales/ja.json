@@ -169,7 +169,9 @@
     "summaryLocked_other": "{{count}}個中{{found}}個発見、Premium ワードはロック中",
     "ptsToday": "今日のpt",
     "foundOf": "{{found}}/{{total}} 発見",
-    "untilNewWords": "新しいワードまで"
+    "untilNewWords": "新しいワードまで",
+    "waitingTitle": "まもなく新しいワード",
+    "waitingHint": "タイムゾーンが変わりました。次のワードは {{time}} に届きます。"
   },
   "leaderboard": {
     "title": "ランキング",
@@ -418,7 +420,7 @@
   "notifications": {
     "title": "通知",
     "daily": "新しいワード",
-    "dailyHint": "今日のワードが UTC 12:00 に公開されたとき",
+    "dailyHint": "今日のワードが公開されたとき（現地時間のお昼ごろ）",
     "friendRequests": "フレンド申請",
     "friendRequestsHint": "新しい申請と、あなたの申請が承認されたとき",
     "leaderboard": "フレンドランキング",

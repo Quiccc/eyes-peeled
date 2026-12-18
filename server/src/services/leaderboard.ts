@@ -6,7 +6,8 @@ import type { Ctx } from '../context';
 import { blocks, users, type UserRow } from '../db/schema';
 import { toUser } from '../lib/present';
 import { rowsOf } from '../lib/sql';
-import { monthStart, nextMonthStart, gameMonth } from '../lib/time';
+import { addMonths, dateStart, gameMonth } from '../lib/time';
+import { resolveDay } from './player-day';
 import { friendIds } from './relationships';
 
 const PAGE_SIZE = 20;
@@ -21,7 +22,7 @@ type Ranked = { user_id: string; points: number; rank: number };
  */
 const STANDINGS_TTL_MS = 30_000;
 type Standing = { user_id: string; points: number };
-type StandingsCache = { month: string; builtAt: number; rows: Standing[] };
+type StandingsCache = Map<string, { builtAt: number; rows: Standing[] }>;
 const standingsCache = new WeakMap<Ctx['db'], StandingsCache>();
 
 /** Forget the cached global standings; the next board or profile ranks again. */
@@ -29,27 +30,38 @@ export function invalidateStandings(ctx: Ctx): void {
   standingsCache.delete(ctx.db);
 }
 
-/** This month's scored, visible players, best first (the global board before blocks are taken out). */
-async function globalStandings(ctx: Ctx): Promise<Standing[]> {
-  const now = ctx.clock.now();
-  const month = gameMonth(now);
-  const cached = standingsCache.get(ctx.db);
-  if (cached && cached.month === month && Date.now() - cached.builtAt < STANDINGS_TTL_MS) return cached.rows;
+/**
+ * A month's points count the finds of words of that month's game dates. Players in different time zones
+ * change months at different moments (each at their own first reset), so a board is per month.
+ */
+const inMonth = (month: string) =>
+  sql`d.date >= ${`${month}-01`}::date AND d.date < ${`${addMonths(month, 1)}-01`}::date`;
+
+/** The month the player is in now. */
+export const playerMonth = (user: Parameters<typeof resolveDay>[0], now: Date) => resolveDay(user, now).date.slice(0, 7);
+
+/** A month's scored, visible players, best first (the global board before blocks are taken out). */
+async function globalStandings(ctx: Ctx, month: string): Promise<Standing[]> {
+  const cache = standingsCache.get(ctx.db) ?? new Map();
+  standingsCache.set(ctx.db, cache);
+  const cached = cache.get(month);
+  if (cached && Date.now() - cached.builtAt < STANDINGS_TTL_MS) return cached.rows;
 
   const rows = rowsOf<{ user_id: string; points: number }>(
     await ctx.db.execute(sql`
       SELECT s.user_id, SUM(s.points + s.combo_points)::int AS points
       FROM submissions s
+      JOIN daily_words d ON d.id = s.daily_word_id
       JOIN users u ON u.id = s.user_id
       WHERE s.status = 'valid'
-        AND s.received_at >= ${monthStart(now).toISOString()}::timestamptz
-        AND s.received_at < ${nextMonthStart(now).toISOString()}::timestamptz
+        AND ${inMonth(month)}
         AND u.banned_at IS NULL AND u.username IS NOT NULL
       GROUP BY s.user_id
       ORDER BY points DESC, MAX(s.received_at) ASC, s.user_id
     `),
   ).map((r) => ({ user_id: r.user_id, points: Number(r.points) }));
-  standingsCache.set(ctx.db, { month, builtAt: Date.now(), rows });
+  for (const [m, c] of cache) if (Date.now() - c.builtAt >= STANDINGS_TTL_MS) cache.delete(m);
+  cache.set(month, { builtAt: Date.now(), rows });
   return rows;
 }
 
@@ -60,7 +72,7 @@ async function globalRanked(ctx: Ctx, me: UserRow): Promise<Ranked[]> {
     .from(blocks)
     .where(or(eq(blocks.blockerId, me.id), eq(blocks.blockedId, me.id)));
   const hidden = new Set(blockRows.map((b) => (b.blockerId === me.id ? b.blockedId : b.blockerId)));
-  const rows = await globalStandings(ctx);
+  const rows = await globalStandings(ctx, playerMonth(me, ctx.clock.now()));
   const visible = hidden.size ? rows.filter((r) => !hidden.has(r.user_id)) : rows;
   return visible.map((r, i) => ({ ...r, rank: i + 1 }));
 }
@@ -70,9 +82,7 @@ async function globalRanked(ctx: Ctx, me: UserRow): Promise<Ranked[]> {
  * first (earliest latest-find), then user id, so ranks are stable across pages. The global board orders the same way.
  */
 function friendsRankedQuery(ctx: Ctx, me: UserRow, memberIds: string[]) {
-  const now = ctx.clock.now();
-  const from = monthStart(now).toISOString();
-  const to = nextMonthStart(now).toISOString();
+  const month = playerMonth(me, ctx.clock.now());
   const members = sql.join(
     memberIds.map((id) => sql`${id}::uuid`),
     sql`, `,
@@ -81,7 +91,8 @@ function friendsRankedQuery(ctx: Ctx, me: UserRow, memberIds: string[]) {
     WITH scores AS (
       SELECT s.user_id, SUM(s.points + s.combo_points)::int AS points, MAX(s.received_at) AS last_at
       FROM submissions s
-      WHERE s.status = 'valid' AND s.received_at >= ${from}::timestamptz AND s.received_at < ${to}::timestamptz
+      JOIN daily_words d ON d.id = s.daily_word_id
+      WHERE s.status = 'valid' AND ${inMonth(month)}
       GROUP BY s.user_id
     ),
     pool AS (
@@ -109,7 +120,8 @@ export async function getLeaderboard(
   /** Offset from the previous page's nextCursor (validated digits), or none for the first page. */
   cursor: string | undefined,
 ): Promise<Leaderboard> {
-  const now = ctx.clock.now();
+  const day = resolveDay(me, ctx.clock.now());
+  const month = day.date.slice(0, 7);
   const offset = cursor ? Number(cursor) : 0;
   let page: Ranked[];
   let mine: Ranked | undefined;
@@ -136,30 +148,31 @@ export async function getLeaderboard(
   };
 
   return {
-    month: gameMonth(now),
-    resetsAt: nextMonthStart(now).toISOString(),
+    month,
+    resetsAt: dateStart(`${addMonths(month, 1)}-01`, day.wave).toISOString(),
     entries: shown.map(entry).filter((e): e is LeaderboardEntry => e !== null),
     me: mine ? entry(mine) : null,
     nextCursor: page.length > PAGE_SIZE ? String(offset + PAGE_SIZE) : null,
   };
 }
 
-/** This month's points (finds plus combo bonuses) of each of `userIds`; players without any are left out. */
-export async function monthTotals(ctx: Ctx, userIds: string[]): Promise<Map<string, number>> {
+/**
+ * `month`'s points (finds plus combo bonuses) of each of `userIds`; players without any are left out. The
+ * month defaults to the current one of the default wave.
+ */
+export async function monthTotals(ctx: Ctx, userIds: string[], month = gameMonth(ctx.clock.now())): Promise<Map<string, number>> {
   if (!userIds.length) return new Map();
-  const now = ctx.clock.now();
   const ids = sql.join(
     userIds.map((id) => sql`${id}::uuid`),
     sql`, `,
   );
   const rows = rowsOf<{ user_id: string; points: number }>(
     await ctx.db.execute(sql`
-      SELECT user_id, SUM(points + combo_points)::int AS points
-      FROM submissions
-      WHERE status = 'valid' AND user_id IN (${ids})
-        AND received_at >= ${monthStart(now).toISOString()}::timestamptz
-        AND received_at < ${nextMonthStart(now).toISOString()}::timestamptz
-      GROUP BY user_id
+      SELECT s.user_id, SUM(s.points + s.combo_points)::int AS points
+      FROM submissions s
+      JOIN daily_words d ON d.id = s.daily_word_id
+      WHERE s.status = 'valid' AND s.user_id IN (${ids}) AND ${inMonth(month)}
+      GROUP BY s.user_id
     `),
   );
   return new Map(rows.map((r) => [r.user_id, Number(r.points)]));

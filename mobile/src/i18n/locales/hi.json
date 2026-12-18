@@ -181,7 +181,9 @@
     "summaryLocked_other": "{{count}} में से {{found}} शब्द मिले, Premium शब्द लॉक है",
     "ptsToday": "आज के अंक",
     "foundOf": "{{found}}/{{total}} मिले",
-    "untilNewWords": "नए शब्दों तक"
+    "untilNewWords": "नए शब्दों तक",
+    "waitingTitle": "जल्द नए शब्द",
+    "waitingHint": "आपका टाइम ज़ोन बदल गया है। आपके अगले शब्द {{time}} बजे आएँगे।"
   },
   "leaderboard": {
     "title": "लीडरबोर्ड",
@@ -449,7 +451,7 @@
   "notifications": {
     "title": "सूचनाएँ",
     "daily": "नए शब्द",
-    "dailyHint": "जब दिन के शब्द 12:00 UTC पर आते हैं",
+    "dailyHint": "जब दिन के शब्द आते हैं, आपके समय से दोपहर के आसपास",
     "friendRequests": "फ़्रेंड रिक्वेस्ट",
     "friendRequestsHint": "नई रिक्वेस्ट, और जब कोई आपकी रिक्वेस्ट स्वीकार करे",
     "leaderboard": "दोस्तों की लीडरबोर्ड",

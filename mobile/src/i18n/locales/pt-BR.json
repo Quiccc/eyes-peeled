@@ -185,7 +185,9 @@
     "summaryLocked_other": "{{found}} de {{count}} palavras encontradas, palavra Premium bloqueada",
     "ptsToday": "pts hoje",
     "foundOf": "{{found}}/{{total}} encontradas",
-    "untilNewWords": "até novas palavras"
+    "untilNewWords": "até novas palavras",
+    "waitingTitle": "Novas palavras em breve",
+    "waitingHint": "Você mudou de fuso horário. Suas próximas palavras chegam às {{time}}."
   },
   "leaderboard": {
     "title": "Ranking",
@@ -472,7 +474,7 @@
   "notifications": {
     "title": "Notificações",
     "daily": "Palavras novas",
-    "dailyHint": "Quando as palavras do dia saem às 12:00 UTC",
+    "dailyHint": "Quando as palavras do dia saem, por volta do meio-dia no seu horário",
     "friendRequests": "Pedidos de amizade",
     "friendRequestsHint": "Pedidos novos e quando aceitam o seu",
     "leaderboard": "Ranking de amigos",

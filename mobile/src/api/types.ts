@@ -107,10 +107,14 @@ export type DailyWord = {
 };
 
 export type Daily = {
-  /** Game date, YYYY-MM-DD (game days start at 12:00 UTC) */
+  /**
+   * The player's game date, YYYY-MM-DD. Game days start around local noon, from the time zone the app sends
+   * (X-Time-Zone); players in different time zones get different words.
+   */
   date: string;
-  /** ISO 8601 instant of the next reset (12:00 UTC) */
+  /** ISO 8601 instant of the player's next reset. */
   nextResetAt: string;
+  /** Empty while the player waits for their new time zone's day after moving west: words come at nextResetAt. */
   words: DailyWord[];
 };
 
