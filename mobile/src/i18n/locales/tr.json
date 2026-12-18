@@ -62,7 +62,8 @@
     "addPicture": "Profil fotoğrafı ekle",
     "premiumMember": "Premium üye",
     "loadingFinds": "Bulduklarına bakılıyor",
-    "noFindsHint": "Kelimelerin seni bekliyor. Sıralamaya girmek için birini fotoğrafla."
+    "noFindsHint": "Kelimelerin seni bekliyor. Sıralamaya girmek için birini fotoğrafla.",
+    "howToPlay": "Nasıl oynanır"
   },
   "friends": {
     "friendsSince": "{{date}} tarihinden beri arkadaş",
@@ -139,7 +140,7 @@
       },
       "premiumWord": {
         "title": "Günlük Premium kelime",
-        "body": "Her gün 1000 puana kadar değerinde, daha zorlu bir 4. kelime."
+        "body": "Her gün 250 puana kadar değerinde, daha zorlu bir 4. kelime."
       },
       "payOnce": {
         "title": "Bir kez öde",
@@ -177,7 +178,9 @@
     "summaryLocked_other": "{{count}} kelimeden {{found}} tanesi bulundu, Premium kelime kilitli",
     "ptsToday": "bugünkü puan",
     "foundOf": "{{found}}/{{total}} bulundu",
-    "untilNewWords": "yeni kelimelere kalan"
+    "untilNewWords": "yeni kelimelere kalan",
+    "waitingTitle": "Yeni kelimeler yakında",
+    "waitingHint": "Saat dilimin değişti. Sıradaki kelimelerin gelme saati: {{time}}."
   },
   "leaderboard": {
     "title": "Sıralama",
@@ -402,9 +405,9 @@
     "nobodyYet": "Henüz kimse bulmadı",
     "huntersFound_one": "{{hunters}} avcı buldu",
     "huntersFound_other": "{{hunters}} avcı buldu",
-    "lockedA11y": "{{level}} kelime, en fazla 1000 puan, kilitli. Premium ile aç.",
+    "lockedA11y": "{{level}} kelime, en fazla 250 puan, kilitli. Premium ile aç.",
     "lockedTitle": "{{level}} kelime",
-    "lockedSubtitle": "1000 puana kadar, üstelik reklamsız",
+    "lockedSubtitle": "250 puana kadar, üstelik reklamsız",
     "unlock": "Kilidi aç"
   },
   "art": {
@@ -445,7 +448,7 @@
   "notifications": {
     "title": "Bildirimler",
     "daily": "Yeni kelimeler",
-    "dailyHint": "Günün kelimeleri UTC 12.00’de çıktığında",
+    "dailyHint": "Günün kelimeleri çıktığında, senin saatinle öğle saatlerinde",
     "friendRequests": "Arkadaşlık istekleri",
     "friendRequestsHint": "Yeni istekler ve biri isteğini kabul ettiğinde",
     "leaderboard": "Arkadaş sıralaması",
@@ -483,5 +486,35 @@
     "thanksTitle": "Bildirimin için teşekkürler",
     "thanksBody": "İnceleyeceğiz.",
     "failed": "Hata bildirimi gönderilemedi"
+  },
+  "tutorial": {
+    "title": "Nasıl oynanır",
+    "skip": "Geç",
+    "next": "İleri",
+    "done": "Hadi avlanalım!",
+    "page": "Sayfa {{current}} / {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Her gün yeni bir av",
+        "body": "Öğle saatlerinde yolunda yeni kelimeler belirir. Görevin: her birini gerçek dünyada bulmak."
+      },
+      "snap": {
+        "title": "Fotoğrafını çek",
+        "body": "Uygulamanın kamerasını gerçek nesneye doğrult ve canlı bir fotoğraf çek. Saniyeler içinde kontrol edilir."
+      },
+      "score": {
+        "title": "Puan topla",
+        "body": "Zor kelimeler daha çok kazandırır: {{easy}}, {{medium}} ya da {{hard}} puan. Acele et, puanlar gün içinde düşer. Yoldaki iki komşu kelimeyi bularak onları bağla: ilk bağ için +{{first}}, sonraki her bağ için +{{next}}."
+      },
+      "friends": {
+        "title": "Arkadaşlarınla avlan",
+        "body": "Arkadaş ekle ve aylık sıralamada onlarla yarış. Sıralama her ayın 1’inde sıfırlanır. Serini sürdürmek için her gün bir şey bul."
+      }
+    },
+    "sample": {
+      "easy": "Fincan",
+      "medium": "Şemsiye",
+      "hard": "Bisiklet"
+    }
   }
 }

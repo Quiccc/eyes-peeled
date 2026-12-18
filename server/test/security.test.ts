@@ -308,7 +308,8 @@ describe('cost and Premium (F3, F8)', () => {
       expect((await up(a.auth, words[0]!.id)).status).toBe(200);
       expect((await up(a.auth, words[1]!.id)).status).toBe(200);
       expect((await up(b.auth, words[0]!.id)).status).toBe(429);
-      tight.setNow('2026-11-15T12:00:01Z');
+      // The budget counts the last 24 hours.
+      tight.setNow('2026-11-15T18:00:01Z');
       const tomorrow = ((await tight.http().get('/daily').set(b.auth)).body as Daily).words;
       expect((await up(b.auth, tomorrow[0]!.id)).status).toBe(200);
     } finally {

@@ -195,7 +195,7 @@ export const mockApi: Api = {
     settlePending();
     const all = leaderboardEntries(scope);
     const start = Number(cursor ?? 0);
-    // Game months start at 12:00 UTC on the 1st, like game days.
+    // Game months start with the 1st's game day, at local noon.
     const now = new Date(Date.now() - DAY_OFFSET_MS);
     return {
       month: now.toISOString().slice(0, 7),

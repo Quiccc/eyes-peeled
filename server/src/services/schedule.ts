@@ -1,89 +1,89 @@
-import { and, eq, gte, lte } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 import type { Difficulty } from '@shared/types';
 
 import type { Ctx } from '../context';
-import { dailyWords, words } from '../db/schema';
+import { monthGroups, words } from '../db/schema';
 import { difficulties } from '../domain/enums';
-import type { MonthSchedule, ScheduleDay } from '../dto/admin';
+import { playDate, REFERENCE_WAVES, WAVES } from '../domain/waves';
+import type { MonthSchedule, ScheduleSlot } from '../dto/admin';
 import { badRequest, notFound } from '../lib/errors';
-import { addDays, gameDate, gameMonth, nextMonthStart, todayGame } from '../lib/time';
+import { daysInMonth, gameDate, gameMonth, nextMonthStart } from '../lib/time';
 import { pickWord } from './daily-words';
 
-/** The calendar of daily words, planned a month at a time in the admin panel (Schedule page). */
+/**
+ * The month's word groups, planned a month at a time in the admin panel (Schedule page). A group (slot) is
+ * locked once any wave has reached the day it plays it: players may already have seen it.
+ */
 
-/** Every date of a YYYY-MM month (already validated). */
-function monthDays(month: string): string[] {
-  const days: string[] = [];
-  for (let d = `${month}-01`; d.startsWith(month); d = addDays(d, 1)) days.push(d);
-  return days;
+/** Has any wave reached the day it plays `slot` of `month`? */
+function isLocked(month: string, slot: number, now: Date): boolean {
+  return WAVES.some((w) => playDate(month, slot, w) <= gameDate(now, w));
 }
 
 export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedule> {
-  const days = monthDays(month);
+  const now = ctx.clock.now();
   const rows = await ctx.db
-    .select({
-      dailyWordId: dailyWords.id,
-      date: dailyWords.date,
-      difficulty: dailyWords.difficulty,
-      wordId: words.id,
-      label: words.label,
-    })
-    .from(dailyWords)
-    .innerJoin(words, eq(words.id, dailyWords.wordId))
-    .where(and(gte(dailyWords.date, days[0]!), lte(dailyWords.date, days[days.length - 1]!)));
+    .select({ slot: monthGroups.slot, difficulty: monthGroups.difficulty, wordId: words.id, label: words.label })
+    .from(monthGroups)
+    .innerJoin(words, eq(words.id, monthGroups.wordId))
+    .where(eq(monthGroups.month, month));
 
-  const byDay = new Map<string, ScheduleDay>(
-    days.map((date) => [date, { date, words: { easy: null, medium: null, hard: null, expert: null } }]),
-  );
-  for (const r of rows) {
-    byDay.get(r.date)!.words[r.difficulty] = { dailyWordId: r.dailyWordId, wordId: r.wordId, label: r.label };
-  }
-  return { month, today: todayGame(ctx.clock), days: [...byDay.values()] };
+  const slots: ScheduleSlot[] = Array.from({ length: daysInMonth(month) }, (_, i) => {
+    const slot = i + 1;
+    return {
+      slot,
+      words: { easy: null, medium: null, hard: null, expert: null },
+      firstPlay: WAVES.map((w) => playDate(month, slot, w)).sort()[0]!,
+      plays: REFERENCE_WAVES.map((r) => ({ region: r.region, date: playDate(month, slot, r.wave) })),
+      locked: isLocked(month, slot, now),
+    };
+  });
+  for (const r of rows) slots[r.slot - 1]!.words[r.difficulty] = { wordId: r.wordId, label: r.label };
+  return { month, slots };
 }
 
 /**
- * Fill every empty slot of `month` from today on. Never overwrites a planned day. Picks only enabled
- * words, avoiding repeats within 14 days. Returns how many slots were filled.
+ * Fill every empty place of `month`'s groups. Never changes a planned one. Picks only enabled words,
+ * spreading repeats (see pickWord). Returns how many places were filled.
  */
 export async function fillMonth(ctx: Ctx, month: string): Promise<{ filled: number; schedule: MonthSchedule }> {
-  const today = todayGame(ctx.clock);
   const before = await getSchedule(ctx, month);
   let filled = 0;
-  for (const day of before.days) {
-    if (day.date < today) continue;
+  for (const s of before.slots) {
     for (const difficulty of difficulties) {
-      if (day.words[difficulty]) continue;
-      const pick = await pickWord(ctx, day.date, difficulty);
+      if (s.words[difficulty]) continue;
+      const pick = await pickWord(ctx, month, s.slot, difficulty);
       if (!pick) throw badRequest(`No enabled ${difficulty} words. Add or enable some first.`);
       const inserted = await ctx.db
-        .insert(dailyWords)
-        .values({ date: day.date, difficulty, wordId: pick.id })
+        .insert(monthGroups)
+        .values({ month, slot: s.slot, difficulty, wordId: pick.id })
         .onConflictDoNothing()
-        .returning({ id: dailyWords.id });
+        .returning({ slot: monthGroups.slot });
       filled += inserted.length;
     }
   }
   return { filled, schedule: await getSchedule(ctx, month) };
 }
 
-/** Change one future day's word. Today and past days are locked: players may already have played them. */
-export async function setDay(ctx: Ctx, date: string, difficulty: Difficulty, wordId: string): Promise<void> {
-  if (date <= todayGame(ctx.clock)) throw badRequest("Today's and past words can't be changed.");
+/** Change one word of a group that no wave has played yet. */
+export async function setSlot(ctx: Ctx, month: string, slot: number, difficulty: Difficulty, wordId: string): Promise<void> {
+  if (slot < 1 || slot > daysInMonth(month)) throw badRequest(`${month} has no group ${slot}.`);
+  if (isLocked(month, slot, ctx.clock.now())) throw badRequest('Players have already had this group. It can\'t be changed.');
   const [word] = await ctx.db.select().from(words).where(eq(words.id, wordId));
   if (!word) throw notFound('Word not found.');
   if (word.difficulty !== difficulty) throw badRequest(`"${word.label}" is a ${word.difficulty} word, not ${difficulty}.`);
   if (!word.enabled) throw badRequest(`"${word.label}" is retired. Enable it first.`);
 
   await ctx.db
-    .insert(dailyWords)
-    .values({ date, difficulty, wordId })
-    .onConflictDoUpdate({ target: [dailyWords.date, dailyWords.difficulty], set: { wordId } });
+    .insert(monthGroups)
+    .values({ month, slot, difficulty, wordId })
+    .onConflictDoUpdate({ target: [monthGroups.month, monthGroups.slot, monthGroups.difficulty], set: { wordId } });
 }
 
 /**
- * AUTO_SCHEDULE: during the 1st-7th of each month, fill next month's empty days. Returns the number of
- * slots filled. Safe to call often: planned days are never changed.
+ * AUTO_SCHEDULE: during the 1st-7th of each month, fill next month's empty places. Returns the number
+ * filled. Safe to call often: planned places are never changed.
  */
 export async function autoSchedule(ctx: Ctx): Promise<number> {
   const now = ctx.clock.now();

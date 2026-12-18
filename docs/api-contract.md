@@ -59,10 +59,12 @@ Premium purchase (see [Purchases](#purchases-premium)). The app hides ads and sh
 |---|---|---|
 | GET | `/daily` | `Daily` `{ date, nextResetAt, words: DailyWord[3 or 4] }` |
 
-- 3 words a day for everyone, one per difficulty (`easy`, `medium`, `hard`), plus a 4th `expert` word for Premium users only. Order: easy → expert.
+- 3 words a day for each player, one per difficulty (`easy`, `medium`, `hard`), plus a 4th `expert` word for Premium users only. Order: easy → expert.
 - Do **not** include the `expert` word for users without `isPremium`. The app shows a locked teaser card in its place.
 - Players see these levels as **Rookie** (`easy`), **Scout** (`medium`), **Ranger** (`hard`) and **Premium** (`expert`). The names are display-only; the API keys stay as listed here.
-- The day rolls over at **12:00 UTC** for everyone (midday in Europe, morning in the Americas, evening in Asia). Game day `D` runs from `D` 12:00 UTC to `D+1` 12:00 UTC, and `date` is `D`. `nextResetAt` is the next 12:00 UTC, and the app's countdown uses it. The hour is `DAY_START_HOUR_UTC` in `server/src/lib/time.ts`.
+- **Game days start around local noon.** The app sends the device's IANA time zone as `X-Time-Zone` on every request (e.g. `Asia/Tokyo`). The server puts each player in a **release wave**: one of 14 waves whose day starts every second hour in UTC, the one starting at 11:00–12:59 in the zone's standard time, so 12:00–13:59 during daylight saving (`server/src/domain/waves.ts`). Players with no known zone are in the wave starting at 12:00 UTC. `date` is the player's game date, and `nextResetAt` is when their next day starts; the app's countdown uses it.
+- **Waves get different words on the same date.** The words are planned a month ahead as groups (one per day of the month), and every wave plays every group once a month in its own order, so a group seen in one time zone reaches the others days later. `foundCount`, `firstFoundAt` and `Submission.rank` count only players of the same wave.
+- **Changing time zone** takes effect from the player's next game day: the new wave starts on the date after the last one they sent a photo for. Nobody plays a date twice or reaches the next date early by changing zone. After moving west, the new wave may not have reached that date yet: `/daily` then returns `words: []`, and `nextResetAt` is when the words come (the app shows a short "new words soon" message).
 - Each word is the name of a physical object. Photos are judged by an AI vision model (Claude), so any object works; words are planned a month ahead in the admin panel (`server/admin/`) from the enabled words.
 - `word` is in the request's language (see [Conventions](#conventions)). Each word has an English label, which is what Claude looks for, plus a translation per language edited in the admin panel; a missing translation shows the English label.
 - `foundCount` is the number of distinct users with a valid submission for that word today.
@@ -106,8 +108,8 @@ The server records `verified`, `verified_weak`, `missing` or `failed` on the pho
 ### Scoring (suggested)
 
 ```
-maxPoints = { easy: 100, medium: 250, hard: 500, expert: 1000 }
-elapsedH  = (receivedAt - dayStart) / 1h   // dayStart = the 12:00 UTC that began the game day
+maxPoints = { easy: 100, medium: 250, hard: 500, expert: 250 }
+elapsedH  = (receivedAt - dayStart) / 1h   // dayStart = when the player's wave began the game day
 points    = max(round(maxPoints * 0.2), round(maxPoints * (1 - elapsedH / 24)))
 ```
 
@@ -115,10 +117,10 @@ You can add a bonus for being in the first N finders by `rank`. The app only dis
 
 ### Combos
 
-The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same game day. The order of the two finds doesn't matter. Each link pays a bonus that grows through the day:
+The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same game day. The order of the two finds doesn't matter. The first link of the day pays +50, later ones +100:
 
 ```
-1st link +50, 2nd link +100, 3rd link +200   (free max 150, Premium max 350)
+1st link +50, 2nd link +100, 3rd link +100   (free max 150, Premium max 250)
 ```
 
 - The bonus goes to `Submission.comboPoints` of the find that **completed** the link. A find that closes two links at once (the middle word, found last) gets both. `comboPoints` is not included in `points`.
@@ -158,7 +160,7 @@ One non-consumable purchase, **Premium**: no ads + the daily Expert word. It is 
 |---|---|---|---|
 | GET | `/leaderboard` | `scope=global\|friends`, `cursor?` | `Leaderboard` `{ month, resetsAt, entries, me, nextCursor }` |
 
-- Points (finds plus their combo bonuses) add up per **game month**: the month of the find's game date. The board wipes at 12:00 UTC on the 1st, and `resetsAt` is that instant.
+- Points (finds plus their combo bonuses) add up per **game month**: the month of the find's game date. The board is the caller's month; it wipes when the caller's game day of the 1st starts, and `resetsAt` is that instant. Every wave plays every word group once a month, so monthly totals compare fairly across time zones.
 - `friends` scope = the user plus their accepted friends. Always include the user, even at 0 points.
 - `me` is the caller's own entry, so the app can pin it when it falls outside the loaded page.
 - **Ties:** two users with the same points never share a rank. Break ties by who reached that total first (the earliest `receivedAt` of their latest valid submission this month), then by user id, so ranks are stable across pages and refreshes.
@@ -202,7 +204,7 @@ Image URLs in `FeedItem.imageUrl` and `Submission.imageUrl` should be short-live
 
 - `monthPoints` / `monthRank`: the user's entry on the global board for the current month (`monthRank: null` with 0 points).
 - `totalFinds`: all-time count of valid submissions.
-- `streak`: the number of consecutive game days, ending today or yesterday, with **at least one valid find**. A streak still counts during today until the next 12:00 UTC reset, so it doesn't show 0 in the morning before the user has played. Missing a whole game day resets it to 0.
+- `streak`: the number of consecutive game days, ending today or yesterday, with **at least one valid find**. A streak still counts during today until the player's next reset, so it doesn't show 0 in the morning before the user has played. Missing a whole game day resets it to 0.
 
 ## Safety (App Store guideline 1.2: user-generated content)
 
@@ -257,7 +259,7 @@ The app shows `message` as-is, so write it for players, not developers. Player-f
 
 ## Minimum app version
 
-The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `version` in `mobile/app.json`) and `X-Platform: ios|android` on every request. When `MIN_APP_VERSION` is set on the server and the app's version is below it, the server answers `426 upgrade_required` (`server/src/middleware/app-version.ts`). For now the app shows the error `message`; a dedicated "Please update" screen with a store link is planned. Bump `version` in `mobile/app.json` for each store release so this check means something.
+The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `version` in `mobile/app.json`), `X-Platform: ios|android` and `X-Time-Zone: <IANA zone>` (see [Daily words](#daily-words)) on every request. When `MIN_APP_VERSION` is set on the server and the app's version is below it, the server answers `426 upgrade_required` (`server/src/middleware/app-version.ts`). For now the app shows the error `message`; a dedicated "Please update" screen with a store link is planned. Bump `version` in `mobile/app.json` for each store release so this check means something.
 
 ## Push notifications
 
@@ -272,7 +274,7 @@ The server sends through Expo's push service (FCM on Android, APNs on iOS). Each
 
 | Push | When | Setting | Limit | Opens |
 |---|---|---|---|---|
-| New words are live | Right after the 12:00 UTC reset (skipped if the server was down for 3 hours after it) | `daily` | once per day | `/` |
+| New words are live | Right after the player's reset, per wave (skipped if the server was down for 3 hours after it) | `daily` | once per day | `/` |
 | Friend request | Someone sends you one | `friendRequests` | one per sender per day | `/friends` |
 | Request accepted | Someone accepts yours | `friendRequests` | once per pair | `/user/:id` |
 | A friend passed you | A friend's find moves them ahead of you on the monthly friends board (points only; you need points too) | `leaderboard` | one per friend per day | `/leaderboard` |

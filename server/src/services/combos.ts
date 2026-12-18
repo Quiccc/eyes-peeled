@@ -6,7 +6,7 @@ import { difficulties } from '../domain/enums';
 import { comboCredits, comboForLinks, linksAmong } from './scoring';
 
 /**
- * Combo bonuses: adjacent trail nodes that a player found on the same UTC day link up and pay a
+ * Combo bonuses: adjacent trail nodes that a player found on the same game day link up and pay a
  * bonus (see COMBO_BONUS). The bonus is stored on the find that completed the link, so every
  * total stays a plain SUM(points + combo_points).
  */

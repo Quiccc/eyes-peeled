@@ -248,11 +248,14 @@ describe('monthly results', () => {
     await find(b, 0);
     await find(d, 0);
 
-    t.setNow('2026-12-01T12:30:00Z'); // too soon after the reset
+    // Sent an hour after the last wave (days starting 00:00 UTC the next day) starts December.
+    t.setNow('2026-12-01T13:00:00Z'); // wave 12 has started December, the last wave hasn't
     expect(await sendMonthlyResults(t.ctx)).toBe(0);
-    t.setNow('2026-12-01T13:00:00Z');
+    t.setNow('2026-12-02T00:30:00Z'); // too soon after the last wave's reset
+    expect(await sendMonthlyResults(t.ctx)).toBe(0);
+    t.setNow('2026-12-02T01:00:00Z');
     expect(await sendMonthlyResults(t.ctx)).toBe(2);
-    t.setNow('2026-12-01T13:05:00Z');
+    t.setNow('2026-12-02T01:05:00Z');
     expect(await sendMonthlyResults(t.ctx)).toBe(0);
 
     expect((await sentTo('alex', '/leaderboard')).map((m) => m.body)).toEqual([

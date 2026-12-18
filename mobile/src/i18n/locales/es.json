@@ -66,7 +66,8 @@
     "addPicture": "Añadir foto de perfil",
     "premiumMember": "Miembro Premium",
     "loadingFinds": "Cargando tus hallazgos",
-    "noFindsHint": "Tus palabras te esperan. Fotografía una para entrar en la tabla."
+    "noFindsHint": "Tus palabras te esperan. Fotografía una para entrar en la tabla.",
+    "howToPlay": "Cómo se juega"
   },
   "friends": {
     "friendsSince": "Amigos desde {{date}}",
@@ -145,7 +146,7 @@
       },
       "premiumWord": {
         "title": "Palabra Premium diaria",
-        "body": "Una 4.ª palabra más difícil cada día, que vale hasta 1000 puntos."
+        "body": "Una 4.ª palabra más difícil cada día, que vale hasta 250 puntos."
       },
       "payOnce": {
         "title": "Paga una vez",
@@ -186,7 +187,9 @@
     "summaryLocked_other": "{{found}} de {{count}} palabras encontradas, palabra Premium bloqueada",
     "ptsToday": "pts hoy",
     "foundOf": "{{found}}/{{total}} encontradas",
-    "untilNewWords": "para nuevas palabras"
+    "untilNewWords": "para nuevas palabras",
+    "waitingTitle": "Pronto, palabras nuevas",
+    "waitingHint": "Cambiaste de zona horaria. Tus próximas palabras llegan a las {{time}}."
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -430,9 +433,9 @@
     "huntersFound_one": "{{hunters}} cazador la ha encontrado",
     "huntersFound_many": "{{hunters}} cazadores la han encontrado",
     "huntersFound_other": "{{hunters}} cazadores la han encontrado",
-    "lockedA11y": "Palabra {{level}}, hasta 1000 puntos, bloqueada. Desbloquéala con Premium.",
+    "lockedA11y": "Palabra {{level}}, hasta 250 puntos, bloqueada. Desbloquéala con Premium.",
     "lockedTitle": "Palabra {{level}}",
-    "lockedSubtitle": "Hasta 1000 pts, y sin anuncios",
+    "lockedSubtitle": "Hasta 250 pts, y sin anuncios",
     "unlock": "Desbloquear"
   },
   "art": {
@@ -473,7 +476,7 @@
   "notifications": {
     "title": "Notificaciones",
     "daily": "Palabras nuevas",
-    "dailyHint": "Cuando salen las palabras del día a las 12:00 UTC",
+    "dailyHint": "Cuando salen las palabras del día, hacia el mediodía en tu hora",
     "friendRequests": "Solicitudes de amistad",
     "friendRequestsHint": "Solicitudes nuevas y cuando aceptan la tuya",
     "leaderboard": "Tabla de amigos",
@@ -511,5 +514,35 @@
     "thanksTitle": "Gracias por el informe",
     "thanksBody": "Lo revisaremos.",
     "failed": "No se pudo enviar el informe de error"
+  },
+  "tutorial": {
+    "title": "Cómo se juega",
+    "skip": "Saltar",
+    "next": "Siguiente",
+    "done": "¡A cazar!",
+    "page": "Página {{current}} de {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Una caza nueva cada día",
+        "body": "Hacia el mediodía aparecen palabras nuevas en tu camino. Tu misión: encontrar cada una en el mundo real."
+      },
+      "snap": {
+        "title": "Hazle una foto",
+        "body": "Apunta la cámara de la app a la cosa real y haz una foto en directo. Se comprueba en segundos."
+      },
+      "score": {
+        "title": "Suma puntos",
+        "body": "Las palabras más difíciles dan más: {{easy}}, {{medium}} o {{hard}} puntos. Date prisa, los puntos bajan a lo largo del día. Encuentra dos palabras vecinas del camino para enlazarlas: +{{first}} por el primer enlace y +{{next}} por cada uno de los siguientes."
+      },
+      "friends": {
+        "title": "Caza con amigos",
+        "body": "Añade amigos y compite con ellos en el ranking del mes. Empieza de cero el día 1. Encuentra algo cada día para mantener tu racha."
+      }
+    },
+    "sample": {
+      "easy": "Taza",
+      "medium": "Paraguas",
+      "hard": "Bicicleta"
+    }
   }
 }

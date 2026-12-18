@@ -65,7 +65,8 @@
     "addPicture": "Add a profile picture",
     "premiumMember": "Premium member",
     "loadingFinds": "Loading your finds",
-    "noFindsHint": "Your words are waiting. Snap one to get on the board."
+    "noFindsHint": "Your words are waiting. Snap one to get on the board.",
+    "howToPlay": "How to play"
   },
   "friends": {
     "friendsSince": "Friends since {{date}}",
@@ -142,7 +143,7 @@
       },
       "premiumWord": {
         "title": "Daily Premium word",
-        "body": "A tougher 4th word every day, worth up to 1000 points."
+        "body": "A tougher 4th word every day, worth up to 250 points."
       },
       "payOnce": {
         "title": "Pay once",
@@ -180,7 +181,9 @@
     "summaryLocked_other": "{{found}} of {{count}} words found, Premium word locked",
     "ptsToday": "pts today",
     "foundOf": "{{found}}/{{total}} found",
-    "untilNewWords": "until new words"
+    "untilNewWords": "until new words",
+    "waitingTitle": "New words soon",
+    "waitingHint": "You changed time zones. Your next words arrive at {{time}}."
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -405,9 +408,9 @@
     "nobodyYet": "Nobody has found it yet",
     "huntersFound_one": "{{hunters}} hunter has found it",
     "huntersFound_other": "{{hunters}} hunters have found it",
-    "lockedA11y": "{{level}} word, up to 1000 points, locked. Unlock with Premium.",
+    "lockedA11y": "{{level}} word, up to 250 points, locked. Unlock with Premium.",
     "lockedTitle": "{{level}} word",
-    "lockedSubtitle": "Up to 1000 pts, plus no ads",
+    "lockedSubtitle": "Up to 250 pts, plus no ads",
     "unlock": "Unlock"
   },
   "art": {
@@ -448,7 +451,7 @@
   "notifications": {
     "title": "Notifications",
     "daily": "New words",
-    "dailyHint": "When the day’s words go live at 12:00 UTC",
+    "dailyHint": "When the day’s words go live, around noon your time",
     "friendRequests": "Friend requests",
     "friendRequestsHint": "New requests, and when someone accepts yours",
     "leaderboard": "Friends board",
@@ -486,5 +489,35 @@
     "thanksTitle": "Thanks for the report",
     "thanksBody": "We'll look into it.",
     "failed": "Couldn't send the bug report"
+  },
+  "tutorial": {
+    "title": "How to play",
+    "skip": "Skip",
+    "next": "Next",
+    "done": "Let's hunt!",
+    "page": "Page {{current}} of {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "A new hunt every day",
+        "body": "Around noon, new words appear on your trail. Your job: find each one out in the real world."
+      },
+      "snap": {
+        "title": "Snap it",
+        "body": "Point the in-app camera at the real thing and take a live photo. It gets checked in seconds."
+      },
+      "score": {
+        "title": "Score points",
+        "body": "Harder words pay more: {{easy}}, {{medium}} or {{hard}} points. Be quick, points drop through the day. Find two neighbouring words on the trail to link them: +{{first}} for the first link, +{{next}} for each one after."
+      },
+      "friends": {
+        "title": "Hunt with friends",
+        "body": "Add friends and race them on the monthly leaderboard. It starts fresh on the 1st. Find something every day to keep your streak going."
+      }
+    },
+    "sample": {
+      "easy": "Cup",
+      "medium": "Umbrella",
+      "hard": "Bicycle"
+    }
   }
 }

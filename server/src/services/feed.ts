@@ -1,12 +1,12 @@
-import { and, eq, gte, inArray, isNull, lt, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, or } from 'drizzle-orm';
 
 import type { FeedItem } from '@shared/types';
 
 import type { Ctx } from '../context';
-import { submissions, users, type SubmissionRow, type UserRow } from '../db/schema';
+import { dailyWords, submissions, users, type SubmissionRow, type UserRow } from '../db/schema';
 import { toFeedItem } from '../lib/present';
-import { dayStart, nextDayStart } from '../lib/time';
 import { dailyWordInfo } from './daily-words';
+import { currentDates } from './player-day';
 import { reactionsFor } from './reactions';
 import { blockedIds, friendIds } from './relationships';
 
@@ -18,22 +18,26 @@ export async function feedToday(ctx: Ctx, me: UserRow): Promise<FeedItem[]> {
   return todaysFinds(ctx, me.id, ids);
 }
 
-/** Valid submissions of `userIds` received this game day, minus photos hidden after reports (only their owner sees those). */
-function validToday(ctx: Ctx, viewerId: string, userIds: string[]): Promise<SubmissionRow[]> {
-  const now = ctx.clock.now();
-  if (!userIds.length) return Promise.resolve([]);
-  return ctx.db
-    .select()
+/**
+ * Valid submissions of `userIds` for words of each one's current game day (players in other time zones are on
+ * other days), minus photos hidden after reports (only their owner sees those).
+ */
+async function validToday(ctx: Ctx, viewerId: string, userIds: string[]): Promise<SubmissionRow[]> {
+  if (!userIds.length) return [];
+  const today = await currentDates(ctx, userIds);
+  const rows = await ctx.db
+    .select({ sub: submissions, date: dailyWords.date })
     .from(submissions)
+    .innerJoin(dailyWords, eq(dailyWords.id, submissions.dailyWordId))
     .where(
       and(
         inArray(submissions.userId, userIds),
         eq(submissions.status, 'valid'),
-        gte(submissions.receivedAt, dayStart(now)),
-        lt(submissions.receivedAt, nextDayStart(now)),
+        inArray(dailyWords.date, [...new Set(today.values())]),
         or(isNull(submissions.hiddenAt), eq(submissions.userId, viewerId)),
       ),
     );
+  return rows.filter((r) => today.get(r.sub.userId) === r.date).map((r) => r.sub);
 }
 
 /** Valid finds today by these users, newest first, with reactions as `viewerId` sees them. Banned users' finds are left out. */

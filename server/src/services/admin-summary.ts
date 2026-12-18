@@ -1,10 +1,11 @@
-import { and, eq, gte, isNotNull, lte, min, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, lte, min, sql } from 'drizzle-orm';
 
 import type { Ctx } from '../context';
-import { bugReports, dailyWords, reports, submissions, users, words } from '../db/schema';
+import { bugReports, dailyWords, monthGroups, reports, submissions, users, words } from '../db/schema';
 import { difficulties } from '../domain/enums';
+import { slotFor, WAVES } from '../domain/waves';
 import type { AdminSummary } from '../dto/admin';
-import { addDays, todayGame } from '../lib/time';
+import { addDays, DEFAULT_WAVE, gameDate, todayGame } from '../lib/time';
 
 /** Days ahead (today included) whose schedule the dashboard checks. */
 const SCHEDULE_DAYS = 14;
@@ -29,19 +30,30 @@ export async function adminSummary(ctx: Ctx): Promise<AdminSummary> {
     .from(bugReports)
     .where(eq(bugReports.status, 'open'));
 
-  const todays = await ctx.db
-    .select({ difficulty: dailyWords.difficulty, label: words.label })
-    .from(dailyWords)
-    .innerJoin(words, eq(words.id, dailyWords.wordId))
-    .where(eq(dailyWords.date, today));
+  // The groups some wave plays in the next SCHEDULE_DAYS days.
+  const now = ctx.clock.now();
+  const needed = new Set<string>();
+  for (const wave of WAVES) {
+    const first = gameDate(now, wave);
+    for (let i = 0; i < SCHEDULE_DAYS; i++) {
+      const date = addDays(first, i);
+      needed.add(`${date.slice(0, 7)}:${slotFor(date, wave)}`);
+    }
+  }
+  const months = [...new Set([...needed].map((k) => k.slice(0, 7)))];
+  const groups = await ctx.db
+    .select({ month: monthGroups.month, slot: monthGroups.slot, difficulty: monthGroups.difficulty, label: words.label })
+    .from(monthGroups)
+    .innerJoin(words, eq(words.id, monthGroups.wordId))
+    .where(inArray(monthGroups.month, months));
+  const planned = groups.filter((g) => needed.has(`${g.month}:${g.slot}`)).length;
+  const todaySlot = slotFor(today, DEFAULT_WAVE);
   const todayWords = Object.fromEntries(
-    difficulties.map((d) => [d, todays.find((w) => w.difficulty === d)?.label ?? null]),
+    difficulties.map((d) => [
+      d,
+      groups.find((g) => g.month === today.slice(0, 7) && g.slot === todaySlot && g.difficulty === d)?.label ?? null,
+    ]),
   ) as AdminSummary['today']['words'];
-
-  const [planned] = await ctx.db
-    .select({ n: sql<number>`count(*)::int`.mapWith(Number) })
-    .from(dailyWords)
-    .where(and(gte(dailyWords.date, today), lte(dailyWords.date, addDays(today, SCHEDULE_DAYS - 1))));
 
   // Like the Stats page: a removed photo was a find before moderation.
   const isFind = sql`${submissions.status} in ('valid', 'removed')`;
@@ -73,7 +85,7 @@ export async function adminSummary(ctx: Ctx): Promise<AdminSummary> {
     oldestOpenReportAt: open?.oldest?.toISOString() ?? null,
     openBugs: bugs?.n ?? 0,
     today: { date: today, words: todayWords },
-    emptySlots: Math.max(0, SCHEDULE_DAYS * difficulties.length - (planned?.n ?? 0)),
+    emptySlots: Math.max(0, needed.size * difficulties.length - planned),
     last7: {
       attempts: week?.attempts ?? 0,
       finds,

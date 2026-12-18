@@ -5,8 +5,8 @@ import { dailyWords, friendships, refreshTokens, reports, submissions, users, wo
 import type { PlayerFilter } from '../domain/enums';
 import type { AdminPlayerDetail, AdminPlayerRow } from '../dto/admin';
 import { notFound } from '../lib/errors';
-import { todayGame } from '../lib/time';
 import { monthTotals } from './leaderboard';
+import { resolveDay } from './player-day';
 import { streakFrom } from './profile';
 
 /**
@@ -151,7 +151,7 @@ export async function playerDetail(ctx: Ctx, id: string): Promise<AdminPlayerDet
     monthPoints: (await monthTotals(ctx, [id])).get(id) ?? 0,
     streak: streakFrom(
       days.map((d) => d.day),
-      todayGame(ctx.clock),
+      resolveDay(row.user, ctx.clock.now()).date,
     ),
     lastSeenAt: seen?.at?.toISOString() ?? null,
     friends: friends?.n ?? 0,

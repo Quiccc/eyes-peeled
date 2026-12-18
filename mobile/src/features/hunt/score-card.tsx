@@ -114,13 +114,15 @@ type Props = {
   rank: number | null;
   /** Shown under the card, after the total (e.g. "All 5 found today"). */
   footer?: ReactNode;
+  /** No success haptic (the tutorial plays the card on a loop). */
+  quiet?: boolean;
 };
 
 /**
  * "Nice find!", laid out like the miss screen: a big green title, the points counting up under it, the
  * rank as a line of text, and the combo chip with the new total. Choreographed as one short sequence.
  */
-export function ScoreCard({ title, points, comboPoints, rank, footer }: Props) {
+export function ScoreCard({ title, points, comboPoints, rank, footer, quiet = false }: Props) {
   const fmt = useFormat();
   const { t } = useTranslation();
   const theme = useTheme();
@@ -135,14 +137,14 @@ export function ScoreCard({ title, points, comboPoints, rank, footer }: Props) {
   const pointsStyle = [styles.points, compact && styles.pointsCompact, tight && styles.pointsTight];
 
   useEffect(() => {
-    success();
+    if (!quiet) success();
     if (!reduced) {
       bump.value = withDelay(
         T.bump,
         withSequence(withTiming(1.08, { duration: 150 }), withTiming(1, { duration: 150, easing: Easing.out(Easing.quad) })),
       );
     }
-  }, [reduced, bump]);
+  }, [reduced, bump, quiet]);
 
   const bumpStyle = useAnimatedStyle(() => ({ transform: [{ scale: bump.value }] }));
   const hasCombo = comboPoints > 0;

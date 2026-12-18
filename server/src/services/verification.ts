@@ -70,7 +70,7 @@ export function passes(verdict: Verdict, threshold: number) {
 export async function markValid(
   ctx: Ctx,
   sub: { id: string; userId: string; dailyWordId: string; receivedAt: Date },
-  word: { date: string; difficulty: Difficulty },
+  word: { date: string; wave: number; difficulty: Difficulty },
   from: 'pending' | 'invalid',
   extra: { confidence?: number | null; source?: PhotoSource | null } = {},
 ): Promise<boolean> {
@@ -87,7 +87,7 @@ export async function markValid(
         status: 'valid',
         ...(extra.confidence !== undefined && { confidence: extra.confidence }),
         ...(extra.source !== undefined && { source: extra.source }),
-        points: pointsFor(word.difficulty, sub.receivedAt),
+        points: pointsFor(word.difficulty, sub.receivedAt, word.wave),
         rank: (before?.n ?? 0) + 1,
         message: null,
         messageCode: null,
@@ -149,7 +149,7 @@ export async function decide(ctx: Ctx, submissionId: string, photo?: Buffer): Pr
     await notifyPassed(ctx, sub.userId, submissionId).catch((err: unknown) =>
       logger.error({ err, submissionId }, 'passed-you push failed'),
     );
-    await notifyAllFound(ctx, sub.userId, word.date).catch((err: unknown) =>
+    await notifyAllFound(ctx, sub.userId, word).catch((err: unknown) =>
       logger.error({ err, submissionId }, 'all-found push failed'),
     );
   } catch (e) {

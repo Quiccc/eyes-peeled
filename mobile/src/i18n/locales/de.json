@@ -62,7 +62,8 @@
     "addPicture": "Profilbild hinzufügen",
     "premiumMember": "Premium-Mitglied",
     "loadingFinds": "Deine Funde werden geladen",
-    "noFindsHint": "Deine Wörter warten. Fotografiere eins, um in die Rangliste zu kommen."
+    "noFindsHint": "Deine Wörter warten. Fotografiere eins, um in die Rangliste zu kommen.",
+    "howToPlay": "So wird gespielt"
   },
   "friends": {
     "friendsSince": "Befreundet seit {{date}}",
@@ -139,7 +140,7 @@
       },
       "premiumWord": {
         "title": "Tägliches Premium-Wort",
-        "body": "Jeden Tag ein kniffligeres 4. Wort, bis zu 1000 Punkte wert."
+        "body": "Jeden Tag ein kniffligeres 4. Wort, bis zu 250 Punkte wert."
       },
       "payOnce": {
         "title": "Einmal zahlen",
@@ -177,7 +178,9 @@
     "summaryLocked_other": "{{found}} von {{count}} Wörtern gefunden, Premium-Wort gesperrt",
     "ptsToday": "Pkt. heute",
     "foundOf": "{{found}}/{{total}} gefunden",
-    "untilNewWords": "bis zu neuen Wörtern"
+    "untilNewWords": "bis zu neuen Wörtern",
+    "waitingTitle": "Bald neue Wörter",
+    "waitingHint": "Du hast die Zeitzone gewechselt. Deine nächsten Wörter kommen um {{time}}."
   },
   "leaderboard": {
     "title": "Rangliste",
@@ -402,9 +405,9 @@
     "nobodyYet": "Noch hat es niemand gefunden",
     "huntersFound_one": "{{hunters}} Jäger hat es gefunden",
     "huntersFound_other": "{{hunters}} Jäger haben es gefunden",
-    "lockedA11y": "{{level}}-Wort, bis zu 1000 Punkte, gesperrt. Mit Premium freischalten.",
+    "lockedA11y": "{{level}}-Wort, bis zu 250 Punkte, gesperrt. Mit Premium freischalten.",
     "lockedTitle": "{{level}}-Wort",
-    "lockedSubtitle": "Bis zu 1000 Pkt., und keine Werbung",
+    "lockedSubtitle": "Bis zu 250 Pkt., und keine Werbung",
     "unlock": "Freischalten"
   },
   "art": {
@@ -445,7 +448,7 @@
   "notifications": {
     "title": "Mitteilungen",
     "daily": "Neue Wörter",
-    "dailyHint": "Wenn die Wörter des Tages um 12:00 UTC erscheinen",
+    "dailyHint": "Wenn die Wörter des Tages erscheinen, gegen Mittag deiner Zeit",
     "friendRequests": "Freundschaftsanfragen",
     "friendRequestsHint": "Neue Anfragen, und wenn jemand deine annimmt",
     "leaderboard": "Freundesrangliste",
@@ -483,5 +486,35 @@
     "thanksTitle": "Danke für deine Meldung",
     "thanksBody": "Wir sehen es uns an.",
     "failed": "Fehlerbericht konnte nicht gesendet werden"
+  },
+  "tutorial": {
+    "title": "So wird gespielt",
+    "skip": "Überspringen",
+    "next": "Weiter",
+    "done": "Los geht's!",
+    "page": "Seite {{current}} von {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Jeden Tag eine neue Jagd",
+        "body": "Gegen Mittag erscheinen neue Wörter auf deinem Pfad. Deine Aufgabe: Finde jedes davon in der echten Welt."
+      },
+      "snap": {
+        "title": "Knips es",
+        "body": "Richte die Kamera der App auf das echte Ding und mach ein Live-Foto. Es wird in Sekunden geprüft."
+      },
+      "score": {
+        "title": "Punkte sammeln",
+        "body": "Schwerere Wörter bringen mehr: {{easy}}, {{medium}} oder {{hard}} Punkte. Sei schnell, die Punkte sinken im Lauf des Tages. Finde zwei benachbarte Wörter auf dem Pfad, um sie zu verbinden: +{{first}} für die erste Verbindung, +{{next}} für jede weitere."
+      },
+      "friends": {
+        "title": "Jage mit Freunden",
+        "body": "Füge Freunde hinzu und tritt in der Monatsrangliste gegen sie an. Am 1. geht es von vorn los. Finde jeden Tag etwas, damit deine Serie hält."
+      }
+    },
+    "sample": {
+      "easy": "Tasse",
+      "medium": "Regenschirm",
+      "hard": "Fahrrad"
+    }
   }
 }

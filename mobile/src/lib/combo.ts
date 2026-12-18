@@ -1,13 +1,16 @@
-import type { DailyWord } from '@/api/types';
+import type { DailyWord, Difficulty } from '@/api/types';
 
 /**
  * Combos: two adjacent words on the Today trail that are both found (in any order) make a link, and each
- * link of the day pays more than the one before. The server decides the real bonus (Submission.comboPoints);
+ * link pays a bonus (the first +50, later ones +100). The server decides the real bonus (Submission.comboPoints);
  * these mirror its rules (server/src/services/scoring.ts) for the mock backend and the trail's labels.
  */
-export const COMBO_BONUS = [50, 100, 200] as const;
+export const COMBO_BONUS = [50, 100, 100] as const;
 
-/** Total bonus for a day with `links` links: 1 → 50, 2 → 150, 3 → 350. */
+/** Full points per word, mirroring MAX_POINTS in server/src/services/scoring.ts (the mock backend and the tutorial). */
+export const MAX_POINTS: Record<Difficulty, number> = { easy: 100, medium: 250, hard: 500, expert: 250 };
+
+/** Total bonus for a day with `links` links: 1 → 50, 2 → 150, 3 → 250. */
 export function comboForLinks(links: number): number {
   return COMBO_BONUS.slice(0, links).reduce((sum, b) => sum + b, 0);
 }

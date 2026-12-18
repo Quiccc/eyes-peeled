@@ -59,7 +59,8 @@
     "addPicture": "Tambah foto profil",
     "premiumMember": "Anggota Premium",
     "loadingFinds": "Memuat temuanmu",
-    "noFindsHint": "Kata-katamu sudah menunggu. Potret satu untuk masuk papan peringkat."
+    "noFindsHint": "Kata-katamu sudah menunggu. Potret satu untuk masuk papan peringkat.",
+    "howToPlay": "Cara bermain"
   },
   "friends": {
     "friendsSince": "Berteman sejak {{date}}",
@@ -134,7 +135,7 @@
       },
       "premiumWord": {
         "title": "Kata Premium harian",
-        "body": "Kata ke-4 yang lebih sulit setiap hari, bernilai hingga 1000 poin."
+        "body": "Kata ke-4 yang lebih sulit setiap hari, bernilai hingga 250 poin."
       },
       "payOnce": {
         "title": "Bayar sekali",
@@ -169,7 +170,9 @@
     "summaryLocked_other": "{{found}} dari {{count}} kata ditemukan, kata Premium terkunci",
     "ptsToday": "poin hari ini",
     "foundOf": "{{found}}/{{total}} ditemukan",
-    "untilNewWords": "sampai kata baru"
+    "untilNewWords": "sampai kata baru",
+    "waitingTitle": "Kata baru segera hadir",
+    "waitingHint": "Zona waktumu berubah. Kata berikutnya hadir pukul {{time}}."
   },
   "leaderboard": {
     "title": "Papan peringkat",
@@ -375,9 +378,9 @@
     "checkingPhoto": "Memeriksa fotomu…",
     "nobodyYet": "Belum ada yang menemukannya",
     "huntersFound_other": "{{hunters}} pemburu sudah menemukannya",
-    "lockedA11y": "Kata {{level}}, hingga 1000 poin, terkunci. Buka dengan Premium.",
+    "lockedA11y": "Kata {{level}}, hingga 250 poin, terkunci. Buka dengan Premium.",
     "lockedTitle": "Kata {{level}}",
-    "lockedSubtitle": "Hingga 1000 poin, plus tanpa iklan",
+    "lockedSubtitle": "Hingga 250 poin, plus tanpa iklan",
     "unlock": "Buka"
   },
   "art": {
@@ -418,7 +421,7 @@
   "notifications": {
     "title": "Notifikasi",
     "daily": "Kata baru",
-    "dailyHint": "Saat kata hari ini tayang pukul 12.00 UTC",
+    "dailyHint": "Saat kata hari ini tayang, sekitar tengah hari waktumu",
     "friendRequests": "Permintaan teman",
     "friendRequestsHint": "Permintaan baru, dan saat permintaanmu diterima",
     "leaderboard": "Peringkat teman",
@@ -456,5 +459,35 @@
     "thanksTitle": "Terima kasih atas laporannya",
     "thanksBody": "Kami akan memeriksanya.",
     "failed": "Tidak dapat mengirim laporan bug"
+  },
+  "tutorial": {
+    "title": "Cara bermain",
+    "skip": "Lewati",
+    "next": "Lanjut",
+    "done": "Ayo berburu!",
+    "page": "Halaman {{current}} dari {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Perburuan baru setiap hari",
+        "body": "Sekitar tengah hari, kata-kata baru muncul di jalurmu. Tugasmu: temukan masing-masing di dunia nyata."
+      },
+      "snap": {
+        "title": "Potret",
+        "body": "Arahkan kamera aplikasi ke benda aslinya dan ambil foto langsung. Fotonya diperiksa dalam hitungan detik."
+      },
+      "score": {
+        "title": "Kumpulkan poin",
+        "body": "Kata yang lebih sulit memberi lebih banyak: {{easy}}, {{medium}}, atau {{hard}} poin. Cepatlah, poin turun sepanjang hari. Temukan dua kata yang bersebelahan di jalur untuk menghubungkannya: +{{first}} untuk sambungan pertama, +{{next}} untuk setiap sambungan berikutnya."
+      },
+      "friends": {
+        "title": "Berburu bersama teman",
+        "body": "Tambahkan teman dan bersainglah di papan peringkat bulanan. Peringkat dimulai ulang setiap tanggal 1. Temukan sesuatu setiap hari agar rentetanmu tetap berjalan."
+      }
+    },
+    "sample": {
+      "easy": "Cangkir",
+      "medium": "Payung",
+      "hard": "Sepeda"
+    }
   }
 }

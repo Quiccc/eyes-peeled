@@ -2,8 +2,8 @@ import { and, eq, ne } from 'drizzle-orm';
 
 import type { Ctx } from '../context';
 import { dailyWords, submissions, users } from '../db/schema';
-import { todayGame } from '../lib/time';
-import { monthTotals } from './leaderboard';
+import { gameDate, todayGame } from '../lib/time';
+import { monthTotals, playerMonth } from './leaderboard';
 import { notifyLater } from './push';
 import { blockedIds, friendIds } from './relationships';
 
@@ -17,14 +17,23 @@ export async function notifyPassed(ctx: Ctx, passerId: string, submissionId: str
       .select({ points: submissions.points, combo: submissions.comboPoints, status: submissions.status })
       .from(submissions)
       .where(eq(submissions.id, submissionId)),
-    ctx.db.select({ username: users.username, bannedAt: users.bannedAt }).from(users).where(eq(users.id, passerId)),
+    ctx.db
+      .select({
+        username: users.username,
+        bannedAt: users.bannedAt,
+        wave: users.wave,
+        pendingWave: users.pendingWave,
+        pendingFrom: users.pendingFrom,
+      })
+      .from(users)
+      .where(eq(users.id, passerId)),
     friendIds(ctx, passerId),
     blockedIds(ctx, passerId),
   ]);
   if (find?.status !== 'valid' || !passer?.username || passer.bannedAt) return;
   const others = friends.filter((id) => !blocked.has(id));
   if (!others.length) return;
-  const totals = await monthTotals(ctx, [passerId, ...others]);
+  const totals = await monthTotals(ctx, [passerId, ...others], playerMonth(passer, ctx.clock.now()));
   const after = totals.get(passerId) ?? 0;
   const before = after - find.points - find.combo;
   const passed = others.filter((id) => {
@@ -43,13 +52,14 @@ export async function notifyPassed(ctx: Ctx, passerId: string, submissionId: str
  * After a valid find: if it was the player's last open word of today (the premium word doesn't count, so
  * everyone can finish), tell their friends. Once per player per day.
  */
-export async function notifyAllFound(ctx: Ctx, userId: string, date: string): Promise<void> {
-  if (date !== todayGame(ctx.clock)) return;
+export async function notifyAllFound(ctx: Ctx, userId: string, word: { date: string; wave: number }): Promise<void> {
+  const { date, wave } = word;
+  if (date !== gameDate(ctx.clock.now(), wave)) return;
   const [words, found, [player]] = await Promise.all([
     ctx.db
       .select({ id: dailyWords.id })
       .from(dailyWords)
-      .where(and(eq(dailyWords.date, date), ne(dailyWords.difficulty, 'expert'))),
+      .where(and(eq(dailyWords.date, date), eq(dailyWords.wave, wave), ne(dailyWords.difficulty, 'expert'))),
     ctx.db
       .select({ id: dailyWords.id })
       .from(submissions)

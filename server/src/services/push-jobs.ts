@@ -6,7 +6,8 @@ import { pruneAdminSessions } from '../middleware/admin';
 import type { Ctx } from '../context';
 import { jobRuns } from '../db/schema';
 import { rowsOf } from '../lib/sql';
-import { addDays, dayStart, gameDate, gameMonth, monthStart, nextDayStart } from '../lib/time';
+import { WAVES } from '../domain/waves';
+import { addDays, addMonths, dayStart, gameDate, gameMonth, monthStart, nextDayStart } from '../lib/time';
 import { streakFrom } from './profile';
 import { checkReceipts, notify, prunePushLog, sendDailyPush, type Push } from './push';
 
@@ -18,7 +19,7 @@ const HOUR_MS = 3_600_000;
 async function notifyEach(ctx: Ctx, recipients: { id: string; push: Push }[]): Promise<void> {
   const groups = new Map<string, { ids: string[]; push: Push }>();
   for (const r of recipients) {
-    const key = JSON.stringify([r.push.kind, r.push.params]);
+    const key = JSON.stringify([r.push.kind, r.push.key, r.push.params]);
     const group = groups.get(key) ?? { ids: [], push: r.push };
     group.ids.push(r.id);
     groups.set(key, group);
@@ -71,62 +72,69 @@ export function streakReminderAt(dayEnd: Date, timeZone: string | null): Date {
  */
 export async function sendStreakReminders(ctx: Ctx): Promise<number> {
   const now = ctx.clock.now();
-  if (now.getTime() - dayStart(now).getTime() < STREAK_EARLIEST_MS) return 0;
-  const today = gameDate(now);
-  const yesterday = addDays(today, -1);
+  // Each wave's today and yesterday, for the waves far enough into their day for a reminder to be due.
+  const days = WAVES.filter((w) => now.getTime() - dayStart(now, w).getTime() >= STREAK_EARLIEST_MS).map((w) => {
+    const today = gameDate(now, w);
+    return sql`(${w}::smallint, ${today}::date, ${addDays(today, -1)}::date)`;
+  });
+  if (!days.length) return 0;
 
-  // Found something yesterday, nothing valid or pending today, has a device, wants it, not reminded yet.
-  const candidates = rowsOf<{ id: string; time_zone: string | null }>(
+  // In the wave (no change waiting), found something yesterday, nothing valid or pending today, has a
+  // device, wants it, not reminded yet.
+  const candidates = rowsOf<{ id: string; wave: number; today: string; time_zone: string | null }>(
     await ctx.db.execute(sql`
-      SELECT u.id,
+      SELECT u.id, u.wave, w.today::text AS today,
         (SELECT t.time_zone FROM push_tokens t WHERE t.user_id = u.id ORDER BY t.updated_at DESC LIMIT 1) AS time_zone
       FROM users u
+      JOIN (VALUES ${sql.join(days, sql`, `)}) AS w(wave, today, yesterday) ON w.wave = u.wave
       LEFT JOIN notification_prefs p ON p.user_id = u.id
-      WHERE u.banned_at IS NULL AND u.username IS NOT NULL
+      WHERE u.banned_at IS NULL AND u.username IS NOT NULL AND u.pending_wave IS NULL
         AND (p.user_id IS NULL OR p.streak)
         AND EXISTS (SELECT 1 FROM push_tokens t WHERE t.user_id = u.id)
         AND EXISTS (
           SELECT 1 FROM submissions s JOIN daily_words d ON d.id = s.daily_word_id
-          WHERE s.user_id = u.id AND s.status = 'valid' AND d.date = ${yesterday}
+          WHERE s.user_id = u.id AND s.status = 'valid' AND d.date = w.yesterday
         )
         AND NOT EXISTS (
           SELECT 1 FROM submissions s JOIN daily_words d ON d.id = s.daily_word_id
-          WHERE s.user_id = u.id AND s.status IN ('valid', 'pending') AND d.date = ${today}
+          WHERE s.user_id = u.id AND s.status IN ('valid', 'pending') AND d.date = w.today
         )
-        AND NOT EXISTS (SELECT 1 FROM push_log l WHERE l.recipient_id = u.id AND l.kind = 'streak' AND l.key = ${today})
+        AND NOT EXISTS (SELECT 1 FROM push_log l WHERE l.recipient_id = u.id AND l.kind = 'streak' AND l.key = w.today::text)
     `),
   );
-  const end = nextDayStart(now);
-  const due = candidates.filter((c) => streakReminderAt(end, c.time_zone) <= now).map((c) => c.id);
+  const due = candidates.filter((c) => streakReminderAt(nextDayStart(now, Number(c.wave)), c.time_zone) <= now);
   if (!due.length) return 0;
 
   const ids = sql.join(
-    due.map((id) => sql`${id}::uuid`),
+    due.map((c) => sql`${c.id}::uuid`),
     sql`, `,
   );
-  const days = rowsOf<{ user_id: string; date: string }>(
+  const found = rowsOf<{ user_id: string; date: string }>(
     await ctx.db.execute(sql`
       SELECT DISTINCT s.user_id, d.date::text AS date
       FROM submissions s JOIN daily_words d ON d.id = s.daily_word_id
-      WHERE s.status = 'valid' AND s.user_id IN (${ids}) AND d.date >= ${addDays(today, -400)}
+      WHERE s.status = 'valid' AND s.user_id IN (${ids}) AND d.date >= ${addDays(gameDate(now), -400)}
     `),
   );
   const byUser = new Map<string, string[]>();
-  for (const d of days) byUser.set(d.user_id, [...(byUser.get(d.user_id) ?? []), d.date]);
+  for (const d of found) byUser.set(d.user_id, [...(byUser.get(d.user_id) ?? []), d.date]);
 
   const reminders = due
-    .map((id) => ({ id, streak: streakFrom(byUser.get(id) ?? [], today) }))
+    .map((c) => ({ id: c.id, today: c.today, streak: streakFrom(byUser.get(c.id) ?? [], c.today) }))
     .filter((r) => r.streak >= 2);
   await notifyEach(
     ctx,
-    reminders.map((r) => ({ id: r.id, push: { kind: 'streak', key: today, params: { days: String(r.streak) }, url: '/' } })),
+    reminders.map((r) => ({ id: r.id, push: { kind: 'streak', key: r.today, params: { days: String(r.streak) }, url: '/' } })),
   );
   return reminders.length;
 }
 
 // ---- monthly results ------------------------------------------------------------
 
-/** Sent this long after the month's first reset, so it doesn't arrive together with "new words". */
+/**
+ * Sent this long after the month's first reset in the last wave (every player has finished the month by
+ * then), so it doesn't arrive together with that wave's "new words".
+ */
 const MONTHLY_DELAY_MS = HOUR_MS;
 /** A server that was down longer than this after MONTHLY_DELAY_MS skips the month. */
 const MONTHLY_WINDOW_MS = 3 * HOUR_MS;
@@ -137,11 +145,10 @@ const MONTHLY_WINDOW_MS = 3 * HOUR_MS;
  */
 export async function sendMonthlyResults(ctx: Ctx): Promise<number> {
   const now = ctx.clock.now();
-  const thisMonth = monthStart(now);
-  const since = now.getTime() - thisMonth.getTime() - MONTHLY_DELAY_MS;
+  const lastWave = WAVES[WAVES.length - 1]!;
+  const since = now.getTime() - monthStart(now, lastWave).getTime() - MONTHLY_DELAY_MS;
   if (since < 0 || since > MONTHLY_WINDOW_MS) return 0;
-  const lastMonth = monthStart(new Date(thisMonth.getTime() - 1));
-  const month = gameMonth(lastMonth);
+  const month = addMonths(gameMonth(now, lastWave), -1);
 
   const claimed = await ctx.db
     .insert(jobRuns)
@@ -154,9 +161,10 @@ export async function sendMonthlyResults(ctx: Ctx): Promise<number> {
     ctx.db.execute(sql`
       SELECT s.user_id, SUM(s.points + s.combo_points)::int AS points, MAX(s.received_at) AS last_at
       FROM submissions s
+      JOIN daily_words d ON d.id = s.daily_word_id
       WHERE s.status = 'valid'
-        AND s.received_at >= ${lastMonth.toISOString()}::timestamptz
-        AND s.received_at < ${thisMonth.toISOString()}::timestamptz
+        AND d.date >= ${`${month}-01`}::date
+        AND d.date < ${`${addMonths(month, 1)}-01`}::date
       GROUP BY s.user_id
     `),
     // Every eligible friendship: the whole graph is small next to a month of finds.

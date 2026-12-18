@@ -9,6 +9,7 @@ import {
   pgTable,
   primaryKey,
   real,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -54,6 +55,16 @@ export const users = pgTable(
      */
     billingId: uuid('billing_id').notNull().defaultRandom(),
     bannedAt: timestamp('banned_at', { withTimezone: true }),
+    /** The IANA time zone the app last sent (X-Time-Zone); null until a version that sends it signs in. */
+    timeZone: text('time_zone'),
+    /** The release wave the player plays in (domain/waves.ts). */
+    wave: smallint('wave').notNull().default(12),
+    /**
+     * A wave change waiting for the player's next game day (services/player-day.ts): it takes over from game
+     * date `pendingFrom`, so nobody plays a date twice or skips ahead.
+     */
+    pendingWave: smallint('pending_wave'),
+    pendingFrom: date('pending_from', { mode: 'string' }),
     createdAt: createdAt(),
   },
   (t) => [
@@ -109,18 +120,40 @@ export const words = pgTable(
   (t) => [uniqueIndex('words_label_difficulty_idx').on(t.label, t.difficulty)],
 );
 
-export const dailyWords = pgTable(
-  'daily_words',
+/**
+ * The month's word groups, planned in the admin panel (Schedule page): one group of 4 words per slot, a slot
+ * per day of the month. Every release wave plays every slot once a month, in its own order (domain/waves.ts).
+ */
+export const monthGroups = pgTable(
+  'month_groups',
   {
-    id: uuid('id').primaryKey().defaultRandom(),
-    /** UTC date, YYYY-MM-DD */
-    date: date('date', { mode: 'string' }).notNull(),
+    /** YYYY-MM */
+    month: text('month').notNull(),
+    /** 1..days in the month */
+    slot: smallint('slot').notNull(),
     difficulty: text('difficulty', { enum: difficulties }).notNull(),
     wordId: uuid('word_id')
       .notNull()
       .references(() => words.id),
   },
-  (t) => [uniqueIndex('daily_words_date_difficulty_idx').on(t.date, t.difficulty)],
+  (t) => [primaryKey({ columns: [t.month, t.slot, t.difficulty] })],
+);
+
+/** A word as one wave plays it on one game date, made from month_groups when the wave first reaches the date. */
+export const dailyWords = pgTable(
+  'daily_words',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Game date, YYYY-MM-DD */
+    date: date('date', { mode: 'string' }).notNull(),
+    /** The release wave (domain/waves.ts) */
+    wave: smallint('wave').notNull().default(12),
+    difficulty: text('difficulty', { enum: difficulties }).notNull(),
+    wordId: uuid('word_id')
+      .notNull()
+      .references(() => words.id),
+  },
+  (t) => [uniqueIndex('daily_words_date_wave_difficulty_idx').on(t.date, t.wave, t.difficulty)],
 );
 
 export const submissions = pgTable(

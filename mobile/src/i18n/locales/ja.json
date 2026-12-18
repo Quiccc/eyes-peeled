@@ -59,7 +59,8 @@
     "addPicture": "プロフィール写真を追加",
     "premiumMember": "Premium メンバー",
     "loadingFinds": "発見を読み込み中",
-    "noFindsHint": "ワードが待っています。1つ撮影してランキングに載りましょう。"
+    "noFindsHint": "ワードが待っています。1つ撮影してランキングに載りましょう。",
+    "howToPlay": "遊び方"
   },
   "friends": {
     "friendsSince": "{{date}}からフレンド",
@@ -134,7 +135,7 @@
       },
       "premiumWord": {
         "title": "毎日の Premium ワード",
-        "body": "毎日、最大1000ポイントの手ごわい4つ目のワード。"
+        "body": "毎日、最大250ポイントの手ごわい4つ目のワード。"
       },
       "payOnce": {
         "title": "買い切り",
@@ -169,7 +170,9 @@
     "summaryLocked_other": "{{count}}個中{{found}}個発見、Premium ワードはロック中",
     "ptsToday": "今日のpt",
     "foundOf": "{{found}}/{{total}} 発見",
-    "untilNewWords": "新しいワードまで"
+    "untilNewWords": "新しいワードまで",
+    "waitingTitle": "まもなく新しいワード",
+    "waitingHint": "タイムゾーンが変わりました。次のワードは {{time}} に届きます。"
   },
   "leaderboard": {
     "title": "ランキング",
@@ -375,9 +378,9 @@
     "checkingPhoto": "写真を確認中…",
     "nobodyYet": "まだ誰も見つけていません",
     "huntersFound_other": "{{hunters}}人のハンターが発見",
-    "lockedA11y": "{{level}}ワード、最大1000ポイント、ロック中。Premium で解放。",
+    "lockedA11y": "{{level}}ワード、最大250ポイント、ロック中。Premium で解放。",
     "lockedTitle": "{{level}}ワード",
-    "lockedSubtitle": "最大1000pt、しかも広告なし",
+    "lockedSubtitle": "最大250pt、しかも広告なし",
     "unlock": "解放"
   },
   "art": {
@@ -418,7 +421,7 @@
   "notifications": {
     "title": "通知",
     "daily": "新しいワード",
-    "dailyHint": "今日のワードが UTC 12:00 に公開されたとき",
+    "dailyHint": "今日のワードが公開されたとき（現地時間のお昼ごろ）",
     "friendRequests": "フレンド申請",
     "friendRequestsHint": "新しい申請と、あなたの申請が承認されたとき",
     "leaderboard": "フレンドランキング",
@@ -456,5 +459,35 @@
     "thanksTitle": "報告ありがとうございます",
     "thanksBody": "確認します。",
     "failed": "不具合の報告を送信できませんでした"
+  },
+  "tutorial": {
+    "title": "遊び方",
+    "skip": "スキップ",
+    "next": "次へ",
+    "done": "ハント開始！",
+    "page": "{{total}}ページ中{{current}}ページ目",
+    "cards": {
+      "hunt": {
+        "title": "毎日新しいハント",
+        "body": "お昼ごろ、トレイルに新しいワードが登場します。あなたの役目は、そのひとつひとつを現実の世界で見つけること。"
+      },
+      "snap": {
+        "title": "撮影しよう",
+        "body": "アプリのカメラを本物に向けて、その場で写真を撮りましょう。数秒でチェックされます。"
+      },
+      "score": {
+        "title": "ポイントを稼ごう",
+        "body": "難しいワードほど高得点：{{easy}}、{{medium}}、{{hard}}ポイント。急いで！ポイントは時間とともに下がります。トレイルで隣り合う2つのワードを見つけるとリンクに：最初のリンクは+{{first}}、その後は1つごとに+{{next}}。"
+      },
+      "friends": {
+        "title": "フレンドとハント",
+        "body": "フレンドを追加して、月間ランキングで競いましょう。毎月1日にリセットされます。毎日なにか見つけて、連続記録を伸ばそう。"
+      }
+    },
+    "sample": {
+      "easy": "カップ",
+      "medium": "傘",
+      "hard": "自転車"
+    }
   }
 }

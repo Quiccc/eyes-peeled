@@ -1,7 +1,7 @@
 import type { DailyWord, Difficulty } from '@/api/types';
 
 import * as server from '../../../../server/src/services/scoring';
-import { COMBO_BONUS, comboForLinks, comboPointsOf, linksAmong, trailLinks } from '../combo';
+import { COMBO_BONUS, comboForLinks, comboPointsOf, linksAmong, MAX_POINTS, trailLinks } from '../combo';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert'];
 
@@ -21,6 +21,10 @@ describe('combo rules match the server', () => {
     expect([...COMBO_BONUS]).toEqual([...server.COMBO_BONUS]);
   });
 
+  it('uses the same points per word (the tutorial and the mock show them)', () => {
+    expect(MAX_POINTS).toEqual(server.MAX_POINTS);
+  });
+
   it('agrees on links and totals for every set of found positions', () => {
     for (let mask = 0; mask < 16; mask++) {
       const found = [0, 1, 2, 3].filter((i) => mask & (1 << i));
@@ -31,8 +35,8 @@ describe('combo rules match the server', () => {
 });
 
 describe('combo', () => {
-  it('totals 0, 50, 150, 350 for 0-3 links', () => {
-    expect([0, 1, 2, 3].map(comboForLinks)).toEqual([0, 50, 150, 350]);
+  it('totals 0, 50, 150, 250 for 0-3 links', () => {
+    expect([0, 1, 2, 3].map(comboForLinks)).toEqual([0, 50, 150, 250]);
   });
 
   it('counts adjacent pairs only, in any order, ignoring repeats', () => {
@@ -45,7 +49,7 @@ describe('combo', () => {
   it('labels each trail link with what it paid, in the order links were made', () => {
     // A link lights when its second word is found: medium–hard at 0:10, hard–expert at 0:30, easy–medium at 0:40.
     const words = [word(0, 40), word(1, 5), word(2, 10), word(3, 30)];
-    expect(trailLinks(words)).toEqual({ paid: [200, 50, 100], next: null });
+    expect(trailLinks(words)).toEqual({ paid: [100, 50, 100], next: null });
     // Only easy–medium lit; expert alone makes no link.
     expect(trailLinks([word(0, 20), word(1, 5), word(2), word(3, 1)])).toEqual({ paid: [50, null, null], next: 100 });
   });

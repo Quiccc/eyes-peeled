@@ -16,6 +16,7 @@ import { takePendingInvite } from '@/features/social/pending-invite';
 import { loadLanguage } from '@/i18n/language';
 import { loadAppearance } from '@/lib/appearance';
 import { queryClient } from '@/lib/query-client';
+import { hasSeenTutorial } from '@/lib/tutorial';
 
 SplashScreen.preventAutoHideAsync();
 // Apply the saved Light/Dark/System and language choices before the launch screen fades (no flash of
@@ -77,6 +78,17 @@ function RootNavigator() {
     if (username) router.push({ pathname: '/add/[username]', params: { username } });
   }, [inOnboarding, hasUsername, router]);
 
+  // How to play opens by itself the first time someone is in the app on this device. It lands on top of an
+  // invite opened at sign-up, which is waiting underneath when the cards close.
+  const tutorialChecked = useRef(false);
+  useEffect(() => {
+    if (!hasUsername || tutorialChecked.current) return;
+    tutorialChecked.current = true;
+    hasSeenTutorial().then((seen) => {
+      if (!seen) router.push('/how-to-play');
+    });
+  }, [hasUsername, router]);
+
   useEffect(() => {
     setAdsEnabled(!isPremium);
     // Ask for ad consent / tracking only once the user is in the app, not on the sign-in screen.
@@ -102,6 +114,7 @@ function RootNavigator() {
           name="hunt/[wordId]"
           options={{ presentation: 'fullScreenModal', headerShown: false, gestureEnabled: false }}
         />
+        <Stack.Screen name="how-to-play" options={{ presentation: 'fullScreenModal', headerShown: false }} />
         <Stack.Screen name="user/[userId]" options={{ headerShown: false }} />
         <Stack.Screen name="add/[username]" options={{ headerShown: false }} />
         <Stack.Screen name="blocked" options={{ title: t('blocked.title') }} />

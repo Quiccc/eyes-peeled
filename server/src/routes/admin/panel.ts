@@ -7,7 +7,7 @@ import type { AdminSummary, AdminWord, MonthSchedule, TranslateResult, WordDaySt
 import { zIsoDate, zMonth } from '../../lib/validation';
 import { wordStats } from '../../services/admin-stats';
 import { adminSummary } from '../../services/admin-summary';
-import { fillMonth, getSchedule, setDay } from '../../services/schedule';
+import { fillMonth, getSchedule, setSlot } from '../../services/schedule';
 import { addWord, listWords, translateWords, updateWord } from '../../services/words';
 
 const monthQuery = z.object({ month: zMonth });
@@ -31,14 +31,15 @@ export function panelRoutes(ctx: Ctx, admin: RequestHandler) {
     res.json((await getSchedule(ctx, monthQuery.parse(req.query).month)) satisfies MonthSchedule);
   });
 
-  /** Fill the month's empty days. Planned days are kept. */
+  /** Fill the month's empty group places. Planned ones are kept. */
   r.post('/admin/schedule', admin, async (req, res) => {
     res.json(await fillMonth(ctx, monthQuery.parse(req.body).month));
   });
 
-  r.put('/admin/schedule/:date/:difficulty', admin, async (req, res) => {
+  r.put('/admin/schedule/:month/:slot/:difficulty', admin, async (req, res) => {
     const { wordId } = z.object({ wordId: z.uuid() }).parse(req.body);
-    await setDay(ctx, zIsoDate.parse(req.params.date), difficulty.parse(req.params.difficulty), wordId);
+    const slot = z.coerce.number().int().min(1).max(31).parse(req.params.slot);
+    await setSlot(ctx, zMonth.parse(req.params.month), slot, difficulty.parse(req.params.difficulty), wordId);
     res.status(204).end();
   });
 

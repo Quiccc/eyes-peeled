@@ -33,10 +33,11 @@ describe('pointsFor', () => {
     expect(pointsFor('hard', new Date('2026-11-16T11:59:59Z'))).toBe(MAX_POINTS.hard * 0.2);
   });
 
-  it('pays more for harder words at the same time', () => {
+  it('pays more for harder words at the same time; expert pays like medium', () => {
     const at = new Date('2026-11-15T18:00:00Z');
     expect(pointsFor('easy', at)).toBeLessThan(pointsFor('medium', at));
-    expect(pointsFor('hard', at)).toBeLessThan(pointsFor('expert', at));
+    expect(pointsFor('medium', at)).toBeLessThan(pointsFor('hard', at));
+    expect(pointsFor('expert', at)).toBe(pointsFor('medium', at));
   });
 });
 
@@ -48,8 +49,8 @@ describe('combos', () => {
     expect(linksAmong([3, 1, 2, 0])).toBe(3);
   });
 
-  it('escalates per link', () => {
-    expect([0, 1, 2, 3].map(comboForLinks)).toEqual([0, 50, 150, 350]);
+  it('pays 50 for the first link, 100 for each later one', () => {
+    expect([0, 1, 2, 3].map(comboForLinks)).toEqual([0, 50, 150, 250]);
   });
 
   it('credits each find with the bonus it added', () => {
@@ -63,7 +64,7 @@ describe('combos', () => {
       ['hard', 0],
       ['easy', 0],
       ['medium', 150],
-      ['expert', 200],
+      ['expert', 100],
     ]);
   });
 });

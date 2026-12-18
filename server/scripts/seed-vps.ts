@@ -131,7 +131,8 @@ async function monthSlots(now: Date): Promise<Slot[]> {
     .select({ id: dailyWords.id, date: dailyWords.date, difficulty: dailyWords.difficulty, label: words.label })
     .from(dailyWords)
     .innerJoin(words, eq(words.id, dailyWords.wordId))
-    .where(and(gte(dailyWords.date, gameDate(monthStart(now))), lte(dailyWords.date, gameDate(now))));
+    // Seeded players play in wave 12 (days starting 12:00 UTC).
+    .where(and(eq(dailyWords.wave, 12), gte(dailyWords.date, gameDate(monthStart(now))), lte(dailyWords.date, gameDate(now))));
 }
 
 /** The seeded player, made if missing; null when a real player already has that username. */

@@ -1185,6 +1185,11 @@ td select {
 .day-card.past {
   opacity: 0.75;
 }
+.day-plays {
+  margin: 0;
+  padding: 8px 16px 0;
+  font-size: 12px;
+}
 .day-card.flagged {
   border-color: var(--bad-main);
   box-shadow: 0 var(--edge) 0 var(--bad-main);

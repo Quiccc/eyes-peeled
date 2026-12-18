@@ -9,7 +9,7 @@ import { addDays, todayGame } from '../lib/time';
 
 const MAX_RANGE_DAYS = 120;
 
-/** Per daily word in [from, to] (validated YYYY-MM-DD). Defaults to the last 30 days. Removed photos count as valid finds. */
+/** Per daily word (one per wave and difficulty a day) in [from, to] (validated YYYY-MM-DD). Defaults to the last 30 days. Removed photos count as valid finds. */
 export async function wordStats(ctx: Ctx, range: { from?: string; to?: string }): Promise<WordDayStats[]> {
   const to = range.to ?? todayGame(ctx.clock);
   const from = range.from ?? addDays(to, -29);
@@ -20,6 +20,7 @@ export async function wordStats(ctx: Ctx, range: { from?: string; to?: string })
   const rows = await ctx.db
     .select({
       date: dailyWords.date,
+      wave: dailyWords.wave,
       difficulty: dailyWords.difficulty,
       label: words.label,
       attempts: sql<number>`count(${submissions.id})::int`,
@@ -32,10 +33,10 @@ export async function wordStats(ctx: Ctx, range: { from?: string; to?: string })
     .innerJoin(words, eq(words.id, dailyWords.wordId))
     .leftJoin(submissions, eq(submissions.dailyWordId, dailyWords.id))
     .where(and(gte(dailyWords.date, from), lte(dailyWords.date, to)))
-    .groupBy(dailyWords.id, dailyWords.date, dailyWords.difficulty, words.label)
+    .groupBy(dailyWords.id, dailyWords.date, dailyWords.wave, dailyWords.difficulty, words.label)
     .orderBy(asc(dailyWords.date));
 
-  rows.sort((a, b) => a.date.localeCompare(b.date) || byDifficulty(a, b));
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.wave - b.wave || byDifficulty(a, b));
   return rows.map((r) => {
     const decided = r.valid + r.invalid;
     return {

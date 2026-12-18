@@ -101,12 +101,7 @@ export function CameraCapture({ word, cameraRef, ready, onReady, onError, onCapt
 
         {/* The frame: corners at the edges of the space between the top row and the tray, a reticle in the middle. */}
         <View style={styles.viewfinder} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-          <View style={[styles.corner, styles.topLeft]} />
-          <View style={[styles.corner, styles.topRight]} />
-          <View style={[styles.corner, styles.bottomLeft]} />
-          <View style={[styles.corner, styles.bottomRight]} />
-          <View style={styles.reticleV} />
-          <View style={styles.reticleH} />
+          <ViewfinderCorners />
         </View>
 
         <View style={[styles.tray, { paddingBottom: Math.max(40, insets.bottom + Spacing.three) }]}>
@@ -117,17 +112,7 @@ export function CameraCapture({ word, cameraRef, ready, onReady, onError, onCapt
             </ThemedText>
           </View>
           {ready ? (
-            <Chunky
-              color={theme.tint}
-              edgeColor={theme.shutterEdge}
-              radius={SHUTTER / 2}
-              edge={SHUTTER_EDGE}
-              onPress={onCapture}
-              accessibilityLabel={t('camera.takePhoto')}
-              style={styles.shutter}
-              contentStyle={styles.shutterFace}>
-              <HuntCameraIcon size={40} />
-            </Chunky>
+            <Shutter onPress={onCapture} />
           ) : (
             <Chunky
               color="#8C847A"
@@ -146,6 +131,39 @@ export function CameraCapture({ word, cameraRef, ready, onReady, onError, onCapt
         </View>
       </SafeAreaView>
     </View>
+  );
+}
+
+/** The viewfinder's white corners and centre reticle, filling their parent. The tutorial draws them too. */
+export function ViewfinderCorners() {
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View style={[styles.corner, styles.topLeft]} />
+      <View style={[styles.corner, styles.topRight]} />
+      <View style={[styles.corner, styles.bottomLeft]} />
+      <View style={[styles.corner, styles.bottomRight]} />
+      <View style={styles.reticleV} />
+      <View style={styles.reticleH} />
+    </View>
+  );
+}
+
+/** The raised orange shutter. Without `onPress` it's only a picture of one (the tutorial). */
+export function Shutter({ onPress }: { onPress?: () => void }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  return (
+    <Chunky
+      color={theme.tint}
+      edgeColor={theme.shutterEdge}
+      radius={SHUTTER / 2}
+      edge={SHUTTER_EDGE}
+      onPress={onPress}
+      accessibilityLabel={t('camera.takePhoto')}
+      style={styles.shutter}
+      contentStyle={styles.shutterFace}>
+      <HuntCameraIcon size={40} />
+    </Chunky>
   );
 }
 
