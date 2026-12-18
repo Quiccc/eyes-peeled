@@ -24,6 +24,7 @@ export const SETTINGS_TILE = {
   language: '#E8E3FB',
   notifications: '#FFE4B8',
   bug: '#D9F2F0',
+  help: '#FFF6CC',
 } as const;
 
 function Frame({ size = 24, children }: { size?: number; children: ReactNode }) {
@@ -113,6 +114,17 @@ export function BugIcon() {
       <Circle cx={14.6} cy={13.4} r={1.1} fill={RED} stroke="none" />
       <Circle cx={9.8} cy={17.2} r={1} fill={RED} stroke="none" />
       <Circle cx={14.2} cy={17.2} r={1} fill={RED} stroke="none" />
+    </Frame>
+  );
+}
+
+/** "How to play": a white speech bubble with an ink question mark and a gold dot. */
+export function HelpIcon() {
+  return (
+    <Frame>
+      <Path d="M4 5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 4v-4H6a2 2 0 0 1-2-2z" fill={WHITE} />
+      <Path d="M9.6 8a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.4" />
+      <Circle cx={12} cy={14.4} r={1.1} fill={GOLD} strokeWidth={1.4} />
     </Frame>
   );
 }

@@ -59,7 +59,8 @@
     "addPicture": "프로필 사진 추가",
     "premiumMember": "Premium 회원",
     "loadingFinds": "발견을 불러오는 중",
-    "noFindsHint": "단어들이 기다리고 있어요. 하나를 찍어서 순위에 올라 보세요."
+    "noFindsHint": "단어들이 기다리고 있어요. 하나를 찍어서 순위에 올라 보세요.",
+    "howToPlay": "게임 방법"
   },
   "friends": {
     "friendsSince": "{{date}}부터 친구",
@@ -134,7 +135,7 @@
       },
       "premiumWord": {
         "title": "매일 Premium 단어",
-        "body": "매일 최대 1000점짜리 더 어려운 4번째 단어."
+        "body": "매일 최대 250점짜리 더 어려운 4번째 단어."
       },
       "payOnce": {
         "title": "한 번 결제",
@@ -377,9 +378,9 @@
     "checkingPhoto": "사진 확인 중…",
     "nobodyYet": "아직 아무도 찾지 못했어요",
     "huntersFound_other": "헌터 {{hunters}}명이 찾았어요",
-    "lockedA11y": "{{level}} 단어, 최대 1000점, 잠김. Premium으로 열 수 있어요.",
+    "lockedA11y": "{{level}} 단어, 최대 250점, 잠김. Premium으로 열 수 있어요.",
     "lockedTitle": "{{level}} 단어",
-    "lockedSubtitle": "최대 1000점, 게다가 광고 없음",
+    "lockedSubtitle": "최대 250점, 게다가 광고 없음",
     "unlock": "열기"
   },
   "art": {
@@ -458,5 +459,35 @@
     "thanksTitle": "신고해 주셔서 감사해요",
     "thanksBody": "확인해 볼게요.",
     "failed": "버그 신고를 보내지 못했어요"
+  },
+  "tutorial": {
+    "title": "게임 방법",
+    "skip": "건너뛰기",
+    "next": "다음",
+    "done": "사냥 시작!",
+    "page": "{{total}}페이지 중 {{current}}페이지",
+    "cards": {
+      "hunt": {
+        "title": "매일 새로운 사냥",
+        "body": "정오쯤 트레일에 새 단어가 나타나요. 할 일: 각 단어를 실제 세상에서 찾기."
+      },
+      "snap": {
+        "title": "찰칵!",
+        "body": "앱 카메라로 실제 물건을 비추고 바로 사진을 찍으세요. 몇 초 만에 확인돼요."
+      },
+      "score": {
+        "title": "점수 얻기",
+        "body": "어려운 단어일수록 점수가 높아요: {{easy}}, {{medium}}, {{hard}}점. 서두르세요, 점수는 하루가 지나며 줄어들어요. 트레일에서 이웃한 두 단어를 찾으면 연결돼요: 첫 연결은 +{{first}}, 그다음부터는 하나마다 +{{next}}."
+      },
+      "friends": {
+        "title": "친구와 함께 사냥",
+        "body": "친구를 추가하고 월간 순위에서 겨뤄 보세요. 매달 1일에 새로 시작해요. 매일 무언가를 찾아 연속 기록을 이어가세요."
+      }
+    },
+    "sample": {
+      "easy": "컵",
+      "medium": "우산",
+      "hard": "자전거"
+    }
   }
 }

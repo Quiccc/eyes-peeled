@@ -66,7 +66,8 @@
     "addPicture": "Aggiungi una foto profilo",
     "premiumMember": "Membro Premium",
     "loadingFinds": "Caricamento dei tuoi ritrovamenti",
-    "noFindsHint": "Le tue parole ti aspettano. Fotografane una per entrare in classifica."
+    "noFindsHint": "Le tue parole ti aspettano. Fotografane una per entrare in classifica.",
+    "howToPlay": "Come si gioca"
   },
   "friends": {
     "friendsSince": "Amici da {{date}}",
@@ -145,7 +146,7 @@
       },
       "premiumWord": {
         "title": "Parola Premium quotidiana",
-        "body": "Una 4ª parola più difficile ogni giorno, che vale fino a 1000 punti."
+        "body": "Una 4ª parola più difficile ogni giorno, che vale fino a 250 punti."
       },
       "payOnce": {
         "title": "Paghi una volta",
@@ -432,9 +433,9 @@
     "huntersFound_one": "{{hunters}} cacciatore l'ha trovata",
     "huntersFound_many": "{{hunters}} cacciatori l'hanno trovata",
     "huntersFound_other": "{{hunters}} cacciatori l'hanno trovata",
-    "lockedA11y": "Parola {{level}}, fino a 1000 punti, bloccata. Sbloccala con Premium.",
+    "lockedA11y": "Parola {{level}}, fino a 250 punti, bloccata. Sbloccala con Premium.",
     "lockedTitle": "Parola {{level}}",
-    "lockedSubtitle": "Fino a 1000 pt, e niente pubblicità",
+    "lockedSubtitle": "Fino a 250 pt, e niente pubblicità",
     "unlock": "Sblocca"
   },
   "art": {
@@ -513,5 +514,35 @@
     "thanksTitle": "Grazie per la segnalazione",
     "thanksBody": "Ci daremo un'occhiata.",
     "failed": "Impossibile inviare la segnalazione del bug"
+  },
+  "tutorial": {
+    "title": "Come si gioca",
+    "skip": "Salta",
+    "next": "Avanti",
+    "done": "A caccia!",
+    "page": "Pagina {{current}} di {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Una nuova caccia ogni giorno",
+        "body": "Verso mezzogiorno compaiono nuove parole sul tuo percorso. Il tuo compito: trovarle tutte nel mondo reale."
+      },
+      "snap": {
+        "title": "Scatta",
+        "body": "Inquadra l'oggetto vero con la fotocamera dell'app e scatta una foto dal vivo. Viene controllata in pochi secondi."
+      },
+      "score": {
+        "title": "Fai punti",
+        "body": "Le parole più difficili valgono di più: {{easy}}, {{medium}} o {{hard}} punti. Sii veloce, i punti calano nel corso della giornata. Trova due parole vicine sul percorso per collegarle: +{{first}} per il primo collegamento, +{{next}} per ognuno dei successivi."
+      },
+      "friends": {
+        "title": "Caccia con gli amici",
+        "body": "Aggiungi amici e sfidali nella classifica del mese. Riparte da zero il giorno 1. Trova qualcosa ogni giorno per tenere viva la tua serie."
+      }
+    },
+    "sample": {
+      "easy": "Tazza",
+      "medium": "Ombrello",
+      "hard": "Bicicletta"
+    }
   }
 }

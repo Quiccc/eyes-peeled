@@ -19,6 +19,7 @@ import {
   BellIcon,
   BlockedIcon,
   BugIcon,
+  HelpIcon,
   LanguageIcon,
   PrivacyIcon,
   RestoreIcon,
@@ -130,6 +131,7 @@ export default function ProfileScreen() {
       ? []
       : [{ title: t('profile.adPrivacy'), onPress: showAdPrivacyOptions, icon: <PrivacyIcon />, tileColor: SETTINGS_TILE.privacy }]),
     { title: t('blocked.title'), onPress: () => router.push('/blocked'), icon: <BlockedIcon />, tileColor: SETTINGS_TILE.blocked },
+    { title: t('profile.howToPlay'), onPress: () => router.push('/how-to-play'), icon: <HelpIcon />, tileColor: SETTINGS_TILE.help },
     { title: t('bugReport.title'), onPress: () => router.push('/bug-report'), icon: <BugIcon />, tileColor: SETTINGS_TILE.bug },
     { title: t('profile.signOut'), onPress: signOut, icon: <SignOutIcon />, tileColor: SETTINGS_TILE.signOut },
   ];

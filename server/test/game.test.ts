@@ -270,11 +270,11 @@ describe('combos', () => {
     expect(await combos(a.auth)).toEqual([0, 0, 0]);
   });
 
-  it('pays up to 350 for a full Premium trail', async () => {
+  it('pays up to 250 for a full Premium trail', async () => {
     const a = await t.signIn('alex');
     await t.http().post('/me/purchases/sync').set(a.auth);
     for (const w of (await daily(a.auth)).words) await submit(a.auth, w.id);
-    expect(await combos(a.auth)).toEqual([0, 50, 100, 200]);
+    expect(await combos(a.auth)).toEqual([0, 50, 100, 100]);
   });
 
   it('credits a link once when verdicts finish out of order', async () => {

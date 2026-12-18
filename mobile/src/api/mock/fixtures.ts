@@ -8,7 +8,7 @@ export const WORD_POOLS: Record<Difficulty, string[]> = {
   hard: ['fire hydrant', 'stop sign', 'parking meter', 'giraffe', 'skateboard', 'surfboard', 'tennis racket', 'hair drier'],
   expert: ['zebra', 'snowboard', 'microwave', 'traffic light', 'frisbee', 'baseball glove', 'elephant', 'sailboat'],
 };
-export const MAX_POINTS: Record<Difficulty, number> = { easy: 100, medium: 250, hard: 500, expert: 1000 };
+export { MAX_POINTS } from '@/lib/combo';
 export const FREE_DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 export const ALL_DIFFICULTIES: Difficulty[] = [...FREE_DIFFICULTIES, 'expert'];
 

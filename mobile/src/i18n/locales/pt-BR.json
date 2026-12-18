@@ -65,7 +65,8 @@
     "addPicture": "Adicionar foto de perfil",
     "premiumMember": "Membro Premium",
     "loadingFinds": "Carregando seus achados",
-    "noFindsHint": "Suas palavras estão esperando. Fotografe uma para entrar no ranking."
+    "noFindsHint": "Suas palavras estão esperando. Fotografe uma para entrar no ranking.",
+    "howToPlay": "Como jogar"
   },
   "friends": {
     "friendsSince": "Amigos desde {{date}}",
@@ -144,7 +145,7 @@
       },
       "premiumWord": {
         "title": "Palavra Premium diária",
-        "body": "Uma 4ª palavra mais difícil todo dia, valendo até 1000 pontos."
+        "body": "Uma 4ª palavra mais difícil todo dia, valendo até 250 pontos."
       },
       "payOnce": {
         "title": "Pague uma vez",
@@ -431,9 +432,9 @@
     "huntersFound_one": "{{hunters}} caçador encontrou",
     "huntersFound_many": "{{hunters}} caçadores encontraram",
     "huntersFound_other": "{{hunters}} caçadores encontraram",
-    "lockedA11y": "Palavra {{level}}, até 1000 pontos, bloqueada. Libere com o Premium.",
+    "lockedA11y": "Palavra {{level}}, até 250 pontos, bloqueada. Libere com o Premium.",
     "lockedTitle": "Palavra {{level}}",
-    "lockedSubtitle": "Até 1000 pts, e sem anúncios",
+    "lockedSubtitle": "Até 250 pts, e sem anúncios",
     "unlock": "Liberar"
   },
   "art": {
@@ -512,5 +513,35 @@
     "thanksTitle": "Obrigado pelo relato",
     "thanksBody": "Vamos verificar.",
     "failed": "Não foi possível enviar o relato de bug"
+  },
+  "tutorial": {
+    "title": "Como jogar",
+    "skip": "Pular",
+    "next": "Próximo",
+    "done": "Bora caçar!",
+    "page": "Página {{current}} de {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Uma caçada nova todo dia",
+        "body": "Por volta do meio-dia, palavras novas aparecem na sua trilha. Sua missão: encontrar cada uma no mundo real."
+      },
+      "snap": {
+        "title": "Fotografe",
+        "body": "Aponte a câmera do app para a coisa real e tire uma foto na hora. Ela é conferida em segundos."
+      },
+      "score": {
+        "title": "Ganhe pontos",
+        "body": "Palavras mais difíceis valem mais: {{easy}}, {{medium}} ou {{hard}} pontos. Seja rápido, os pontos caem ao longo do dia. Encontre duas palavras vizinhas na trilha para ligá-las: +{{first}} pela primeira ligação, +{{next}} por cada uma depois."
+      },
+      "friends": {
+        "title": "Cace com amigos",
+        "body": "Adicione amigos e dispute com eles no ranking do mês. Ele recomeça do zero no dia 1º. Encontre algo todo dia para manter sua sequência."
+      }
+    },
+    "sample": {
+      "easy": "Xícara",
+      "medium": "Guarda-chuva",
+      "hard": "Bicicleta"
+    }
   }
 }

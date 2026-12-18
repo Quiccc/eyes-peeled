@@ -66,7 +66,8 @@
     "addPicture": "Ajouter une photo de profil",
     "premiumMember": "Membre Premium",
     "loadingFinds": "Chargement de tes trouvailles",
-    "noFindsHint": "Tes mots t'attendent. Photographies-en un pour entrer au classement."
+    "noFindsHint": "Tes mots t'attendent. Photographies-en un pour entrer au classement.",
+    "howToPlay": "Comment jouer"
   },
   "friends": {
     "friendsSince": "Amis depuis {{date}}",
@@ -145,7 +146,7 @@
       },
       "premiumWord": {
         "title": "Mot Premium quotidien",
-        "body": "Un 4e mot plus difficile chaque jour, qui vaut jusqu'à 1000 points."
+        "body": "Un 4e mot plus difficile chaque jour, qui vaut jusqu'à 250 points."
       },
       "payOnce": {
         "title": "Paie une fois",
@@ -432,9 +433,9 @@
     "huntersFound_one": "{{hunters}} chasseur l'a trouvé",
     "huntersFound_many": "{{hunters}} chasseurs l'ont trouvé",
     "huntersFound_other": "{{hunters}} chasseurs l'ont trouvé",
-    "lockedA11y": "Mot {{level}}, jusqu'à 1000 points, verrouillé. Débloque-le avec Premium.",
+    "lockedA11y": "Mot {{level}}, jusqu'à 250 points, verrouillé. Débloque-le avec Premium.",
     "lockedTitle": "Mot {{level}}",
-    "lockedSubtitle": "Jusqu'à 1000 pts, et sans pub",
+    "lockedSubtitle": "Jusqu'à 250 pts, et sans pub",
     "unlock": "Débloquer"
   },
   "art": {
@@ -513,5 +514,35 @@
     "thanksTitle": "Merci pour le signalement",
     "thanksBody": "On va regarder ça.",
     "failed": "Impossible d'envoyer le rapport de bug"
+  },
+  "tutorial": {
+    "title": "Comment jouer",
+    "skip": "Passer",
+    "next": "Suivant",
+    "done": "C'est parti !",
+    "page": "Page {{current}} sur {{total}}",
+    "cards": {
+      "hunt": {
+        "title": "Une nouvelle chasse chaque jour",
+        "body": "Vers midi, de nouveaux mots apparaissent sur ton parcours. Ta mission : trouver chacun d'eux dans le monde réel."
+      },
+      "snap": {
+        "title": "Prends-le en photo",
+        "body": "Vise l'objet réel avec l'appareil photo de l'app et prends une photo en direct. Elle est vérifiée en quelques secondes."
+      },
+      "score": {
+        "title": "Marque des points",
+        "body": "Les mots plus difficiles rapportent plus : {{easy}}, {{medium}} ou {{hard}} points. Sois rapide, les points baissent au fil de la journée. Trouve deux mots voisins du parcours pour les relier : +{{first}} pour le premier lien, +{{next}} pour chacun des suivants."
+      },
+      "friends": {
+        "title": "Chasse avec tes amis",
+        "body": "Ajoute des amis et affronte-les au classement du mois. Il repart de zéro le 1er. Trouve quelque chose chaque jour pour garder ta série."
+      }
+    },
+    "sample": {
+      "easy": "Tasse",
+      "medium": "Parapluie",
+      "hard": "Vélo"
+    }
   }
 }

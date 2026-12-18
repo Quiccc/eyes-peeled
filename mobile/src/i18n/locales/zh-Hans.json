@@ -59,7 +59,8 @@
     "addPicture": "添加头像",
     "premiumMember": "Premium 会员",
     "loadingFinds": "正在加载你的发现",
-    "noFindsHint": "你的词在等你。拍下一个就能上榜。"
+    "noFindsHint": "你的词在等你。拍下一个就能上榜。",
+    "howToPlay": "玩法说明"
   },
   "friends": {
     "friendsSince": "自{{date}}成为好友",
@@ -134,7 +135,7 @@
       },
       "premiumWord": {
         "title": "每日 Premium 词",
-        "body": "每天多一个更难的第 4 个词，最高 1000 分。"
+        "body": "每天多一个更难的第 4 个词，最高 250 分。"
       },
       "payOnce": {
         "title": "一次付费",
@@ -377,9 +378,9 @@
     "checkingPhoto": "正在检查你的照片…",
     "nobodyYet": "还没有人找到",
     "huntersFound_other": "已有 {{hunters}} 位寻宝者找到",
-    "lockedA11y": "{{level}}词，最高 1000 分，未解锁。用 Premium 解锁。",
+    "lockedA11y": "{{level}}词，最高 250 分，未解锁。用 Premium 解锁。",
     "lockedTitle": "{{level}}词",
-    "lockedSubtitle": "最高 1000 分，还没有广告",
+    "lockedSubtitle": "最高 250 分，还没有广告",
     "unlock": "解锁"
   },
   "art": {
@@ -458,5 +459,35 @@
     "thanksTitle": "感谢你的报告",
     "thanksBody": "我们会去查看。",
     "failed": "无法发送问题报告"
+  },
+  "tutorial": {
+    "title": "玩法说明",
+    "skip": "跳过",
+    "next": "下一步",
+    "done": "开始寻找！",
+    "page": "第 {{current}} 页，共 {{total}} 页",
+    "cards": {
+      "hunt": {
+        "title": "每天一场新的寻找",
+        "body": "中午前后，你的路线上会出现新词。你的任务：在现实世界里把它们一一找到。"
+      },
+      "snap": {
+        "title": "拍下来",
+        "body": "用应用内相机对准实物，现场拍一张照片。几秒钟就能完成检查。"
+      },
+      "score": {
+        "title": "赢取积分",
+        "body": "越难的词分越高：{{easy}}、{{medium}} 或 {{hard}} 分。动作要快，分数会随着时间降低。找到路线上相邻的两个词就能连起来：第一次连线 +{{first}}，之后每次 +{{next}}。"
+      },
+      "friends": {
+        "title": "和好友一起找",
+        "body": "添加好友，在本月排行榜上一较高下。每月 1 日重新开始。每天找到点什么，保持你的连续记录。"
+      }
+    },
+    "sample": {
+      "easy": "杯子",
+      "medium": "雨伞",
+      "hard": "自行车"
+    }
   }
 }

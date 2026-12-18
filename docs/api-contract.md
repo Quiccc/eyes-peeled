@@ -108,7 +108,7 @@ The server records `verified`, `verified_weak`, `missing` or `failed` on the pho
 ### Scoring (suggested)
 
 ```
-maxPoints = { easy: 100, medium: 250, hard: 500, expert: 1000 }
+maxPoints = { easy: 100, medium: 250, hard: 500, expert: 250 }
 elapsedH  = (receivedAt - dayStart) / 1h   // dayStart = when the player's wave began the game day
 points    = max(round(maxPoints * 0.2), round(maxPoints * (1 - elapsedH / 24)))
 ```
@@ -117,10 +117,10 @@ You can add a bonus for being in the first N finders by `rank`. The app only dis
 
 ### Combos
 
-The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same game day. The order of the two finds doesn't matter. Each link pays a bonus that grows through the day:
+The Today trail links adjacent words (easy–medium, medium–hard, hard–expert). A **link** is made when the user has a valid find for both words of a pair on the same game day. The order of the two finds doesn't matter. The first link of the day pays +50, later ones +100:
 
 ```
-1st link +50, 2nd link +100, 3rd link +200   (free max 150, Premium max 350)
+1st link +50, 2nd link +100, 3rd link +100   (free max 150, Premium max 250)
 ```
 
 - The bonus goes to `Submission.comboPoints` of the find that **completed** the link. A find that closes two links at once (the middle word, found last) gets both. `comboPoints` is not included in `points`.

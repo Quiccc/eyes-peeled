@@ -76,7 +76,7 @@ export type Submission = {
   points: number;
   /**
    * Combo bonus this find added by linking to an adjacent trail node that is also found
-   * (1st link of the day +50, 2nd +100, 3rd +200). 0 unless valid. Not part of `points`.
+   * (1st link of the day +50, 2nd +100, 3rd +100). 0 unless valid. Not part of `points`.
    */
   comboPoints: number;
   /** Order in which this valid photo arrived for the word (1 = first finder). null unless valid. */

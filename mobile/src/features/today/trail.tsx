@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: SEGMENT,
   },
-  // Wider than the 52px rail: "+100" and "+200" need ~56px, and the rail has free space on both sides.
+  // Wider than the 52px rail: "+100" needs ~56px, and the rail has free space on both sides.
   chipSlot: {
     position: 'absolute',
     left: -16,
