@@ -134,11 +134,15 @@ export type AdminBugReport = {
 /** POST /admin/words/translate: how many words got translations, and which failed. */
 export type TranslateResult = { translated: number; failed: string[] };
 
-export type WordDayStats = {
+/**
+ * One daily word: a word one release wave (WaveInfo: `wave` is the UTC hour its day starts at) played on one date,
+ * as one of the four of the month's group `slot`.
+ */
+export type WordDayStats = WaveInfo & {
   date: string;
-  /** The release wave: the UTC hour its day starts at (12 = 12:00 UTC, -2 = 22:00 UTC the day before). */
-  wave: number;
+  slot: number;
   difficulty: Difficulty;
+  wordId: string;
   label: string;
   attempts: number;
   valid: number;

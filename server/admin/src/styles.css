@@ -1289,6 +1289,26 @@ td select {
   padding: 8px 12px;
 }
 
+.stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+.day-table .region-row td {
+  background: var(--selected);
+  font-weight: 900;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.quiet-regions {
+  margin: 0;
+  padding: 10px 16px 12px;
+  font-size: 12px;
+  border-top: 2px solid var(--border);
+}
+
 /* ---- Words ----------------------------------------------------------------------- */
 .add-word {
   display: flex;

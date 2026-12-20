@@ -99,6 +99,7 @@ describe('GET /admin/stats', () => {
     const rows = res.body as WordDayStats[];
     expect(rows.map((r) => r.difficulty)).toEqual(['easy', 'medium', 'hard', 'expert']);
     expect(rows[0]).toMatchObject({ label: easy!.word, attempts: 3, valid: 1, invalid: 2, finders: 1, passRate: 0.333 });
+    expect(rows[0]).toMatchObject({ wordId: expect.any(String), wave: 12, slot: 14, utc: 'UTC−1/0', places: 'UK, Portugal, West Africa' });
     expect(rows[0]!.avgInvalidConfidence).toBeCloseTo(0.3);
     expect(rows[1]).toMatchObject({ attempts: 1, valid: 1, passRate: 1 });
     expect(rows[2]).toMatchObject({ attempts: 0, passRate: null });
