@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../api';
 import { PageHeader } from '../components/PageHeader';
 import { Tile, Tiles } from '../components/Tile';
-import { pct, useLoad } from '../hooks';
+import { formatDay, pct, useLoad } from '../hooks';
 import { DIFFICULTIES, LEVEL, type Summary } from '../types';
 
 /** Apple expects reports handled within 24 hours; the card turns red at 20. */
@@ -30,7 +30,8 @@ export function Dashboard() {
 
 function Body({ s }: { s: Summary }) {
   const late = s.oldestOpenReportAt !== null && hoursSince(s.oldestOpenReportAt) >= LATE_HOURS;
-  const scheduled = DIFFICULTIES.filter((d) => s.today.words[d]).length;
+  // A wave playing a group with an empty place right now: its words get picked when its first player opens the app.
+  const missingToday = s.today.waves.some((w) => DIFFICULTIES.some((d) => !w.words[d]));
 
   return (
     <>
@@ -48,23 +49,60 @@ function Body({ s }: { s: Summary }) {
           <span className="big">{s.openBugs}</span>
           <span className="muted">{s.openBugs ? 'Reported from the app' : 'Nothing reported'}</span>
         </Link>
-        <Link to="/schedule" className={`card alert-card ${s.emptySlots ? (scheduled < DIFFICULTIES.length ? 'bad' : '') : 'calm'}`}>
+        <Link to="/schedule" className={`card alert-card ${missingToday ? 'bad' : s.emptySlots ? '' : 'calm'}`}>
           <span className="tile-label">Empty word slots</span>
           <span className="big">{s.emptySlots}</span>
-          <span className="muted">In the next 14 days{s.emptySlots ? ' · auto-filled daily, or fill them now' : ''}</span>
+          <span className={missingToday ? '' : 'muted'}>
+            {missingToday ? 'Some regions play an unplanned group today: words get picked automatically' : `In the next 14 days${s.emptySlots ? ' · auto-filled daily, or fill them now' : ''}`}
+          </span>
         </Link>
       </div>
 
       <h2 className="section-title">
-        Today's words <span className="muted">· {s.today.date}</span>
+        Today around the world <span className="muted">· each region plays its own group, from local noon</span>
       </h2>
-      <div className="today-words">
-        {DIFFICULTIES.map((d) => (
-          <div key={d} className="card word-chip">
-            <span className={`pill ${d}`}>{LEVEL[d]}</span>
-            <strong>{s.today.words[d] ?? <span className="bad">Not scheduled</span>}</strong>
-          </div>
-        ))}
+      <div className="card table-wrap">
+        <table className="today-table">
+          <thead>
+            <tr>
+              <th>Region</th>
+              <th>Day</th>
+              <th>Group</th>
+              {DIFFICULTIES.map((d) => (
+                <th key={d}>
+                  <span className={`pill ${d}`}>{LEVEL[d]}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {s.today.waves.map((w) => (
+              <tr key={w.wave}>
+                <td>
+                  <strong>{w.places}</strong>
+                  <div className="muted small" title={`This region's game day starts at ${w.startsUtc}`}>
+                    {w.utc} · starts {w.startsUtc}
+                  </div>
+                </td>
+                <td className="nowrap">{formatDay(w.date)}</td>
+                <td className="nowrap">
+                  <Link to={`/schedule?month=${w.date.slice(0, 7)}#group-${w.slot}`}>Group {w.slot}</Link>
+                </td>
+                {DIFFICULTIES.map((d) => (
+                  <td key={d} className="today-word">
+                    {w.words[d] ? (
+                      <span className="word">{w.words[d]}</span>
+                    ) : (
+                      <span className="bad" title="Picked automatically when this region's first player opens the app">
+                        Not planned
+                      </span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <h2 className="section-title">Last 7 days</h2>

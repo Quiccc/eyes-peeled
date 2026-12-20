@@ -17,6 +17,7 @@ export type {
   AdminSummary as Summary,
   AdminWord,
   MonthSchedule,
+  ScheduleSlot,
   TranslateResult,
   WordDayStats,
   WordTranslations,

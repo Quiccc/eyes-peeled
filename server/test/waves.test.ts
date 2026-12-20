@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { Daily, UserProfile } from '@shared/types';
 
-import { playDate, slotFor, WAVES, waveForZone } from '../src/domain/waves';
+import { playDate, slotFor, WAVE_REGIONS, WAVES, waveForZone } from '../src/domain/waves';
 import { addDays, daysInMonth } from '../src/lib/time';
 import { MAX_POINTS } from '../src/services/scoring';
 import { resolveDay } from '../src/services/player-day';
@@ -18,6 +18,29 @@ function localRelease(timeZone: string, date: string, wave: number): number {
 }
 
 describe('release waves', () => {
+  it('names every wave, with places that really are in it', () => {
+    expect(WAVE_REGIONS.map((r) => r.wave)).toEqual(WAVES);
+    const examples: Record<number, string[]> = {
+      [-2]: ['Pacific/Tongatapu', 'Pacific/Apia', 'Pacific/Kiritimati'],
+      0: ['Pacific/Auckland', 'Pacific/Fiji'],
+      2: ['Asia/Tokyo', 'Asia/Seoul', 'Australia/Sydney'],
+      4: ['Asia/Shanghai', 'Asia/Bangkok', 'Australia/Perth'],
+      6: ['Asia/Kolkata', 'Asia/Karachi', 'Asia/Dhaka'],
+      8: ['Europe/Istanbul', 'Asia/Dubai', 'Europe/Moscow', 'Africa/Nairobi'],
+      10: ['Europe/Berlin', 'Africa/Johannesburg', 'Africa/Cairo'],
+      12: ['Europe/London', 'Europe/Lisbon', 'Africa/Dakar'],
+      14: ['America/Sao_Paulo', 'America/Argentina/Buenos_Aires'],
+      16: ['America/New_York', 'America/Bogota', 'America/Puerto_Rico'],
+      18: ['America/Chicago', 'America/Denver', 'America/Mexico_City'],
+      20: ['America/Los_Angeles', 'America/Anchorage'],
+      22: ['Pacific/Honolulu'],
+      24: ['Etc/GMT+12'],
+    };
+    for (const r of WAVE_REGIONS) {
+      for (const zone of examples[r.wave]!) expect([zone, waveForZone(zone, new Date('2026-06-01T00:00:00Z'))]).toEqual([zone, r.wave]);
+    }
+  });
+
   const zones = [
     'Asia/Tokyo',
     'Europe/Istanbul',

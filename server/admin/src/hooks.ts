@@ -37,8 +37,9 @@ export function message(e: unknown): string {
 export const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 
 /**
- * Players get their words around local noon, in release waves (server/src/domain/waves.ts). The panel's
- * "today" is the reference wave's, whose days start at 12:00 UTC (DEFAULT_WAVE in server/src/lib/time.ts).
+ * Players get their words around local noon, in release waves (server/src/domain/waves.ts), each on its own date
+ * and group: the server says what each wave plays today. The panel's own "today" (default month and date ranges)
+ * is the reference wave's, whose days start at 12:00 UTC (DEFAULT_WAVE in server/src/lib/time.ts).
  */
 const REFERENCE_WAVE = 12;
 

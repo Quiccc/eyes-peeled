@@ -13,13 +13,26 @@ export type ScheduledWord = { wordId: string; label: string };
  * One of the month's word groups. Each release wave plays it on a different day of the month (players get
  * their words around local noon, and the waves go through the groups in different orders).
  */
+/** A release wave as the panel describes it: where its players are and when its game day starts. */
+export type WaveInfo = {
+  wave: number;
+  /** The standard UTC offsets of its players, e.g. "UTC+1/+2". */
+  utc: string;
+  /** A few well-known places in it. */
+  places: string;
+  /** When its game day starts, e.g. "10:00 UTC". */
+  startsUtc: string;
+};
 export type ScheduleSlot = {
   slot: number;
   words: Record<Difficulty, ScheduledWord | null>;
-  /** The first day any wave plays it. */
+  /** The first and last day some wave plays it. */
   firstPlay: string;
-  /** When a few reference regions play it. */
-  plays: { region: string; date: string }[];
+  lastPlay: string;
+  /** When each wave plays it, east to west; `now` marks the waves playing it today. */
+  plays: (WaveInfo & { date: string; now: boolean })[];
+  /** How many waves are playing it today. */
+  playingNow: number;
   /** Some wave has reached it: it can't be changed any more. */
   locked: boolean;
 };
@@ -195,10 +208,10 @@ export type AdminSummary = {
   oldestOpenReportAt: string | null;
   openBugs: number;
   /**
-   * Today's game date and its words, easiest first, in the reference wave (days starting 12:00 UTC); null for a
-   * difficulty not planned yet.
+   * What each wave is playing right now, east to west: its game date, the month's group (slot) of that date and
+   * its words; null for a difficulty not planned yet.
    */
-  today: { date: string; words: Record<Difficulty, string | null> };
+  today: { waves: (WaveInfo & { date: string; slot: number; words: Record<Difficulty, string | null> })[] };
   /** Unfilled places in the groups some wave plays from today through the next 13 days (4 per group). */
   emptySlots: number;
   /** Photos for words of the last 7 game days, today included. */

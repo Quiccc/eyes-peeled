@@ -51,8 +51,20 @@ describe('monthly schedule', () => {
     expect(month.slots[19]!.words.easy!.label).toBe('cup');
     // Days starting 12:00 UTC play group N on day N; other regions on other days.
     const plays = month.slots[19]!.plays;
-    expect(plays.map((p) => p.region)).toEqual(['Americas', 'Europe', 'Asia']);
-    expect(new Set(plays.map((p) => p.date)).size).toBe(3);
+    expect(plays.map((p) => p.wave)).toEqual(WAVES);
+    expect(plays.find((p) => p.wave === 12)!.date).toBe('2026-12-20');
+    expect(new Set(plays.map((p) => p.date)).size).toBe(WAVES.length);
+    expect(month.slots[19]!.firstPlay).toBe(plays.map((p) => p.date).sort()[0]);
+    expect(month.slots[19]!.lastPlay).toBe(plays.map((p) => p.date).sort().at(-1));
+    // December hasn't started anywhere yet (the clock is in mid-November).
+    expect(month.slots.every((g) => g.playingNow === 0)).toBe(true);
+    // In November every wave is playing one group today, and it is locked.
+    const nov = await schedule('2026-11');
+    expect(nov.slots.reduce((n, g) => n + g.playingNow, 0)).toBe(WAVES.length);
+    for (const g of nov.slots) {
+      expect(g.playingNow).toBe(g.plays.filter((p) => p.now).length);
+      if (g.playingNow) expect(g.locked).toBe(true);
+    }
 
     // Filling again changes nothing.
     expect((await fill('2026-12')).body.filled).toBe(0);

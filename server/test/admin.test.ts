@@ -9,6 +9,7 @@ import { createApp } from '../src/app';
 
 import type { Daily, FriendsList } from '@shared/types';
 
+import { slotFor, WAVES } from '../src/domain/waves';
 import type { AdminSummary, AdminWord, WordDayStats } from '../src/dto/admin';
 import { jpeg, startTestServer, type TestServer } from './helpers';
 
@@ -248,8 +249,14 @@ describe('dashboard summary', () => {
       last7: { attempts: 1, finds: 1, passRate: 1, finders: 1 },
     });
     expect(s.oldestOpenReportAt).not.toBeNull();
-    expect(s.today.date).toBe('2026-11-14');
-    expect(s.today.words.easy).toBe(easy.word);
+    // Every wave, east to west; the 12:00 UTC wave is the one this player is in (no time zone sent).
+    expect(s.today.waves.map((w) => w.wave)).toEqual(WAVES);
+    const reference = s.today.waves.find((w) => w.wave === 12)!;
+    expect(reference).toMatchObject({ date: '2026-11-14', slot: 14, utc: 'UTC−1/0', startsUtc: '12:00 UTC' });
+    expect(reference.words.easy).toBe(easy.word);
+    // Other waves are on other groups (and maybe dates) right now.
+    expect(new Set(s.today.waves.map((w) => `${w.date}:${w.slot}`)).size).toBe(WAVES.length);
+    for (const w of s.today.waves) expect(w.slot).toBe(slotFor(w.date, w.wave));
   });
 
   it('counts empty schedule slots in the next two weeks', async () => {
