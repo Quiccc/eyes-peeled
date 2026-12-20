@@ -5,7 +5,7 @@ import type { Difficulty } from '@shared/types';
 import type { Ctx } from '../context';
 import { monthGroups, words } from '../db/schema';
 import { difficulties } from '../domain/enums';
-import { playDate, REFERENCE_WAVES, WAVES } from '../domain/waves';
+import { playDate, WAVE_REGIONS, waveInfo, WAVES } from '../domain/waves';
 import type { MonthSchedule, ScheduleSlot } from '../dto/admin';
 import { badRequest, notFound } from '../lib/errors';
 import { daysInMonth, gameDate, gameMonth, nextMonthStart } from '../lib/time';
@@ -31,11 +31,18 @@ export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedul
 
   const slots: ScheduleSlot[] = Array.from({ length: daysInMonth(month) }, (_, i) => {
     const slot = i + 1;
+    const plays = WAVE_REGIONS.map((r) => {
+      const date = playDate(month, slot, r.wave);
+      return { ...waveInfo(r), date, now: date === gameDate(now, r.wave) };
+    });
+    const dates = plays.map((p) => p.date).sort();
     return {
       slot,
       words: { easy: null, medium: null, hard: null, expert: null },
-      firstPlay: WAVES.map((w) => playDate(month, slot, w)).sort()[0]!,
-      plays: REFERENCE_WAVES.map((r) => ({ region: r.region, date: playDate(month, slot, r.wave) })),
+      firstPlay: dates[0]!,
+      lastPlay: dates[dates.length - 1]!,
+      plays,
+      playingNow: plays.filter((p) => p.now).length,
       locked: isLocked(month, slot, now),
     };
   });

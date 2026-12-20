@@ -12,12 +12,32 @@ import { addDays, daysInMonth } from '../lib/time';
  */
 export const WAVES = Array.from({ length: 14 }, (_, i) => i * 2 - 2);
 
-/** Waves the admin panel shows dates for, to give a feel for when a group plays around the world. */
-export const REFERENCE_WAVES = [
-  { region: 'Americas', wave: 16 },
-  { region: 'Europe', wave: 10 },
-  { region: 'Asia', wave: 2 },
-] as const;
+/**
+ * What the admin panel calls each wave, east to west (the order of WAVES): the standard UTC offsets whose players
+ * it holds (see waveForZone) and a few well-known places there.
+ */
+export const WAVE_REGIONS: readonly { wave: number; utc: string; places: string }[] = [
+  { wave: -2, utc: 'UTC+13/+14', places: 'Tonga, Samoa, Kiribati' },
+  { wave: 0, utc: 'UTC+11/+12', places: 'New Zealand, Fiji' },
+  { wave: 2, utc: 'UTC+9/+10', places: 'Japan, Korea, East Australia' },
+  { wave: 4, utc: 'UTC+7/+8', places: 'China, Southeast Asia, West Australia' },
+  { wave: 6, utc: 'UTC+5/+6', places: 'India, Pakistan, Bangladesh' },
+  { wave: 8, utc: 'UTC+3/+4', places: 'Turkey, Gulf, Moscow, East Africa' },
+  { wave: 10, utc: 'UTC+1/+2', places: 'Central Europe, South Africa, Egypt' },
+  { wave: 12, utc: 'UTC−1/0', places: 'UK, Portugal, West Africa' },
+  { wave: 14, utc: 'UTC−3/−2', places: 'Brazil, Argentina' },
+  { wave: 16, utc: 'UTC−5/−4', places: 'US East, Colombia, Caribbean' },
+  { wave: 18, utc: 'UTC−7/−6', places: 'US Central & Mountain, Mexico' },
+  { wave: 20, utc: 'UTC−9/−8', places: 'US Pacific, Alaska' },
+  { wave: 22, utc: 'UTC−11/−10', places: 'Hawaii' },
+  { wave: 24, utc: 'UTC−12', places: 'No populated places' },
+];
+
+/** When `wave`'s game day starts, e.g. "10:00 UTC" (wave -2 starts the evening before: "22:00 UTC"). */
+export const waveStartUtc = (wave: number) => `${String(((wave % 24) + 24) % 24).padStart(2, '0')}:00 UTC`;
+
+/** A wave as the admin panel describes it. */
+export const waveInfo = (r: (typeof WAVE_REGIONS)[number]) => ({ ...r, startsUtc: waveStartUtc(r.wave) });
 
 export const isWave = (n: unknown): n is number => typeof n === 'number' && WAVES.includes(n);
 

@@ -3,9 +3,9 @@ import { and, eq, gte, inArray, isNotNull, lte, min, sql } from 'drizzle-orm';
 import type { Ctx } from '../context';
 import { bugReports, dailyWords, monthGroups, reports, submissions, users, words } from '../db/schema';
 import { difficulties } from '../domain/enums';
-import { slotFor, WAVES } from '../domain/waves';
+import { slotFor, WAVE_REGIONS, waveInfo, WAVES } from '../domain/waves';
 import type { AdminSummary } from '../dto/admin';
-import { addDays, DEFAULT_WAVE, gameDate, todayGame } from '../lib/time';
+import { addDays, gameDate, todayGame } from '../lib/time';
 
 /** Days ahead (today included) whose schedule the dashboard checks. */
 const SCHEDULE_DAYS = 14;
@@ -47,13 +47,17 @@ export async function adminSummary(ctx: Ctx): Promise<AdminSummary> {
     .innerJoin(words, eq(words.id, monthGroups.wordId))
     .where(inArray(monthGroups.month, months));
   const planned = groups.filter((g) => needed.has(`${g.month}:${g.slot}`)).length;
-  const todaySlot = slotFor(today, DEFAULT_WAVE);
-  const todayWords = Object.fromEntries(
-    difficulties.map((d) => [
-      d,
-      groups.find((g) => g.month === today.slice(0, 7) && g.slot === todaySlot && g.difficulty === d)?.label ?? null,
-    ]),
-  ) as AdminSummary['today']['words'];
+  const todayWaves: AdminSummary['today']['waves'] = WAVE_REGIONS.map((r) => {
+    const date = gameDate(now, r.wave);
+    const slot = slotFor(date, r.wave);
+    const words = Object.fromEntries(
+      difficulties.map((d) => [
+        d,
+        groups.find((g) => g.month === date.slice(0, 7) && g.slot === slot && g.difficulty === d)?.label ?? null,
+      ]),
+    ) as AdminSummary['today']['waves'][number]['words'];
+    return { ...waveInfo(r), date, slot, words };
+  });
 
   // Like the Stats page: a removed photo was a find before moderation.
   const isFind = sql`${submissions.status} in ('valid', 'removed')`;
@@ -84,7 +88,7 @@ export async function adminSummary(ctx: Ctx): Promise<AdminSummary> {
     openReports: open?.groups ?? 0,
     oldestOpenReportAt: open?.oldest?.toISOString() ?? null,
     openBugs: bugs?.n ?? 0,
-    today: { date: today, words: todayWords },
+    today: { waves: todayWaves },
     emptySlots: Math.max(0, needed.size * difficulties.length - planned),
     last7: {
       attempts: week?.attempts ?? 0,

@@ -37,16 +37,14 @@ export function message(e: unknown): string {
 export const pct = (v: number | null | undefined) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 
 /**
- * Players get their words around local noon, in release waves (server/src/domain/waves.ts). The panel's
- * "today" is the reference wave's, whose days start at 12:00 UTC (DEFAULT_WAVE in server/src/lib/time.ts).
+ * Players get their words around local noon, in release waves (server/src/domain/waves.ts), each on its own date
+ * and group: the server says what each wave plays today. The panel's own "today" (default month and date ranges)
+ * is the reference wave's, whose days start at 12:00 UTC (DEFAULT_WAVE in server/src/lib/time.ts).
  */
 const REFERENCE_WAVE = 12;
 
 /** Today's game date (YYYY-MM-DD) in the reference wave. */
 export const gameToday = () => new Date(Date.now() - REFERENCE_WAVE * 3_600_000).toISOString().slice(0, 10);
-
-/** When a wave's day starts, e.g. "02:00 UTC" (wave -2 starts the evening before: "22:00 UTC"). */
-export const waveStart = (wave: number) => `${String(((wave % 24) + 24) % 24).padStart(2, '0')}:00 UTC`;
 
 export const addDays = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

@@ -849,20 +849,16 @@ td select {
 .alert-card.calm .big {
   color: var(--ok);
 }
-.today-words {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 14px;
+.today-table td {
+  vertical-align: middle;
 }
-.word-chip {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  padding: 14px 16px;
+.today-table .small {
+  font-size: 12px;
 }
-.word-chip strong {
-  font-size: 20px;
-  font-weight: 900;
+.today-word {
+  font-weight: 800;
+}
+.today-word .word {
   text-transform: capitalize;
 }
 
@@ -1153,8 +1149,10 @@ td select {
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 16px;
 }
-.day-grid.wide {
-  grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr));
+/* Stats by day: one full-width card per day, so the 8-column table fits without scrolling. */
+.day-list {
+  display: grid;
+  gap: 16px;
 }
 .day-card {
   display: flex;
@@ -1190,6 +1188,78 @@ td select {
   padding: 8px 16px 0;
   font-size: 12px;
 }
+/* Schedule: explainer, groups playing now, and each group's dates by region. */
+.how-box {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.how-box ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.playing-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.playing-chip {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-width: 320px;
+  padding: 10px 14px;
+  text-align: left;
+  border-color: var(--tint);
+  box-shadow: 0 var(--edge) 0 var(--tint-edge);
+  cursor: pointer;
+}
+.playing-chip .muted {
+  font-size: 12px;
+}
+.schedule-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.group-plays {
+  margin-top: auto;
+  padding: 0 16px 12px;
+  font-size: 13px;
+}
+.group-plays summary {
+  cursor: pointer;
+  color: var(--tint-text);
+  font-weight: 800;
+}
+.group-plays ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.group-plays li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+}
+.group-plays li.now {
+  background: var(--selected);
+  font-weight: 800;
+}
+.group-plays li .pill {
+  margin-left: 6px;
+}
+.day-card {
+  scroll-margin: 24px;
+}
 .day-card.flagged {
   border-color: var(--bad-main);
   box-shadow: 0 var(--edge) 0 var(--bad-main);
@@ -1219,6 +1289,26 @@ td select {
 .day-table th,
 .day-table td {
   padding: 8px 12px;
+}
+
+.stats-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+.day-table .region-row td {
+  background: var(--selected);
+  font-weight: 900;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.quiet-regions {
+  margin: 0;
+  padding: 10px 16px 12px;
+  font-size: 12px;
+  border-top: 2px solid var(--border);
 }
 
 /* ---- Words ----------------------------------------------------------------------- */
