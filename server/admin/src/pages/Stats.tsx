@@ -182,7 +182,7 @@ export function Stats() {
 
       {view === 'word' && shownWords.length > 0 && <WordTable words={shownWords} />}
       {view === 'day' && (
-        <div className="day-grid wide">
+        <div className="day-list">
           {shownDays.map((d) => (
             <DayCard key={d.date} day={d} />
           ))}
@@ -218,7 +218,7 @@ function WordTable({ words }: { words: WordTotal[] }) {
               <td>
                 <span className={`pill ${w.difficulty}`}>{LEVEL[w.difficulty]}</span>
               </td>
-              <td>
+              <td className="nowrap">
                 <strong>{w.label}</strong>
               </td>
               <td className="num">{w.played}</td>
@@ -277,7 +277,7 @@ function DayCard({ day: d }: { day: Day }) {
                         <td>
                           <span className={`pill ${r.difficulty}`}>{LEVEL[r.difficulty]}</span>
                         </td>
-                        <td>
+                        <td className="nowrap">
                           <strong>{r.label}</strong>
                         </td>
                         <td className="num">{r.attempts}</td>
