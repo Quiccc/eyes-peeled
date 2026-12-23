@@ -363,6 +363,13 @@
     "allow": "Kameraya izin ver",
     "openSettings": "Ayarları aç"
   },
+  "aiNotice": {
+    "title": "Fotoğraflarını yapay zekâ kontrol eder",
+    "body": "Kelimeyi bulup bulmadığını anlamak için fotoğrafını ve kelimeyi, Anthropic’in yapay zekâsı Claude’a göndeririz.",
+    "limits": "Adın, kullanıcı adın ve konumun gönderilmez.",
+    "agree": "Kabul et ve devam et",
+    "privacy": "Gizlilik Politikası"
+  },
   "score": {
     "toFindToday": "bugün bulan",
     "comboA11y_one": "Kombo! Komşu kelimeleri bağladığın için {{count}} bonus puan",
