@@ -39,7 +39,7 @@ Adicione amigos, veja o que eles acharam hoje, reaja às fotos e dispute com ele
 PREMIUM
 O Eyes Peeled é grátis e mostra anúncios. O Premium é uma compra única, sem assinatura: remove os anúncios e libera uma quarta palavra, mais difícil, todo dia.
 
-Só seus amigos podem ver suas fotos. A localização é removida antes de a foto sair do seu celular.
+Entre os jogadores, só seus amigos podem ver suas fotos no app. A localização é removida antes de a foto sair do seu celular.
 ```
 
 ## Release notes (Play, max 500)

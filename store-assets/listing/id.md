@@ -39,7 +39,7 @@ Tambahkan teman, lihat temuan mereka hari ini, beri reaksi pada fotonya, dan ber
 PREMIUM
 Eyes Peeled gratis dan menampilkan iklan. Premium adalah sekali beli, bukan langganan: menghapus iklan dan membuka kata keempat yang lebih sulit setiap hari.
 
-Hanya temanmu yang bisa melihat fotomu. Data lokasi dihapus sebelum foto keluar dari ponselmu.
+Di antara para pemain, hanya temanmu yang bisa melihat fotomu di aplikasi. Data lokasi dihapus sebelum foto keluar dari ponselmu.
 ```
 
 ## Release notes (Play, max 500)
