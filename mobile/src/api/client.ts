@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 
 import { clearTokens, getTokens, saveTokens } from '@/auth/token-store';
 import { currentLocale, t } from '@/i18n';
+import { setUpdateRequired } from '@/lib/update-required';
 
 import type { ApiErrorBody, AuthTokens } from './types';
 
@@ -27,6 +28,19 @@ let onAuthFailure: AuthFailureListener | null = null;
 /** Called when the session can't be refreshed or the account is banned; AuthProvider signs the user out. */
 export function setAuthFailureListener(listener: AuthFailureListener | null) {
   onAuthFailure = listener;
+}
+
+/** The error for a failed response, with the server's code and message when it sent them. */
+async function toApiError(res: Response): Promise<ApiError> {
+  let err: ApiErrorBody = { code: 'http_error', message: t('errors.requestFailed', { status: res.status }) };
+  try {
+    err = (await res.json()) as ApiErrorBody;
+  } catch {
+    // non-JSON error body
+  }
+  // This build is below MIN_APP_VERSION: every request fails until the player updates.
+  if (res.status === 426) setUpdateRequired();
+  return new ApiError(res.status, err.code, err.message);
 }
 
 type RequestOptions = {
@@ -91,9 +105,10 @@ type RefreshResult = boolean | { banned: string };
 let refreshing: Promise<RefreshResult> | null = null;
 
 /**
- * Resolves true when new tokens were saved, false when the server rejected the refresh token (4xx), and
+ * Resolves true when new tokens were saved, false when the server rejected the refresh token (400/401), and
  * `{ banned }` with the server's message when the account was banned (403 `banned`).
- * Throws on network errors, timeouts and 5xx, so a flaky connection never signs the user out.
+ * Throws on everything else (network errors, 5xx, a 429 on a shared IP, a 426 for an old build): none of
+ * those say the session is over, so they never sign the user out.
  */
 async function refreshTokens(): Promise<RefreshResult> {
   const tokens = getTokens();
@@ -110,12 +125,12 @@ async function refreshTokens(): Promise<RefreshResult> {
         },
         JSON_TIMEOUT_MS,
       );
-      if (res.status === 403) {
-        const err = (await res.json().catch(() => null)) as ApiErrorBody | null;
-        if (err?.code === 'banned') return { banned: err.message };
+      if (res.status === 400 || res.status === 401) return false;
+      if (!res.ok) {
+        const err = await toApiError(res);
+        if (err.status === 403 && err.code === 'banned') return { banned: err.message };
+        throw err;
       }
-      if (res.status >= 400 && res.status < 500) return false;
-      if (!res.ok) throw new ApiError(res.status, 'http_error', t('errors.server'));
       await saveTokens((await res.json()) as AuthTokens);
       return true;
     } finally {
@@ -163,19 +178,14 @@ export async function request<T>(path: string, options: RequestOptions = {}, ret
   }
 
   if (!res.ok) {
-    let err: ApiErrorBody = { code: 'http_error', message: t('errors.requestFailed', { status: res.status }) };
-    try {
-      err = (await res.json()) as ApiErrorBody;
-    } catch {
-      // non-JSON error body
-    }
+    const err = await toApiError(res);
     // Banned by moderation: every signed-in request now fails, so end the session instead of
     // leaving the player on screens that can't load.
     if (res.status === 403 && err.code === 'banned' && !anonymous) {
       await clearTokens();
       onAuthFailure?.({ message: err.message });
     }
-    throw new ApiError(res.status, err.code, err.message);
+    throw err;
   }
 
   if (res.status === 204) return undefined as T;

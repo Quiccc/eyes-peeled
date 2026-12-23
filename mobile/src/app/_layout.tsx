@@ -10,6 +10,7 @@ import { initAds, setAdsEnabled } from '@/ads/ads';
 import { AuthProvider, useAuth } from '@/auth/auth-provider';
 import { AnimatedSplash } from '@/components/animated-splash';
 import { DialogHost } from '@/components/dialog';
+import { UnreachableScreen, UpdateRequiredScreen } from '@/components/launch-states';
 import { ThemeTransitionOverlay } from '@/components/theme-transition';
 import { usePushNotifications } from '@/features/notifications/use-push';
 import { takePendingInvite } from '@/features/social/pending-invite';
@@ -17,6 +18,7 @@ import { loadLanguage } from '@/i18n/language';
 import { loadAppearance } from '@/lib/appearance';
 import { queryClient } from '@/lib/query-client';
 import { hasSeenTutorial } from '@/lib/tutorial';
+import { useUpdateRequired } from '@/lib/update-required';
 
 SplashScreen.preventAutoHideAsync();
 // Apply the saved Light/Dark/System and language choices before the launch screen fades (no flash of
@@ -59,7 +61,9 @@ function LaunchSplash() {
 
 function RootNavigator() {
   const { t } = useTranslation();
-  const { status, user } = useAuth();
+  const auth = useAuth();
+  const { status, user } = auth;
+  const updateRequired = useUpdateRequired();
   const signedIn = status === 'signedIn';
   const hasUsername = signedIn && !!user.username;
   const isPremium = signedIn && user.isPremium;
@@ -96,7 +100,9 @@ function RootNavigator() {
     if (hasUsername && !isPremium) initAds();
   }, [hasUsername, isPremium]);
 
+  if (updateRequired) return <UpdateRequiredScreen />;
   if (status === 'loading') return null;
+  if (auth.status === 'unreachable') return <UnreachableScreen message={auth.message} onRetry={() => void auth.retrySession()} />;
 
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>

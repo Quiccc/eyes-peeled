@@ -7,6 +7,7 @@ import { api, USE_MOCK_API } from '@/api/endpoints';
 import { dialog } from '@/components/dialog';
 import type { AuthProvider as Provider, User } from '@/api/types';
 import { unregisterForPush } from '@/features/notifications/push';
+import { errorMessage } from '@/lib/format';
 import { initPurchases, resetPurchases } from '@/purchases/purchases';
 
 import {
@@ -15,7 +16,7 @@ import {
   getGoogleCredential,
   signOutOfProviders,
 } from './social-sign-in';
-import { clearTokens, loadSignInProvider, loadTokens, saveSignInProvider, saveTokens } from './token-store';
+import { clearTokens, getTokens, loadSignInProvider, loadTokens, saveSignInProvider, saveTokens } from './token-store';
 
 let bannedAlertAt = 0;
 
@@ -28,6 +29,8 @@ const FOREGROUND_REFRESH_MS = 30_000;
 type AuthState =
   | { status: 'loading'; user: null }
   | { status: 'signedOut'; user: null }
+  /** Launched with a saved session, but the server couldn't be reached to load it. */
+  | { status: 'unreachable'; user: null; message: string }
   | { status: 'signedIn'; user: User };
 
 type AuthContextValue = AuthState & {
@@ -39,6 +42,8 @@ type AuthContextValue = AuthState & {
   updateUser(user: User): void;
   /** Reload the signed-in user from the server. Failures keep the current user. */
   refreshUser(): Promise<void>;
+  /** Load the saved session again (from the 'unreachable' state). */
+  retrySession(): Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -53,6 +58,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (billingId) void initPurchases(billingId);
   }, [billingId]);
+
+  const loadSession = useCallback(async () => {
+    try {
+      const user = await api.getMe();
+      setState({ status: 'signedIn', user });
+    } catch (e) {
+      // A rejected session (401, ban) already cleared the tokens. Anything else (offline, server restarting,
+      // rate limit) leaves them, and the player stays signed in and can try again.
+      setState(getTokens() ? { status: 'unreachable', user: null, message: errorMessage(e) } : { status: 'signedOut', user: null });
+    }
+  }, []);
 
   const resetLocal = async () => {
     await resetPurchases();
@@ -77,16 +93,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
         setState({ status: 'signedOut', user: null });
         return;
       }
-      try {
-        const user = await api.getMe();
-        setState({ status: 'signedIn', user });
-      } catch {
-        // Expired session (401 already cleared tokens) or offline — require sign-in.
-        setState({ status: 'signedOut', user: null });
-      }
+      await loadSession();
     })();
     return () => setAuthFailureListener(null);
-  }, [queryClient]);
+  }, [queryClient, loadSession]);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -156,6 +166,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setState({ status: 'signedIn', user });
     },
     refreshUser,
+    async retrySession() {
+      setState({ status: 'loading', user: null });
+      await loadSession();
+    },
   };
 
   return <AuthContext value={value}>{children}</AuthContext>;
