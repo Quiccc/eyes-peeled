@@ -19,7 +19,8 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 | [zh-Hans](zh-Hans.md) | zh-CN | Chinese (Simplified) | 16 | 10 | 28 | 71 | 303 |
 
 - **[store-forms.md](store-forms.md)**: answers for Data safety, Apple privacy labels, content rating and target audience, and the review notes.
-- **`feature-graphic.png`**: Play feature graphic, 1024 × 500.
+- **`icon-512.png`**: Play app icon, 512 × 512.
+- **`feature-graphic.png`**: Play feature graphic, 1024 × 500, with English text. Edit `feature-graphic.svg` (its text is drawn as shapes) and export it as a PNG without transparency.
 - **`android/`**: phone screenshots from the emulator, made with the mock backend.
 
 Same for every language: website `https://eyespeeled.app`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
