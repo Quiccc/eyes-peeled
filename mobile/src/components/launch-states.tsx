@@ -17,7 +17,7 @@ export function UpdateRequiredScreen() {
           icon="retry"
           title={t('update.title')}
           hint={t('update.body')}
-          action={STORE_URL ? <Button title={t('update.button')} onPress={() => void Linking.openURL(STORE_URL!)} /> : undefined}
+          action={<Button title={t('update.button')} onPress={() => void Linking.openURL(STORE_URL)} />}
         />
       </SafeAreaView>
     </ThemedView>
