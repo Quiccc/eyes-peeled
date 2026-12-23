@@ -381,6 +381,13 @@
     "allow": "Permitir câmera",
     "openSettings": "Abrir ajustes"
   },
+  "aiNotice": {
+    "title": "Uma IA verifica suas fotos",
+    "body": "Para saber se você encontrou a palavra, enviamos sua foto e a palavra a um serviço externo de IA.",
+    "limits": "Seu nome, nome de usuário e localização não são enviados a ela.",
+    "agree": "Concordar e continuar",
+    "privacy": "Política de Privacidade"
+  },
   "score": {
     "toFindToday": "a encontrar hoje",
     "comboA11y_one": "Combo! Mais {{count}} ponto bônus por ligar palavras vizinhas",

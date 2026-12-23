@@ -345,6 +345,13 @@
     "allow": "Izinkan kamera",
     "openSettings": "Buka pengaturan"
   },
+  "aiNotice": {
+    "title": "AI memeriksa fotomu",
+    "body": "Untuk mengetahui apakah kamu menemukan katanya, kami mengirim fotomu dan kata itu ke layanan AI pihak ketiga.",
+    "limits": "Nama, nama pengguna, dan lokasimu tidak dikirim.",
+    "agree": "Setuju dan lanjutkan",
+    "privacy": "Kebijakan Privasi"
+  },
   "score": {
     "toFindToday": "yang menemukannya hari ini",
     "comboA11y_other": "Kombo! Bonus {{count}} poin karena menghubungkan kata yang berdekatan",

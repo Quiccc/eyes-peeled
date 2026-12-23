@@ -363,6 +363,13 @@
     "allow": "Kamera erlauben",
     "openSettings": "Einstellungen öffnen"
   },
+  "aiNotice": {
+    "title": "Eine KI prüft deine Fotos",
+    "body": "Um zu prüfen, ob du das Wort gefunden hast, senden wir dein Foto und das Wort an einen externen KI-Dienst.",
+    "limits": "Dein Name, dein Benutzername und dein Standort werden nicht mitgesendet.",
+    "agree": "Zustimmen und weiter",
+    "privacy": "Datenschutzerklärung"
+  },
   "score": {
     "toFindToday": "der es heute fand",
     "comboA11y_one": "Combo! Plus {{count}} Bonuspunkt für verbundene Nachbarwörter",

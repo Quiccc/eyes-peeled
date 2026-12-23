@@ -366,6 +366,13 @@
     "allow": "Allow camera",
     "openSettings": "Open settings"
   },
+  "aiNotice": {
+    "title": "AI checks your photos",
+    "body": "To see if you found the word, we send your photo and the word to an outside AI service.",
+    "limits": "Your name, username and location are not sent to it.",
+    "agree": "Agree and continue",
+    "privacy": "Privacy policy"
+  },
   "score": {
     "toFindToday": "to find it today",
     "comboA11y_one": "Combo! Plus {{count}} bonus point for linking neighbouring words",

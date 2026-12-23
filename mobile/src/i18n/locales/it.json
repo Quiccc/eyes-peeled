@@ -382,6 +382,13 @@
     "allow": "Consenti fotocamera",
     "openSettings": "Apri impostazioni"
   },
+  "aiNotice": {
+    "title": "Un’IA controlla le tue foto",
+    "body": "Per capire se hai trovato la parola, inviamo la tua foto e la parola a un servizio di IA esterno.",
+    "limits": "Il tuo nome, il nome utente e la posizione non le vengono inviati.",
+    "agree": "Accetta e continua",
+    "privacy": "Informativa sulla privacy"
+  },
   "score": {
     "toFindToday": "a trovarla oggi",
     "comboA11y_one": "Combo! {{count}} punto bonus per aver collegato parole vicine",

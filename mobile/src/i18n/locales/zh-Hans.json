@@ -345,6 +345,13 @@
     "allow": "允许使用相机",
     "openSettings": "打开设置"
   },
+  "aiNotice": {
+    "title": "AI 会检查你的照片",
+    "body": "为了判断你是否找到了这个词，我们会把你的照片和该词发送给外部 AI 服务。",
+    "limits": "不会发送你的姓名、用户名和位置。",
+    "agree": "同意并继续",
+    "privacy": "隐私政策"
+  },
   "score": {
     "toFindToday": "今天找到的名次",
     "comboA11y_other": "连击！连接相邻的词，额外获得 {{count}} 分",
