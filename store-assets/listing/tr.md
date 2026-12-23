@@ -39,7 +39,7 @@ Arkadaş ekle, bugün ne bulduklarını gör, fotoğraflarına tepki ver ve ayl�
 PREMIUM
 Eyes Peeled ücretsizdir ve reklam gösterir. Premium abonelik değil, tek seferlik bir satın alımdır: reklamları kaldırır ve her gün daha zorlu bir dördüncü kelimeyi açar.
 
-Fotoğraflarını yalnızca arkadaşların görebilir. Konum bilgisi, fotoğraf telefonundan çıkmadan silinir.
+Oyuncular arasında, fotoğraflarını uygulamada yalnızca arkadaşların görebilir. Konum bilgisi, fotoğraf telefonundan çıkmadan silinir.
 ```
 
 ## Release notes (Play, max 500)

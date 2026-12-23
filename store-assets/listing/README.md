@@ -4,19 +4,19 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 
 | File | Play Console | App Store Connect | Name (30) | Subtitle (30) | Short (80) | Keywords (100 bytes) | Description (4000) |
 |---|---|---|---|---|---|---|---|
-| [en](en.md) | en-US | English (U.S.) | 23 | 29 | 75 | 98 | 825 |
-| [es](es.md) | es-419 / es-ES | Spanish (Mexico) / Spanish (Spain) | 26 | 25 | 71 | 97 | 875 |
-| [pt-BR](pt-BR.md) | pt-BR | Portuguese (Brazil) | 26 | 27 | 68 | 96 | 837 |
-| [fr](fr.md) | fr-FR | French | 26 | 23 | 73 | 92 | 920 |
-| [de](de.md) | de-DE | German | 22 | 20 | 75 | 95 | 909 |
-| [it](it.md) | it-IT | Italian | 29 | 28 | 76 | 93 | 895 |
-| [tr](tr.md) | tr-TR | Turkish | 25 | 29 | 72 | 98 | 863 |
-| [ru](ru.md) | ru-RU | Russian | 22 | 27 | 69 | 99 | 872 |
-| [id](id.md) | id | Indonesian | 25 | 27 | 71 | 94 | 882 |
-| [hi](hi.md) | hi-IN | Hindi | 22 | 27 | 72 | 86 | 858 |
-| [ja](ja.md) | ja-JP | Japanese | 21 | 15 | 31 | 90 | 397 |
-| [ko](ko.md) | ko-KR | Korean | 20 | 17 | 36 | 78 | 427 |
-| [zh-Hans](zh-Hans.md) | zh-CN | Chinese (Simplified) | 16 | 10 | 28 | 71 | 303 |
+| [en](en.md) | en-US | English (U.S.) | 23 | 29 | 75 | 98 | 850 |
+| [es](es.md) | es-419 / es-ES | Spanish (Mexico) / Spanish (Spain) | 26 | 25 | 71 | 97 | 906 |
+| [pt-BR](pt-BR.md) | pt-BR | Portuguese (Brazil) | 26 | 27 | 68 | 96 | 864 |
+| [fr](fr.md) | fr-FR | French | 26 | 23 | 73 | 92 | 950 |
+| [de](de.md) | de-DE | German | 22 | 20 | 75 | 95 | 945 |
+| [it](it.md) | it-IT | Italian | 29 | 28 | 76 | 93 | 921 |
+| [tr](tr.md) | tr-TR | Turkish | 25 | 29 | 72 | 98 | 894 |
+| [ru](ru.md) | ru-RU | Russian | 22 | 27 | 69 | 99 | 896 |
+| [id](id.md) | id | Indonesian | 25 | 27 | 71 | 94 | 917 |
+| [hi](hi.md) | hi-IN | Hindi | 22 | 27 | 72 | 86 | 886 |
+| [ja](ja.md) | ja-JP | Japanese | 21 | 15 | 31 | 90 | 410 |
+| [ko](ko.md) | ko-KR | Korean | 20 | 17 | 36 | 78 | 441 |
+| [zh-Hans](zh-Hans.md) | zh-CN | Chinese (Simplified) | 16 | 10 | 28 | 71 | 313 |
 
 - **[store-forms.md](store-forms.md)**: answers for Data safety, Apple privacy labels, content rating and target audience, and the review notes.
 - **`icon-512.png`**: Play app icon, 512 × 512.

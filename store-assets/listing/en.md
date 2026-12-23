@@ -31,7 +31,7 @@ HOW IT WORKS
 • Find each thing in the real world and photograph it in the app.
 • Your photo is checked by AI within seconds.
 • Harder words are worth more, and points drop through the day, so be quick.
-• Find neighbouring words to link them for a combo bonus.
+• Find neighboring words to link them for a combo bonus.
 
 PLAY WITH FRIENDS
 Add friends, see what they found today, react to their photos and race them on the monthly leaderboard. It starts fresh every month. Keep your streak alive by finding something every day.
@@ -39,7 +39,7 @@ Add friends, see what they found today, react to their photos and race them on t
 PREMIUM
 Eyes Peeled is free and shows ads. Premium is a single purchase, not a subscription: it removes ads and unlocks a fourth, tougher word every day.
 
-Only your friends can see your photos. Location data is removed before a photo leaves your phone.
+Among players, only your friends can see your photos in the app. Location data is removed before a photo leaves your phone.
 ```
 
 ## Release notes (Play, max 500)
