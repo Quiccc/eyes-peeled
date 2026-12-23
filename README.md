@@ -1,6 +1,6 @@
 # Eyes Peeled
 
-A daily real-world scavenger hunt for iOS and Android. Every day at 12:00 UTC, three words go live (Rookie, Scout, Ranger), plus a 4th Premium word for Premium players. (In code and the API these levels are `easy`, `medium`, `hard` and `expert`.) Players find the real object, photograph it in the app, and Claude (Anthropic's AI model) checks the photo. Earlier valid photos and harder words earn more points. Leaderboards reset monthly, and friends can see each other's finds for the day.
+A daily real-world scavenger hunt for iOS and Android. Every day around local noon, three words go live (Rookie, Scout, Ranger), plus a 4th Premium word for Premium players. (In code and the API these levels are `easy`, `medium`, `hard` and `expert`.) Players find the real object, photograph it in the app, and Claude (Anthropic's AI model) checks the photo. Earlier valid photos and harder words earn more points. Leaderboards reset monthly, and friends can see each other's finds for the day.
 
 Built with Expo SDK 58, Expo Router (native tabs), TanStack Query, AdMob, RevenueCat, and Apple/Google sign-in.
 
@@ -59,10 +59,12 @@ Purchases need a development build and a sandbox / test-track account, or Revenu
 
 ## Before shipping
 
-- `mobile/app.json`: the bundle id / package is `com.eyespeeled.app` (register it with Apple and Google Play). The AdMob `androidAppId` is the real one; `iosAppId` is still Google's test ID. The Google sign-in `iosUrlScheme` is built in `mobile/app.config.ts` from `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
+- `mobile/app.json`: the bundle id / package is `com.eyespeeled.app` (register it with Apple and Google Play). Raise `version` for each store release (the server's `MIN_APP_VERSION` compares it) and `android.versionCode` for each Play upload. The Google sign-in `iosUrlScheme` is built in `mobile/app.config.ts` from `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
 - EAS `preview`/`production` profiles: set `EXPO_PUBLIC_API_URL` (production: `https://api.eyespeeled.app`; server `PUBLIC_BASE_URL` to match). A release build without it stops at launch rather than silently using the mock (set `EXPO_PUBLIC_USE_MOCK_API=true` to ship the mock on purpose).
-- `mobile/.env.local`: set the Google client IDs and the AdMob interstitial unit IDs. Development builds always use Google's test ad units.
-- App Store: privacy nutrition labels (camera, identifiers for ads), the content moderation process for reports, and a privacy policy URL (`https://eyespeeled.app/privacy`; terms at `/terms`, both linked from the sign-in screen).
+- `mobile/.env.local`: set the Google client IDs for local builds; the real AdMob ids are already in the code. Development builds always use Google's test ad units.
+- App Store: privacy nutrition labels (camera, identifiers for ads), the content moderation process for reports, and a privacy policy URL (`https://eyespeeled.app/privacy`; terms at `/terms`, both linked from the sign-in screen). Google Play also asks for an account deletion link: `https://eyespeeled.app/delete-account`.
+
+- `mobile/scripts/build-android.ps1` makes the signed Android build, `deploy/deploy.ps1` deploys the server, and `deploy/wipe-players.sh` clears test players before launch.
 
 ## Layout
 

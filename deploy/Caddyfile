@@ -80,6 +80,10 @@
 		rewrite * /terms.html
 		file_server
 	}
+	handle /delete-account {
+		rewrite * /delete-account.html
+		file_server
+	}
 	handle /app-ads.txt {
 		file_server
 	}
