@@ -64,11 +64,13 @@ export async function deleteCustomer(ctx: Ctx, user: UserRow): Promise<void> {
   if (!ctx.env.REVENUECAT_SECRET_KEY) return;
   for (const customerId of [user.billingId, user.id]) {
     try {
-      await fetch(`${API}/subscribers/${encodeURIComponent(customerId)}`, {
+      const res = await fetch(`${API}/subscribers/${encodeURIComponent(customerId)}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${ctx.env.REVENUECAT_SECRET_KEY}` },
         signal: AbortSignal.timeout(10_000),
       });
+      // 404: this player never had a customer there.
+      if (!res.ok && res.status !== 404) throw new Error(`RevenueCat answered ${res.status}`);
     } catch (e) {
       logger.warn({ err: e, userId: user.id }, 'RevenueCat delete failed');
     }

@@ -5,6 +5,7 @@ import { decodeProtectedHeader, exportPKCS8, generateKeyPair, decodeJwt } from '
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { users } from '../src/db/schema';
+import { logger } from '../src/lib/logger';
 import { jpeg, startTestServer, type TestServer } from './helpers';
 
 let t: TestServer;
@@ -99,5 +100,29 @@ describe('account deletion', () => {
     const res = await t.http().delete('/me').set(a.auth).send({ appleAuthorizationCode: 42 });
     expect(res.status).toBe(400);
     expect(await remaining()).toBe(1);
+  });
+});
+
+describe('account deletion and stored data', () => {
+  it('keeps the account when its photos cannot be deleted, so the player can try again', async () => {
+    t = await startTestServer();
+    const a = await t.signIn('alex');
+    const broken = vi.spyOn(t.ctx.storage, 'delete').mockRejectedValueOnce(new Error('disk'));
+    expect((await t.http().delete('/me').set(a.auth)).status).toBe(500);
+    expect(await remaining()).toBe(1);
+    broken.mockRestore();
+    expect((await t.http().delete('/me').set(a.auth)).status).toBe(204);
+    expect(await remaining()).toBe(0);
+  });
+
+  it('logs a RevenueCat refusal and still deletes the account', async () => {
+    t = await startTestServer({ REVENUECAT_SECRET_KEY: 'sk_test' });
+    const warn = vi.spyOn(logger, 'warn');
+    vi.stubGlobal('fetch', async () => new Response('no', { status: 401 }));
+    const a = await t.signIn('alex');
+    expect((await t.http().delete('/me').set(a.auth)).status).toBe(204);
+    expect(await remaining()).toBe(0);
+    expect(warn).toHaveBeenCalledWith(expect.objectContaining({ userId: a.id }), 'RevenueCat delete failed');
+    warn.mockRestore();
   });
 });

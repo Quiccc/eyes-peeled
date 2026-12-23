@@ -93,7 +93,7 @@ describe('/files', () => {
     const url = new URL(t.ctx.storage.signedUrl('nobody/missing.jpg'));
     const get = () => request(app).get(url.pathname + url.search);
     let last = 0;
-    for (let i = 0; i < 600; i++) last = (await get()).status;
+    for (let i = 0; i < 3000; i++) last = (await get()).status;
     expect(last).toBe(404);
     const limited = await get();
     expect(limited.status).toBe(429);

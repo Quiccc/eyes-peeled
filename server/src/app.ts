@@ -82,14 +82,16 @@ export function createApp(ctx: Ctx, opts: { rateLimit?: boolean; adminPanelDir?:
           res.status(429).json({ code: 'rate_limited', message });
         },
       });
+    // Limits are per IP, and a mobile carrier or a school puts many players behind one address, so they leave
+    // room for that. Per-player caps on what is costly (photo checks, friend requests, reports) live in the services.
     // Photos get their own, larger budget: a feed or leaderboard loads many at once.
-    app.use('/files', limiter(600));
-    const general = limiter(120);
+    app.use('/files', limiter(3000));
+    const general = limiter(600);
     app.use((req, res, next) => (req.path.startsWith('/files/') ? next() : general(req, res, next)));
     // Sign-in and token refresh are cheap to hammer and expensive to serve (provider token checks).
-    app.use('/auth', limiter(20));
+    app.use('/auth', limiter(60));
     // Key registration runs once per install; a loop asking for challenges is a bug or abuse.
-    app.use('/attest', limiter(10));
+    app.use('/attest', limiter(60));
     // A wrong admin token gets a 404; only those count, so guessing is slow and real use isn't. A signed-in
     // admin's 404 (a deleted player, say) isn't a guess.
     app.use(
