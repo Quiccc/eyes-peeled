@@ -121,6 +121,11 @@
     "purchasesUnavailable": "As compras não estão disponíveis agora. Tente novamente mais tarde.",
     "premiumUnavailable": "O Premium não está disponível agora. Tente novamente mais tarde."
   },
+  "update": {
+    "title": "Hora de atualizar",
+    "body": "Esta versão do Eyes Peeled é antiga demais. Instale a mais recente para continuar jogando.",
+    "button": "Atualizar"
+  },
   "blocked": {
     "title": "Usuários bloqueados",
     "loadError": "Não foi possível carregar os jogadores bloqueados",
@@ -253,8 +258,8 @@
     "blockFailed": "Falha ao bloquear",
     "unblockFailed": "Não foi possível desbloquear",
     "reportPhoto": "Denunciar foto",
-    "reportWrongResult": "Denunciar resultado errado",
-    "wrongResultTitle": "Denunciar um resultado errado?",
+    "reportWrongResult": "Relatar resultado errado",
+    "wrongResultTitle": "Relatar um resultado errado?",
     "wrongResultBody": "Vamos conferir esta foto com a palavra manualmente. Seus pontos só mudam se corrigirmos.",
     "reportName": "Denunciar {{name}}",
     "reportPhotoBy": "Foto de {{name}}",
@@ -319,7 +324,7 @@
     "notQuite": "Quase",
     "notSpotted": "Não encontramos \"{{word}}\" nesta foto. Chegue mais perto e garanta que esteja em foco.",
     "adFirst": "Um anúncio curto passa antes",
-    "wrongResult": "Resultado errado? Denuncie",
+    "wrongResult": "Resultado errado? Avise a gente",
     "giveUp": "Desistir por enquanto"
   },
   "tabs": {
@@ -411,7 +416,7 @@
     "comboNextA11y_many": "encontre também a próxima palavra para um combo de +{{count}}",
     "comboNextA11y_other": "encontre também a próxima palavra para um combo de +{{count}}",
     "showsWord": "Mostra esta palavra",
-    "firstFoundAt": "Encontrada primeiro às {{time}}",
+    "firstFoundAt": "Encontrada pela primeira vez às {{time}}",
     "beFirst": "Seja o primeiro a encontrar",
     "shareSubtitle": "Mostre aos amigos o que você achou",
     "shareA11y": "Compartilhe seu achado: {{word}}",
