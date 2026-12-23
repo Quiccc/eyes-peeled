@@ -347,7 +347,7 @@
   },
   "aiNotice": {
     "title": "AI memeriksa fotomu",
-    "body": "Untuk mengetahui apakah kamu menemukan katanya, kami mengirim fotomu dan kata itu ke Claude, AI buatan Anthropic.",
+    "body": "Untuk mengetahui apakah kamu menemukan katanya, kami mengirim fotomu dan kata itu ke layanan AI pihak ketiga.",
     "limits": "Nama, nama pengguna, dan lokasimu tidak dikirim.",
     "agree": "Setuju dan lanjutkan",
     "privacy": "Kebijakan Privasi"

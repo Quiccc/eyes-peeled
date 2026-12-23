@@ -365,7 +365,7 @@
   },
   "aiNotice": {
     "title": "Fotoğraflarını yapay zekâ kontrol eder",
-    "body": "Kelimeyi bulup bulmadığını anlamak için fotoğrafını ve kelimeyi, Anthropic’in yapay zekâsı Claude’a göndeririz.",
+    "body": "Kelimeyi bulup bulmadığını anlamak için fotoğrafını ve kelimeyi harici bir yapay zekâ hizmetine göndeririz.",
     "limits": "Adın, kullanıcı adın ve konumun gönderilmez.",
     "agree": "Kabul et ve devam et",
     "privacy": "Gizlilik Politikası"

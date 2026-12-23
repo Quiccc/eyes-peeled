@@ -384,7 +384,7 @@
   },
   "aiNotice": {
     "title": "Une IA vérifie tes photos",
-    "body": "Pour savoir si tu as trouvé le mot, nous envoyons ta photo et le mot à Claude, une IA d’Anthropic.",
+    "body": "Pour savoir si tu as trouvé le mot, nous envoyons ta photo et le mot à un service d’IA externe.",
     "limits": "Ton nom, ton nom d’utilisateur et ta position ne lui sont pas envoyés.",
     "agree": "Accepter et continuer",
     "privacy": "Politique de confidentialité"
