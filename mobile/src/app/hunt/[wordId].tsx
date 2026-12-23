@@ -6,9 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { showInterstitial } from '@/ads/ads';
 import { useDaily } from '@/api/queries';
 import type { Daily, DailyWord } from '@/api/types';
+import { useAuth } from '@/auth/auth-provider';
 import { Button } from '@/components/button';
 import { SleepyClockArt } from '@/components/illustrations/hunt-art';
 import { ThemedText } from '@/components/themed-text';
+import { AiNotice } from '@/features/hunt/ai-notice';
 import { CameraCapture } from '@/features/hunt/camera-capture';
 import { CameraPermissionPrompt } from '@/features/hunt/camera-permission-prompt';
 import { HuntActions, HuntLoading, HuntScreenShell, HuntStatus, huntStyles, HuntTopBar } from '@/features/hunt/hunt-layout';
@@ -17,6 +19,7 @@ import { useHuntSession } from '@/features/hunt/use-hunt-session';
 import { useStartHunt } from '@/features/hunt/use-start-hunt';
 import { useShareFind } from '@/features/share/share-find-sheet';
 import { fromSubmission } from '@/features/share/types';
+import { useAiConsent } from '@/lib/ai-consent';
 import { goBack } from '@/lib/navigation';
 
 export default function HuntScreen() {
@@ -53,6 +56,8 @@ export default function HuntScreen() {
 }
 
 function Hunt({ word, daily, onClose }: { word: DailyWord; daily: Daily; onClose: () => void }) {
+  const { user } = useAuth();
+  const aiConsent = useAiConsent(user?.id ?? '');
   const [permission, requestPermission] = useCameraPermissions();
   const session = useHuntSession(word);
   const { share, sheet: shareSheet } = useShareFind();
@@ -73,7 +78,9 @@ function Hunt({ word, daily, onClose }: { word: DailyWord; daily: Daily; onClose
 
   const { phase } = session;
   if (phase.kind === 'camera') {
-    if (!permission) return <HuntLoading />;
+    if (!permission || aiConsent.agreed === null) return <HuntLoading />;
+    // Before the camera, so no photo can be taken, let alone sent, without it.
+    if (!aiConsent.agreed) return <AiNotice word={word} onAgree={aiConsent.agree} onClose={onClose} />;
     if (!permission.granted) {
       return (
         <CameraPermissionPrompt word={word} permission={permission} requestPermission={requestPermission} onClose={onClose} />

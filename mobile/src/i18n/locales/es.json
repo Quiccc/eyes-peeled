@@ -382,6 +382,13 @@
     "allow": "Permitir cámara",
     "openSettings": "Abrir ajustes"
   },
+  "aiNotice": {
+    "title": "Una IA revisa tus fotos",
+    "body": "Para ver si encontraste la palabra, enviamos tu foto y la palabra a Claude, una IA de Anthropic.",
+    "limits": "No le enviamos tu nombre, tu nombre de usuario ni tu ubicación.",
+    "agree": "Aceptar y continuar",
+    "privacy": "Política de privacidad"
+  },
   "score": {
     "toFindToday": "en encontrarla hoy",
     "comboA11y_one": "¡Combo! {{count}} punto extra por enlazar palabras vecinas",
