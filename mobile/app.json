@@ -29,7 +29,7 @@
       "entitlements": {
         "com.apple.developer.devicecheck.appattest-environment": "production"
       },
-      "supportsTablet": false,
+      "supportsTablet": true,
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
       },
