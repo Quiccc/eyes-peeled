@@ -127,6 +127,13 @@
       "when": 1797590390214,
       "tag": "0017_local-noon",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798015268030,
+      "tag": "0018_clearer-word-names",
+      "breakpoints": true
     }
   ]
 }
