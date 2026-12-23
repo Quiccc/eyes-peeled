@@ -22,6 +22,7 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 - **`icon-512.png`**: Play app icon, 512 × 512.
 - **`feature-graphic.png`**: Play feature graphic, 1024 × 500, with English text. Edit `feature-graphic.svg` (its text is drawn as shapes) and export it as a PNG without transparency.
 - **`android/`**: six phone screenshots, 1080 × 1920, English: a title and one line on the app's orange, above the real app screen (emulator, sample players and scores, stock photos in place of the camera picture). Android only: the App Store needs iPhone screens.
+- **`android-tablet-7/`** (1080 × 1920) and **`android-tablet-10/`** (1440 × 2560): the same six for Play's 7-inch and 10-inch tablet slots, taken from the app's own layout at those screen sizes.
 
 Same for every language: website `https://eyespeeled.app`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
 
@@ -36,4 +37,4 @@ Listed as CC0 (free for commercial use, no credit needed) by Openverse on 23 Dec
 | 2-find, cup | Brodie Vissers | https://stocksnap.io/photo/coffee-cup-K2TTUNXYCW |
 | 3-score, bicycle | Alisa Anton | https://stocksnap.io/photo/bicycle-bike-Y2KCFMGHD1 |
 | 4-friends, umbrella | Matthew Wheeler | https://stocksnap.io/photo/umbrellas-colors-C4B33F06AD |
-| 4-friends, a sliver at the bottom | Kelly Ishmael | https://stocksnap.io/photo/coffee-flowers-96XIPRZQ6Z |
+| 4-friends, second photo | Kelly Ishmael | https://stocksnap.io/photo/coffee-flowers-96XIPRZQ6Z |
