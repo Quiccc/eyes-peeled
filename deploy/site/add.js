@@ -1,5 +1,5 @@
 // Invite page (add.html). A separate file so the page's Content-Security-Policy can forbid inline scripts.
-// App Store link once the iOS app is public, e.g. "https://apps.apple.com/app/id1234567890".
+// Set to "https://apps.apple.com/app/id6836483877" once the iOS app is public: the link is dead before that.
 var APP_STORE_URL = '';
 var raw = location.pathname.replace(/^\/add\/?/, '').split('/')[0] || '';
 var name = '';
