@@ -119,6 +119,11 @@
     "purchasesUnavailable": "Purchases are not available right now. Please try again later.",
     "premiumUnavailable": "Premium is not available right now. Please try again later."
   },
+  "update": {
+    "title": "Time to update",
+    "body": "This version of Eyes Peeled is too old to play. Get the latest one to keep hunting.",
+    "button": "Update"
+  },
   "blocked": {
     "title": "Blocked users",
     "loadError": "Couldn't load blocked players",

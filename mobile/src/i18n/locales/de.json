@@ -116,6 +116,11 @@
     "purchasesUnavailable": "Käufe sind gerade nicht verfügbar. Bitte versuch es später noch einmal.",
     "premiumUnavailable": "Premium ist gerade nicht verfügbar. Bitte versuch es später noch einmal."
   },
+  "update": {
+    "title": "Zeit für ein Update",
+    "body": "Diese Version von Eyes Peeled ist zu alt. Hol dir die neueste, um weiterzuspielen.",
+    "button": "Aktualisieren"
+  },
   "blocked": {
     "title": "Blockierte Nutzer",
     "loadError": "Blockierte Spieler konnten nicht geladen werden",
@@ -170,8 +175,8 @@
     "loadError": "Die heutigen Wörter konnten nicht geladen werden",
     "title": "Die Jagd von heute",
     "streak": "Serie",
-    "streakA11y_one": "{{count}} Tag Serie",
-    "streakA11y_other": "{{count}} Tage Serie",
+    "streakA11y_one": "Serie von {{count}} Tag",
+    "streakA11y_other": "Serie von {{count}} Tagen",
     "summary_one": "{{found}} von {{count}} Wort gefunden",
     "summary_other": "{{found}} von {{count}} Wörtern gefunden",
     "summaryLocked_one": "{{found}} von {{count}} Wort gefunden, Premium-Wort gesperrt",

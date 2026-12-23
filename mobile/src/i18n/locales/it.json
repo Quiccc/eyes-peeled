@@ -122,6 +122,11 @@
     "purchasesUnavailable": "Gli acquisti non sono disponibili al momento. Riprova più tardi.",
     "premiumUnavailable": "Premium non è disponibile al momento. Riprova più tardi."
   },
+  "update": {
+    "title": "È ora di aggiornare",
+    "body": "Questa versione di Eyes Peeled è troppo vecchia. Installa la più recente per continuare a giocare.",
+    "button": "Aggiorna"
+  },
   "blocked": {
     "title": "Utenti bloccati",
     "loadError": "Impossibile caricare i giocatori bloccati",
@@ -307,7 +312,7 @@
     "uploadFailed": "La tua foto non ci è arrivata. Controlla la connessione e riprova.",
     "yourPhoto": "La tua foto",
     "looking": "Cerchiamo: {{word}}…",
-    "hangTight": "Un attimo, ci teniamo d'occhio.",
+    "hangTight": "Un attimo, la teniamo d'occhio.",
     "checkBackLater": "Controlla più tardi",
     "keepChecking": "Continuiamo a controllare e mostriamo il risultato in Oggi.",
     "niceFind": "Bel ritrovamento!",
@@ -412,7 +417,7 @@
     "comboNextA11y_many": "trova anche la parola successiva per una combo da +{{count}}",
     "comboNextA11y_other": "trova anche la parola successiva per una combo da +{{count}}",
     "showsWord": "Mostra questa parola",
-    "firstFoundAt": "Trovata per prima alle {{time}}",
+    "firstFoundAt": "Trovata per la prima volta alle {{time}}",
     "beFirst": "Sii il primo a trovarla",
     "shareSubtitle": "Mostra ai tuoi amici cosa hai trovato",
     "shareA11y": "Condividi il tuo ritrovamento: {{word}}",

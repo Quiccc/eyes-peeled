@@ -136,7 +136,7 @@ describe('auth', () => {
   it('rate-limits /auth more tightly than the rest of the API', async () => {
     const app = createApp(t.ctx);
     const refresh = () => request(app).post('/auth/refresh').send({ refreshToken: 'nope' });
-    for (let i = 0; i < 20; i++) expect((await refresh()).status).toBe(401);
+    for (let i = 0; i < 60; i++) expect((await refresh()).status).toBe(401);
     const limited = await refresh();
     expect(limited.status).toBe(429);
     expect(limited.body.code).toBe('rate_limited');

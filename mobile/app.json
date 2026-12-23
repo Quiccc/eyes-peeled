@@ -2,7 +2,7 @@
   "expo": {
     "name": "Eyes Peeled",
     "slug": "eyes-peeled",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "eyespeeled",
@@ -75,7 +75,7 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "versionCode": 17,
+      "versionCode": 18,
       "adaptiveIcon": {
         "backgroundColor": "#FF8A00",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

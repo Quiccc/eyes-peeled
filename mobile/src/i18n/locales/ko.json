@@ -111,6 +111,11 @@
     "purchasesUnavailable": "지금은 구매할 수 없습니다. 잠시 후 다시 시도해 주세요.",
     "premiumUnavailable": "지금은 Premium을 이용할 수 없습니다. 잠시 후 다시 시도해 주세요."
   },
+  "update": {
+    "title": "업데이트가 필요해요",
+    "body": "이 버전의 Eyes Peeled는 너무 오래되었어요. 계속 플레이하려면 최신 버전을 설치하세요.",
+    "button": "업데이트"
+  },
   "blocked": {
     "title": "차단한 사용자",
     "loadError": "차단한 플레이어를 불러오지 못했습니다",

@@ -67,7 +67,7 @@
     "title": "Teman",
     "status": {
       "friends": "Berteman",
-      "requested": "Diminta",
+      "requested": "Terkirim",
       "blocked": "Diblokir"
     },
     "accept": "Terima",
@@ -110,6 +110,11 @@
     "somethingWrong": "Terjadi kesalahan",
     "purchasesUnavailable": "Pembelian sedang tidak tersedia. Silakan coba lagi nanti.",
     "premiumUnavailable": "Premium sedang tidak tersedia. Silakan coba lagi nanti."
+  },
+  "update": {
+    "title": "Saatnya memperbarui",
+    "body": "Versi Eyes Peeled ini sudah terlalu lama. Pasang versi terbaru untuk terus bermain.",
+    "button": "Perbarui"
   },
   "blocked": {
     "title": "Pengguna yang diblokir",
@@ -164,8 +169,8 @@
   "today": {
     "loadError": "Tidak dapat memuat kata hari ini",
     "title": "Perburuan hari ini",
-    "streak": "Rentetan",
-    "streakA11y_other": "Rentetan {{count}} hari",
+    "streak": "Streak",
+    "streakA11y_other": "Streak {{count}} hari",
     "summary_other": "{{found}} dari {{count}} kata ditemukan",
     "summaryLocked_other": "{{found}} dari {{count}} kata ditemukan, kata Premium terkunci",
     "ptsToday": "poin hari ini",
@@ -250,7 +255,7 @@
     "becomeFriendsHint": "Berteman untuk melihat temuannya.",
     "nothingYet": "Belum ada temuan hari ini",
     "addFriend": "Tambah teman",
-    "requestedCancel": "Diminta · Batalkan"
+    "requestedCancel": "Terkirim · Batalkan"
   },
   "signIn": {
     "failed": "Gagal masuk",
@@ -321,7 +326,7 @@
     "globalRank": "peringkat global",
     "dayStreak": "hari beruntun",
     "findsAllTime": "total temuan",
-    "streak": "rentetan",
+    "streak": "streak",
     "days_other": "{{count}} hari",
     "loading": "Memuat statistikmu"
   },
@@ -481,7 +486,7 @@
       },
       "friends": {
         "title": "Berburu bersama teman",
-        "body": "Tambahkan teman dan bersainglah di papan peringkat bulanan. Peringkat dimulai ulang setiap tanggal 1. Temukan sesuatu setiap hari agar rentetanmu tetap berjalan."
+        "body": "Tambahkan teman dan bersainglah di papan peringkat bulanan. Peringkat dimulai ulang setiap tanggal 1. Temukan sesuatu setiap hari agar streak-mu tetap berjalan."
       }
     },
     "sample": {

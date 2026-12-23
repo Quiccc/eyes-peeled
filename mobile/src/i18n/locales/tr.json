@@ -116,6 +116,11 @@
     "purchasesUnavailable": "Satın alma şu anda kullanılamıyor. Lütfen daha sonra tekrar dene.",
     "premiumUnavailable": "Premium şu anda kullanılamıyor. Lütfen daha sonra tekrar dene."
   },
+  "update": {
+    "title": "Güncelleme zamanı",
+    "body": "Eyes Peeled’ın bu sürümü artık çok eski. Oynamaya devam etmek için en son sürümü yükle.",
+    "button": "Güncelle"
+  },
   "blocked": {
     "title": "Engellenen kullanıcılar",
     "loadError": "Engellenen oyuncular yüklenemedi",
@@ -136,7 +141,7 @@
     "benefits": {
       "noAds": {
         "title": "Reklam yok",
-        "body": "Kesintisiz avla, sonsuza dek."
+        "body": "Kesintisiz avlan, sonsuza dek."
       },
       "premiumWord": {
         "title": "Günlük Premium kelime",
@@ -210,7 +215,7 @@
     "myRankHint": "Sıralamayı senin yerine kaydırır",
     "unrankedTitle": "Henüz sıralamada değilsin",
     "unrankedHint": "Sıralamaya girmek için bir kelime bul",
-    "hunt": "Avla",
+    "hunt": "Avlan",
     "podiumA11y_one": "{{place}} sıra, {{name}}, {{points}} puan",
     "podiumA11y_other": "{{place}} sıra, {{name}}, {{points}} puan"
   },
@@ -297,8 +302,8 @@
     "checkBackLater": "Sonra bak",
     "keepChecking": "Kontrol etmeye devam ediyoruz, sonucu Bugün sekmesinde göstereceğiz.",
     "niceFind": "Güzel bulgu!",
-    "allDone_one": "Bugünün {{count}} kelimesinin hepsi bu kadar!",
-    "allDone_other": "Bugünün {{count}} kelimesinin hepsi bu kadar!",
+    "allDone_one": "Bugünün tek kelimesini buldun!",
+    "allDone_other": "Bugünün {{count}} kelimesini de buldun!",
     "newWordsIn": "Yeni kelimelere",
     "nextWord": "Sonraki kelime: {{word}}",
     "uploadFailedTitle": "Yükleme başarısız",

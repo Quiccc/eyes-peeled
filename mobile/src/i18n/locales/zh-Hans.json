@@ -111,6 +111,11 @@
     "purchasesUnavailable": "目前无法购买，请稍后再试。",
     "premiumUnavailable": "Premium 目前不可用，请稍后再试。"
   },
+  "update": {
+    "title": "该更新了",
+    "body": "当前版本的 Eyes Peeled 太旧了。请安装最新版本继续游戏。",
+    "button": "更新"
+  },
   "blocked": {
     "title": "已屏蔽的用户",
     "loadError": "无法加载已屏蔽的玩家",
@@ -428,8 +433,8 @@
     "leaderboardHint": "好友超过你时，以及月底的排名",
     "reactions": "回应",
     "reactionsHint": "好友回应你的发现时",
-    "streak": "连胜提醒",
-    "streakHint": "连胜即将中断而你今天还没有找到任何东西时",
+    "streak": "连续记录提醒",
+    "streakHint": "连续记录即将中断，而你今天还没有找到任何东西时",
     "friendActivity": "好友的发现",
     "friendActivityHint": "好友找到了今天所有的词时",
     "offTitle": "通知已关闭",

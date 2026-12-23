@@ -132,12 +132,16 @@ export async function deleteAccount(
     await revokeAppleToken(ctx.env, opts.appleAuthorizationCode);
   }
   await deleteCustomer(ctx, user);
+  // Photos first: if this fails the account is still there, so the player can try again. The other way
+  // round, a failure would leave photos on the disk that belong to nobody.
+  await ctx.storage.delete(`${user.id}/`);
   // Keep the name out of reach for a while, so invite links to the deleted player can't be taken over.
   if (user.username) await holdUsername(ctx.db, user.username, null, ctx.clock.now());
-  // Bug reports stay (without the reporter), but their screenshots are deleted with the folder below.
+  // Bug reports stay (without the reporter), but their screenshots are deleted with the folder above.
   await ctx.db.update(bugReports).set({ screenshotKey: null }).where(eq(bugReports.reporterId, user.id));
   // Cascades to submissions, tokens, friendships, requests and blocks.
   await ctx.db.delete(users).where(eq(users.id, user.id));
   invalidateStandings(ctx);
+  // Again, for a photo uploaded while the account was being deleted.
   await ctx.storage.delete(`${user.id}/`);
 }

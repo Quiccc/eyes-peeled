@@ -74,6 +74,12 @@ Images are pinned by digest. Dependabot proposes new digests each week as pull r
 ```sh
 cd /opt/eyespeeled && git pull && cd deploy && docker compose up -d --build
 ```
+From a Windows PC, `deploy.ps1` does the same without a git checkout on the server: it uploads a commit, rebuilds, restarts and checks `/health`.
+```powershell
+$env:EYESPEELED_VPS = 'root@<VPS IP>'   # keep the address out of this public repo
+.\deploy\deploy.ps1 -Backup            # -Backup: when the deploy has new migrations
+```
+
 The api container restarts. On SIGTERM it finishes in-flight photo checks first; anything still pending is re-checked on the next start.
 
 ## Logs
@@ -101,6 +107,9 @@ docker compose run --rm -T --entrypoint tar api -C /data -xzf - < /var/backups/e
 docker compose start api
 ```
 If the api uses its own login (see Hardening), run `./db-app-role.sh` again after a restore so it owns the restored tables.
+
+## Launch day: remove the test players
+`bash wipe-players.sh` deletes every player, photo, report, bug report and reserved username, and keeps the words, translations, schedule and admin log. It shows the counts, asks you to type the API domain, and makes a backup before it deletes anything. Delete the test customers in RevenueCat yourself, and recreate the store reviewers' account afterwards.
 
 ## Limits
 Run **one** api container. The photo-check queue, the rate limits and the uploads folder are all local to the process. Scaling out would need a shared queue, a shared rate-limit store and object storage for photos.

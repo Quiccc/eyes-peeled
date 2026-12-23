@@ -122,6 +122,11 @@
     "purchasesUnavailable": "Les achats ne sont pas disponibles pour le moment. Réessaie plus tard.",
     "premiumUnavailable": "Premium n’est pas disponible pour le moment. Réessaie plus tard."
   },
+  "update": {
+    "title": "Mise à jour nécessaire",
+    "body": "Cette version d’Eyes Peeled est trop ancienne. Installe la dernière pour continuer à jouer.",
+    "button": "Mettre à jour"
+  },
   "blocked": {
     "title": "Utilisateurs bloqués",
     "loadError": "Impossible de charger les joueurs bloqués",
@@ -412,7 +417,7 @@
     "comboNextA11y_many": "trouve aussi le mot suivant pour un combo de +{{count}}",
     "comboNextA11y_other": "trouve aussi le mot suivant pour un combo de +{{count}}",
     "showsWord": "Affiche ce mot",
-    "firstFoundAt": "Trouvé en premier à {{time}}",
+    "firstFoundAt": "Trouvé pour la première fois à {{time}}",
     "beFirst": "Sois le premier à le trouver",
     "shareSubtitle": "Montre à tes amis ce que tu as trouvé",
     "shareA11y": "Partage ta trouvaille : {{word}}",

@@ -259,7 +259,7 @@ The app shows `message` as-is, so write it for players, not developers. Player-f
 
 ## Minimum app version
 
-The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `version` in `mobile/app.json`), `X-Platform: ios|android` and `X-Time-Zone: <IANA zone>` (see [Daily words](#daily-words)) on every request. When `MIN_APP_VERSION` is set on the server and the app's version is below it, the server answers `426 upgrade_required` (`server/src/middleware/app-version.ts`). For now the app shows the error `message`; a dedicated "Please update" screen with a store link is planned. Bump `version` in `mobile/app.json` for each store release so this check means something.
+The app sends `X-App-Version: <semver>` (`Constants.expoConfig.version`, i.e. `version` in `mobile/app.json`), `X-Platform: ios|android` and `X-Time-Zone: <IANA zone>` (see [Daily words](#daily-words)) on every request. When `MIN_APP_VERSION` is set on the server and the app's version is below it, the server answers `426 upgrade_required` (`server/src/middleware/app-version.ts`). The app then shows a "Time to update" screen with a store link over everything else (`mobile/src/components/launch-states.tsx`), and keeps the session. Bump `version` in `mobile/app.json` for each store release so this check means something.
 
 ## Push notifications
 
