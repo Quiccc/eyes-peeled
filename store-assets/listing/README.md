@@ -21,8 +21,19 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 - **[store-forms.md](store-forms.md)**: answers for Data safety, Apple privacy labels, content rating and target audience, and the review notes.
 - **`icon-512.png`**: Play app icon, 512 × 512.
 - **`feature-graphic.png`**: Play feature graphic, 1024 × 500, with English text. Edit `feature-graphic.svg` (its text is drawn as shapes) and export it as a PNG without transparency.
-- **`android/`**: phone screenshots from the emulator, made with the mock backend.
+- **`android/`**: six phone screenshots, 1080 × 1920, English: a title and one line on the app's orange, above the real app screen (emulator, sample players and scores, stock photos in place of the camera picture). Android only: the App Store needs iPhone screens.
 
 Same for every language: website `https://eyespeeled.app`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
 
 iPhone screenshots: the 1179 × 2556 or 1206 × 2622 set is required, plus 1284 × 2778 or 1290 × 2796. PNG or JPEG without transparency.
+
+## Photos in the screenshots
+
+Listed as CC0 (free for commercial use, no credit needed) by Openverse on 23 December 2026. The source sites block automated checks, so open each link once and confirm the licence.
+
+| Screenshot | Photo by | Source |
+|---|---|---|
+| 2-find, cup | Brodie Vissers | https://stocksnap.io/photo/coffee-cup-K2TTUNXYCW |
+| 3-score, bicycle | Alisa Anton | https://stocksnap.io/photo/bicycle-bike-Y2KCFMGHD1 |
+| 4-friends, umbrella | Matthew Wheeler | https://stocksnap.io/photo/umbrellas-colors-C4B33F06AD |
+| 4-friends, a sliver at the bottom | Kelly Ishmael | https://stocksnap.io/photo/coffee-flowers-96XIPRZQ6Z |
