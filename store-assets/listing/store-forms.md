@@ -27,22 +27,25 @@ Not collected: email, precise location, contacts, messages, files, health, brows
 
 ## App Store Connect: App Privacy
 
-**Used to track you** (AdMob, only after the tracking prompt is accepted): Device ID, Advertising Data.
+As published on 25 December 2026. The AdMob rows follow the privacy manifest inside Google Mobile Ads SDK 13.10.0; check it again when that SDK is updated. "Ads" means both Third-Party Advertising and Developer's Advertising or Marketing.
 
-**Linked to you:**
+| Data type | Purposes | Linked to the user | Used for tracking |
+|---|---|---|---|
+| Name | App Functionality | Yes | No |
+| Photos or Videos | App Functionality | Yes | No |
+| Customer Support (bug reports) | App Functionality | Yes | No |
+| Other User Content (notes on player reports) | App Functionality | Yes | No |
+| User ID | App Functionality | Yes | No |
+| Purchases | App Functionality, Analytics (RevenueCat) | Yes | No |
+| Device ID (push token, advertising ID) | App Functionality, Ads, Analytics | Yes | **Yes** |
+| Advertising Data | Ads, Analytics | Yes | **Yes** |
+| Product Interaction (finds, points, streaks, ad views) | App Functionality, Ads, Analytics | Yes | No |
+| Coarse Location (AdMob estimates it from the IP address) | Ads, Analytics | Yes | No |
+| Performance Data | Ads, Analytics | No | No |
+| Other Diagnostic Data | Ads, Analytics | No | No |
+| Crash Data | Analytics | No | No |
 
-| Data | Purpose |
-|---|---|
-| Name | App Functionality |
-| User ID | App Functionality |
-| Photos or Videos | App Functionality |
-| Other User Content (bug reports, report notes) | App Functionality, Customer Support |
-| Purchase History | App Functionality |
-| Product Interaction (finds, points, streaks) | App Functionality |
-| Device ID (push token, advertising ID) | App Functionality, Third-Party Advertising |
-| Advertising Data | Third-Party Advertising |
-
-**Not linked to you** (AdMob): Coarse Location, Crash Data, Performance Data, for Third-Party Advertising and Analytics. Compare with https://developers.google.com/admob/ios/privacy/data-disclosure before submitting.
+Google's manifest doesn't mark Advertising Data as tracking; we say Yes to be on the safe side. Tracking only happens after the player accepts the tracking prompt.
 
 ## Content rating (IARC on Play, age rating on the App Store)
 
