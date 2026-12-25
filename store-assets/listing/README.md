@@ -25,6 +25,7 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 - **`android-tablet-7/`** (1080 × 1920) and **`android-tablet-10/`** (1440 × 2560): the same six for Play's 7-inch and 10-inch tablet slots, taken from the app's own layout at those screen sizes.
 - **`iphone-large/`** (1290 × 2796) and **`iphone-medium/`** (1206 × 2622): the same six for the App Store. There is no iPhone simulator here, so the screens come from the shared app code running at iPhone size in the Android emulator, with the system bars cropped off. The emoji are therefore Google's.
 - **`ipad-13/`** (2064 × 2752): five for the App Store's 13-inch iPad slot, made the same way. No Premium image: iPads show that screen as a pop-up card, which the emulator can't reproduce.
+- **`app-store-creative/`**: optional App Store images, shown on iOS and iPadOS 27 or later. `header.png` (3840 × 1646) goes at the top of the product page and `search-results.png` (3840 × 2560) in search. English text; the key art stays inside Apple's safe areas. The photos are the same cup, bicycle and umbrella as in the screenshots.
 
 Same for every language: website `https://eyespeeled.app`, support URL `https://eyespeeled.app/support`, privacy policy `https://eyespeeled.app/privacy`, support email `support@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
 
