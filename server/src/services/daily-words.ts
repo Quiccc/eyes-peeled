@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray, lte } from 'drizzle-orm';
 
 import type { Difficulty } from '@shared/types';
 
@@ -16,16 +16,16 @@ type TodayWord = {
   difficulty: Difficulty;
 };
 
-const NO_REPEAT_DAYS = 14;
+/** How many months either side of the picked one count as a word's recent uses. */
+const LOOK_AROUND_MONTHS = 3;
 
 /**
- * A random enabled word of `difficulty` for slot `slot` of `month`. Every wave plays the month's slots in its
- * own order, so a word's distance to its other uses (this month's groups and the months either side) is
- * measured in the wave where they come closest. Words used within 14 days that way are avoided. When the pool
- * is too small for that, it picks among the words whose nearest use is furthest away, so repeats are spread
- * as widely as the pool allows. Null if the pool is empty.
+ * A random word among the enabled ones of `difficulty` whose nearest use to slot `slot` of `month` is furthest
+ * away. Words not used within three months come first, so nothing repeats until the pool is used up. Every wave
+ * plays the month's slots in its own order, so a distance is measured in the wave where the two uses come
+ * closest. Null if the pool is empty.
  */
-export async function pickWord(ctx: Ctx, month: string, slot: number, difficulty: Difficulty): Promise<WordRow | null> {
+export async function pickWord(ctx: Pick<Ctx, 'db'>, month: string, slot: number, difficulty: Difficulty): Promise<WordRow | null> {
   const pool = await ctx.db
     .select()
     .from(words)
@@ -38,7 +38,8 @@ export async function pickWord(ctx: Ctx, month: string, slot: number, difficulty
     .where(
       and(
         eq(monthGroups.difficulty, difficulty),
-        inArray(monthGroups.month, [addMonths(month, -1), month, addMonths(month, 1)]),
+        gte(monthGroups.month, addMonths(month, -LOOK_AROUND_MONTHS)),
+        lte(monthGroups.month, addMonths(month, LOOK_AROUND_MONTHS)),
       ),
     );
   const here = WAVES.map((w) => playDate(month, slot, w));
@@ -50,9 +51,8 @@ export async function pickWord(ctx: Ctx, month: string, slot: number, difficulty
   }
   const gapOf = (w: WordRow) => gap.get(w.id) ?? Infinity;
 
-  const fresh = pool.filter((w) => gapOf(w) > NO_REPEAT_DAYS);
   const widest = Math.max(...pool.map(gapOf));
-  const choices = fresh.length ? fresh : pool.filter((w) => gapOf(w) === widest);
+  const choices = pool.filter((w) => gapOf(w) === widest);
   return choices[Math.floor(Math.random() * choices.length)] ?? null;
 }
 

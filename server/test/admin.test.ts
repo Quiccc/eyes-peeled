@@ -209,18 +209,18 @@ describe('word translations', () => {
         return { es: `${label}-es`, de: `${label}-de` };
       },
     });
-    await t.http().post('/admin/words').set(ADMIN).send({ label: 'Lamp', difficulty: 'easy' });
-    expect((await words()).find((w) => w.label === 'lamp')!.translations).toEqual({ es: 'lamp-es', de: 'lamp-de' });
+    await t.http().post('/admin/words').set(ADMIN).send({ label: 'Kettle', difficulty: 'easy' });
+    expect((await words()).find((w) => w.label === 'kettle')!.translations).toEqual({ es: 'kettle-es', de: 'kettle-de' });
 
     await t.http().post('/admin/words').set(ADMIN).send({ label: 'broken', difficulty: 'easy' });
-    const lamp = (await words()).find((w) => w.label === 'lamp')!;
+    const lamp = (await words()).find((w) => w.label === 'kettle')!;
     await t.http().patch(`/admin/words/${lamp.id}`).set(ADMIN).send({ translations: { es: 'lámpara' } });
     asked.length = 0;
     const broken = (await words()).find((w) => w.label === 'broken')!;
     const res = await t.http().post('/admin/words/translate').set(ADMIN).send({ ids: [lamp.id, broken.id] });
     expect(res.body).toEqual({ translated: 1, failed: ['broken'] });
     // Hand edits win over Claude's suggestions.
-    expect((await words()).find((w) => w.id === lamp.id)!.translations).toEqual({ es: 'lámpara', de: 'lamp-de' });
+    expect((await words()).find((w) => w.id === lamp.id)!.translations).toEqual({ es: 'lámpara', de: 'kettle-de' });
   });
 });
 

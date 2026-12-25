@@ -21,7 +21,7 @@ function isLocked(month: string, slot: number, now: Date): boolean {
   return WAVES.some((w) => playDate(month, slot, w) <= gameDate(now, w));
 }
 
-export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedule> {
+export async function getSchedule(ctx: Pick<Ctx, 'db' | 'clock'>, month: string): Promise<MonthSchedule> {
   const now = ctx.clock.now();
   const rows = await ctx.db
     .select({ slot: monthGroups.slot, difficulty: monthGroups.difficulty, wordId: words.id, label: words.label })
@@ -54,7 +54,7 @@ export async function getSchedule(ctx: Ctx, month: string): Promise<MonthSchedul
  * Fill every empty place of `month`'s groups. Never changes a planned one. Picks only enabled words,
  * spreading repeats (see pickWord). Returns how many places were filled.
  */
-export async function fillMonth(ctx: Ctx, month: string): Promise<{ filled: number; schedule: MonthSchedule }> {
+export async function fillMonth(ctx: Pick<Ctx, 'db' | 'clock'>, month: string): Promise<{ filled: number; schedule: MonthSchedule }> {
   const before = await getSchedule(ctx, month);
   let filled = 0;
   for (const s of before.slots) {
