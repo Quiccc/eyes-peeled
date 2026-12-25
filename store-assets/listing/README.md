@@ -21,16 +21,18 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 - **[store-forms.md](store-forms.md)**: answers for Data safety, Apple privacy labels, content rating and target audience, and the review notes.
 - **`icon-512.png`**: Play app icon, 512 × 512.
 - **`feature-graphic.png`**: Play feature graphic, 1024 × 500, with English text. Edit `feature-graphic.svg` (its text is drawn as shapes) and export it as a PNG without transparency.
-- **`android/`**: six phone screenshots, 1080 × 1920, English: a title and one line on the app's orange, above the real app screen (emulator, sample players and scores, stock photos in place of the camera picture). Android only: the App Store needs iPhone screens.
+- **`android/`**: six phone screenshots, 1080 × 1920, English: a title and one line on the app's orange, above the real app screen (emulator, sample players and scores, stock photos in place of the camera picture). For Play only: the App Store has its own set below.
 - **`android-tablet-7/`** (1080 × 1920) and **`android-tablet-10/`** (1440 × 2560): the same six for Play's 7-inch and 10-inch tablet slots, taken from the app's own layout at those screen sizes.
+- **`iphone-large/`** (1290 × 2796) and **`iphone-medium/`** (1206 × 2622): the same six for the App Store. There is no iPhone simulator here, so the screens come from the shared app code running at iPhone size in the Android emulator, with the system bars cropped off. The emoji are therefore Google's.
+- **`ipad-13/`** (2064 × 2752): five for the App Store's 13-inch iPad slot, made the same way. No Premium image: iPads show that screen as a pop-up card, which the emulator can't reproduce.
 
 Same for every language: website `https://eyespeeled.app`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
 
-iPhone screenshots: the 1179 × 2556 or 1206 × 2622 set is required, plus 1284 × 2778 or 1290 × 2796. PNG or JPEG without transparency.
+App Store screenshots: PNG or JPEG without transparency, up to 10 per size. The app runs on iPhone and iPad, so the medium iPhone and 13-inch iPad sets are both required. iPhone Duo is optional until April 2027.
 
 ## Photos in the screenshots
 
-Listed as CC0 (free for commercial use, no credit needed) by Openverse on 23 December 2026. The source sites block automated checks, so open each link once and confirm the licence.
+All four are CC0 (free for commercial use, no credit needed), confirmed on their source pages on 23 December 2026.
 
 | Screenshot | Photo by | Source |
 |---|---|---|
