@@ -26,7 +26,7 @@ One file per language, ready to paste. Lengths are checked against the limits (A
 - **`iphone-large/`** (1290 × 2796) and **`iphone-medium/`** (1206 × 2622): the same six for the App Store. There is no iPhone simulator here, so the screens come from the shared app code running at iPhone size in the Android emulator, with the system bars cropped off. The emoji are therefore Google's.
 - **`ipad-13/`** (2064 × 2752): five for the App Store's 13-inch iPad slot, made the same way. No Premium image: iPads show that screen as a pop-up card, which the emulator can't reproduce.
 
-Same for every language: website `https://eyespeeled.app`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
+Same for every language: website `https://eyespeeled.app`, support URL `https://eyespeeled.app/support`, privacy policy `https://eyespeeled.app/privacy`, support email `privacy@eyespeeled.app`, category Games (Casual or Trivia; on the App Store, Games → Casual / Family).
 
 App Store screenshots: PNG or JPEG without transparency, up to 10 per size. The app runs on iPhone and iPad, so the medium iPhone and 13-inch iPad sets are both required. iPhone Duo is optional until April 2027.
 
