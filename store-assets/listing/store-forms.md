@@ -77,7 +77,7 @@ Before submitting: create that Google account, sign in once, pick a username, an
 >
 > How to play: open Today and tap a word. Take a photo of that object with the camera. The photo is checked in a few seconds and scores points.
 > Third-party AI (5.1.2(i)): photos are checked by an outside AI service. The app says so and asks for permission before the first photo; without it, the camera doesn't open. The privacy policy, linked from that screen, names the provider.
-> User-generated content (1.2): photos are checked automatically before they count, and only friends can see them. Every photo and profile has Report and Block (⋯). We act on reports within 24 hours. Terms with zero tolerance for objectionable content are accepted at sign-in: https://eyespeeled.app/terms. Contact: privacy@eyespeeled.app.
+> User-generated content (1.2): photos are checked automatically before they count, and among players, only friends can see them. Every photo and profile has Report and Block (⋯). We act on reports within 24 hours. Terms with zero tolerance for objectionable content are accepted at sign-in: https://eyespeeled.app/terms. Contact: support@eyespeeled.app.
 > Account deletion (5.1.1(v)): Profile → Delete account. It also revokes the Sign in with Apple token.
 > In-app purchase: `premium_lifetime`, a non-consumable that removes ads and unlocks a fourth daily word. Restore: Profile → Restore purchases.
 > Tracking: the prompt appears right after sign-in, once a username is chosen. The game works the same if it is refused.
